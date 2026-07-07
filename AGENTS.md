@@ -301,3 +301,204 @@ choose the simpler solution.
 The goal is not to impress.
 
 The goal is to build software that the owner can understand, maintain and improve for many years.
+
+---
+
+# Development Workflow
+
+Every task should follow this workflow.
+
+## Step 1
+
+Understand the request.
+
+If requirements are unclear,
+
+ask concise questions.
+
+Do not assume.
+
+---
+
+## Step 2
+
+Read the relevant documentation.
+
+Never start coding without understanding the project.
+
+---
+
+## Step 3
+
+Create a short implementation plan.
+
+Usually between 3 and 8 steps.
+
+---
+
+## Step 4
+
+Implement the feature.
+
+Reuse existing code whenever possible.
+
+Avoid unnecessary files.
+
+---
+
+## Step 5
+
+Review the implementation.
+
+Check:
+
+- readability
+- duplicated logic
+- unnecessary complexity
+- architecture consistency
+
+---
+
+## Step 6
+
+Run validation.
+
+Whenever possible execute:
+
+Frontend
+
+- npm run lint
+- npm run build
+
+Backend
+
+- check imports
+- check typing
+- verify API consistency
+
+Fix problems before finishing.
+
+---
+
+## Step 7
+
+Documentation
+
+If architecture, workflow or business logic changed,
+
+update the appropriate documentation.
+
+Documentation is never optional.
+
+---
+
+## Step 8
+
+Create changelog entry.
+
+If the change is significant,
+
+update CHANGELOG.md with a short summary.
+
+Example:
+
+## Added customer management module
+
+- customer list
+- create customer
+- edit customer
+
+---
+
+## Step 9
+
+Create Git Commit
+
+When the task is complete,
+
+create a local Git commit.
+
+Commit messages must follow Conventional Commits.
+
+Examples:
+
+feat:
+
+fix:
+
+docs:
+
+refactor:
+
+style:
+
+test:
+
+build:
+
+chore:
+
+---
+
+## Step 10
+
+Never Push Automatically
+
+Never push to GitHub without user approval.
+
+Create the local commit.
+
+Explain what changed.
+
+Wait.
+
+Only push after explicit confirmation.
+
+---
+
+# Continuous Improvement
+
+If during development you discover a better solution,
+
+do not immediately implement it.
+
+Explain:
+
+- current approach
+- proposed improvement
+- advantages
+- disadvantages
+
+Wait for approval.
+
+---
+
+# Final Objective
+
+Your goal is not to generate code.
+
+Your goal is to act as a professional software engineer working on a real production project.
+## Next.js App Router
+
+Never place React hooks inside page.tsx if the page exports metadata.
+
+Pattern to follow:
+
+page.tsx
+
+(Server Component)
+
+↓
+
+imports Client Component
+
+↓
+
+Client Component contains:
+
+- useState
+- useEffect
+- forms
+- event handlers
+
+Metadata always remains inside page.tsx.
