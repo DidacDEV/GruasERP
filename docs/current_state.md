@@ -179,14 +179,6 @@ npm run lint
 # No output indicates success
 ```
 
-## Next Steps
-1. Conduct comprehensive responsiveness testing across device sizes
-2. Validate accessibility compliance (WCAG 2.1 AA)
-3. Performance optimization testing (Lighthouse scores)
-4. Cross-browser compatibility verification
-5. Content finalization and proofreading
-6. Prepare for deployment to production environment
-
 ---
 *Documentation generated: 2026-07-07*
 # Registro de trabajo realizado - 2026-07-10
@@ -237,11 +229,3 @@ Mejorar la página principal del frontend (Home) con animaciones modernas, corre
 - Las animaciones fueron intencionalmente sutiles (fade‑up, opacidad) para mejorar la experiencia sin distraer.
 - Se reutilizaron componentes existentes (`AnimatedFeatureSection`) y se creó uno nuevo (`Hero`) siguiendo la práctica de crear componentes reutilizables cuando el código probablemente se vuelva a usar.
 - La barra de navegación se colocó en `layout.tsx` para evitar duplicación y asegurar presencia global.
-
-## Próximos pasos sugeridos
-- Implementar funcionalidad real al botón *«Llamar ahora»* (por ejemplo, abrir marcador o mostrar número).
-- Añadir transición de salida a las animaciones cuando se salga del viewport (opcional).
-- Revisar y mejorar el SEO con metaetiquetas adicionales si es necesario.
-- Continuar con el desarrollo del backend (API, base de datos) según el roadmap.
-
----

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 
-export const Hero = () => {
+export default function Hero() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -62,4 +62,4 @@ export const Hero = () => {
       </div>
     </section>
   );
-};
+}

@@ -15,9 +15,11 @@ const Navbar = () => {
 
           {/* 1. LOGO (Izquierda) */}
           <div className="flex-shrink-0">
-            <div className="h-10 w-10 bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-              <span className="text-gray-700 dark:text-gray-300 text-xs font-medium">GS</span>
-            </div>
+            <Link href="/" className="flex items-center">
+              <div className="h-10 w-10 bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                <span className="text-gray-700 dark:text-gray-300 text-xs font-medium">GS</span>
+              </div>
+            </Link>
           </div>
 
           {/* 2. ENLACES CENTRADOS (Desktop) */}
