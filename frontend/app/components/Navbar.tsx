@@ -9,7 +9,7 @@ const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
 
   return (
-    <nav className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+    <nav className="fixed inset-x-0 top-0 z-50 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
       <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="flex items-center justify-between h-16 relative">
 
@@ -40,11 +40,12 @@ const Navbar = () => {
 
           {/* 3. BOTÓN DE CONTACTO (Derecha) */}
           <div className="hidden md:block flex-shrink-0">
-            <button
-              className="rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+            <a
+              href="tel:697268822"
+              className="inline-flex items-center justify-center rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
             >
               Llamar ahora
-            </button>
+            </a>
           </div>
 
           {/* 4. BOTÓN MÓVIL */}

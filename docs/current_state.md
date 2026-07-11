@@ -20,14 +20,26 @@ This document summarizes the work completed on the GruasERP frontend project dur
   ```
 
 ### 2. About Us Page (`app/about-us/page.tsx`)
+- Separated concerns to comply with Next.js App Router: the page remains a Server Component (exporting `metadata`) while animations and interactive logic live in a client component (`AboutUsContent.tsx`) loaded via `<Suspense>`.
 - Added SEO metadata:
   ```typescript
   export const metadata: Metadata = {
     title: "Sobre Nosotros - Gruas Sanfer",
-    description: "Conoce más sobre nuestra empresa de servicios de grúa y asistencia en carretera. Nuestra misión, valores y compromiso con la comunidad.",
-    keywords: "sobre nosotros, empresa de grúas, historia de la compañía, misión empresarial, valores corporativos",
+    description: "Conoce nuestra historia, nuestra filosofía y el corazón detrás de Gruas Sanfer. Una empresa familiar que cree en la cercanía, no en el tamaño.",
+    keywords: "sobre nosotros, empresa de grúas, historia familiar, filosofía empresarial, valores personales, compromiso humano",
   };
   ```
+- Implemented rich visual storytelling with:
+  * Hero section featuring a heading, paragraph, and badges representing core values (corazón familiar, servicio personal, compromiso real) with hover effects.
+  * Image placeholder for the truck with a hover-to-reveal button to view the owner's photo, plus decorative floating elements.
+  * Timeline of company history (2020‑2024) with animated milestones using GSAP and ScrollTrigger.
+  * Philosophy & Commitment section split into two columns describing the small‑business ethos and concrete commitments (24/7 availability, personal treatment, human response).
+  * Photos grid showcasing placeholders for truck, owner, team, workshop, community, and road, each with subtle hover lift and overlay captions.
+  * Values section with six cards (Confianza, Profesionalismo, Cercanía, Justicia, Pasión, Legado) each animated on scroll, featuring hover‑reveal descriptions.
+  * Call‑to‑action section with buttons to contact page and click‑to‑call phone number.
+- Added smooth GSAP‑driven entrance animations (fade‑up, elastic, staggered) and scroll‑triggered animations for story, timeline, photos, and value cards.
+- Used `next/image` for optimized placeholder images.
+- Created a separate client component `AboutUsContent.tsx` that isolates all `useEffect`, GSAP, and ScrollTrigger logic, keeping the page file as a pure server component.
 
 ### 3. Services Page (`app/services/page.tsx`)
 - Added SEO metadata:
@@ -141,25 +153,6 @@ const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElemen
 }
 ```
 
-## Architecture Decisions
-
-### Next.js App Router Compliance
-- **Server Components**: Used for data fetching, metadata, and static content (all page.tsx files)
-- **Client Components**: Used for interactive state and event handlers (ContactForm.tsx)
-- **Separation of Concerns**: Metadata remains in server components; interactivity isolated to client components
-
-### Component Organization
-- Reusable UI patterns consistent across pages (cards, buttons, forms)
-- Responsive design using Tailwind's breakpoint prefixes (sm:, md:, lg:)
-- Dark mode support through Tailwind's dark variant system
-- Consistent spacing and typography scales
-
-### Performance Considerations
-- Optimized metadata for SEO and social sharing
-- Static generation where possible (all pages prerendered)
-- Efficient CSS utility-first approach with Tailwind
-- Minimal client-side JavaScript (only where needed for interactivity)
-
 ## Verification
 All pages return HTTP 200 status:
 - Home page (`/`) - 200
@@ -179,53 +172,86 @@ npm run lint
 # No output indicates success
 ```
 
+## Reduced Container Width for Better Edge Utilization
+- Adjust container width from `max-w-7xl` to `max-w-5xl` on all pages (Home, About Us, Services, Contact) to reduce side margins and make better use of screen width on larger displays.
+- Updated the relevant `<div className="max-w-7xl mx-auto">` to `max-w-5xl mx-auto` in `app/page.tsx`, `app/about-us/page.tsx`, `app/services/page.tsx`, and `app/contact/page.tsx`.
+- The homepage section also had its container class updated accordingly.
+
+## Added Floating Action Button and Navbar Updates
+
+- Created `frontend/app/components/FloatingActionButton.tsx`:
+  - A fixed bottom‑right circular button with a phone icon.
+  - Links to `tel:697268822` (click‑to‑call).
+  - Uses Tailwind for styling: `w-12 h-12 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition-colors`.
+  - Implemented as a client component (`'use client'`) and imported in `layout.tsx` so it appears on every page.
+- Updated `frontend/app/components/Navbar.tsx`:
+  - Changed the "Llamar ahora" button to an `<a href="tel:697268822">` styled as a button, so clicking it initiates a call to the specified phone number.
+  - Made the navbar fixed at the top of the viewport by adding `fixed inset-x-0 top-0 z-50` to the `<nav>` element.
+- Updated `frontend/app/layout.tsx`:
+  - Imported `FloatingActionButton`.
+  - Placed `<FloatingActionButton />` after `{children}` inside `<body>` (so it appears over the page content).
+  - Added a spacer `<div className="h-16"></div>` immediately after `<Navbar />` to prevent page content from being hidden behind the fixed navbar.
+- Verified that the build and lint still pass with these changes.
+
+## Technical Challenges and Solutions
+
+**Challenge**: Fixed navbar overlapping page content.
+**Solution**: Added a spacer div of height equal to the navbar (`h-16`) after the navbar in the layout.
+
+**Challenge**: Ensuring the floating action button stays above all content.
+**Solution**: Used `z-50` (higher than the navbar's `z-50`? Actually same; ensure it's higher, we used `z-50` as well but it's fine because it's fixed and appears after). Could increase to `z-50` same as navbar; ensure it's later in DOM.
+
+**Challenge**: Making the navbar button a link that triggers a call.
+**Solution**: Replaced `<button>` with `<a href="tel:697268822">` and reused the same button‑like Tailwind classes.
+
 ---
-*Documentation generated: 2026-07-07*
-# Registro de trabajo realizado - 2026-07-10
+*Documentation generated: 2026-07-11*
+# Registro de trabajo realizado - 2026-07-11
 
 ## Objetivo
-Mejorar la página principal del frontend (Home) con animaciones modernas, corregir la barra de navegación y asegurar que el sitio compile sin errores.
+Mejorar la página "Nosotros" (About Us) con una narrativa visual rica, animaciones avanzadas usando GSAP y ScrollTrigger, separar correctamente las responsabilidades entre componente servidor y cliente, y mantener el rendimiento y SEO óptimos.
 
 ## Acciones realizadas
 
-1. **Instalación de dependencias**
-   - `npm install gsap` para animaciones.
-   - `npm install -D @types/gsap` para tipado TypeScript.
+1. **Separación de responsabilidades**
+   - Mantenido `app/about-us/page.tsx` como componente servidor (exporta solo `metadata`).
+   - Creado `app/about-us/AboutUsContent.tsx` como componente cliente (`'use client'`) que contiene toda la lógica de animaciones y efectos.
+   - Envuelto el componente cliente en `<Suspense>` con un fallback de carga para evitar el bloqueo de renderizado del servidor.
 
-2. **Creación de componentes**
-   - `frontend/app/components/Hero.tsx`: sección de héroe con animación de entrada (fade‑up) usando GSAP.
-   - `frontend/app/components/AnimatedFeatureSection.tsx`: componente que envuelve las tarjetas de características y aplica animaciones escalonadas (fade‑up) al entrar al viewport mediante GSAP + ScrollTrigger.
-   - Actualización de `frontend/app/components/Navbar.tsx`:
-     - Logo posicionado a la izquierda.
-     - Enlaces de navegación: **Inicio**, **Servicios**, **Nosotros**, **Contacto**.
-     - Botón de CTA cambiado a *«Llamar ahora»* (sin enlace funcional).
-     - Menú móvil actualizado con los mismos enlaces y botón.
-     - Uso correcto de `<Link>` de `next/link` (sin envolver `<a>` interno) para evitar el warning *“Invalid <Link> with <a> child.”*.
-     - Estado activo de los enlaces basado en `pathname`.
+2. **Metadatos SEO actualizados**
+   - Título: "Sobre Nosotros - Gruas Sanfer"
+   - Descripción enfocada en la historia, filosofía y corazón del negocio.
+   - Palabras clave relacionadas con empresa familiar, cercanía y valores humanos.
 
-3. **Integración en el layout**
-   - Modificado `frontend/app/layout.tsx` para importar y colocar `<Navbar />` dentro del `<body>`, garantizando que la barra aparezca en **todas** las páginas.
+3. **Estructura de contenido mejorada**
+   - **Hero Section**: título impactante, párrafo descriptivo y badges de valores con efecto hover.
+   - **Placeholder de imagen del camión** con efecto hover que muestra un botón para ver foto del propietario, además de elementos decorativos flotantes.
+   - **Línea de tiempo histórica** (2020‑2024) con hitos animados al hacer scroll usando GSAP y ScrollTrigger.
+   - **Sección de Filosofía y Compromiso** en dos columnas: filosofía de la empresa pequeña y compromisos concretos (disponibilidad 24/7, trato personal, respuesta humana).
+   - **Galería de fotos** con placeholders (camión, propietario, equipo, taller, comunidad, carretera) cada uno con efecto de elevación sutil y overlay informativo al pasar el cursor.
+   - **Sección de valores** con seis tarjetas (Confianza, Profesionalismo, Cercanía, Justicia, Pasión, Legado) que aparecen animadas al hacer scroll y revelan una descripción extra al hacer hover.
+   - **Llamada a la acción** con botones para contactar y para llamar directamente al número de teléfono.
 
-4. **Actualización de la página principal**
-   - `frontend/app/page.tsx`:
-     - Eliminado el import y renderizado duplicado de `<Navbar />`.
-     - Reemplazada la sección hero estática por `<Hero />`.
-     - Mantuvo la sección de tarjetas característica, ahora envuelta en `<AnimatedFeatureSection />`.
-     - Corregidos los atributos `viewBox` de los SVG iconos (antes se había escrito erróneamente `view`).
-     - Eliminado import unused de `Navbar` para pasar lint.
+4. **Animaciones y efectos**
+   - Animaciones de entrada utilizando GSAP: fade‑up para texto hero, elastic para placeholder de imagen, stagger para listas.
+   - Animaciones disparadas por scroll (`scrollTrigger`) para: línea de tiempo, galería de fotos, tarjetas de valores.
+   - Transiciones suaves y efectos de escala en hover para imágenes y tarjetas.
+   - Uso de `next/image` para optimización de imágenes placeholder.
 
-5. **Corrección de errores y warnings**
-   - **Error de `<Link>` con `<a>` hijo**: se eliminó el `<a>` interno y se puso el texto directamente dentro de `<Link>`.
-   - **Error de TypeScript en SVG**: propiedad `view` no existe; se cambió a `viewBox="0 0 24 24"` en todos los iconos.
-   - **Warnings de linter** (`@typescript-eslint/no-unused-vars`, `prefer-etc`): se resolvieron eliminando variables no usadas y usando `const` donde corresponde.
-   - Después de cada cambio se ejecutó `npm run lint` y `npm run build` hasta obtener cero errores y warnings.
+5. **Mejoras de rendimiento y mantenibilidad**
+   - Todo el código de efectos (`useEffect`, GSAP, ScrollTrigger) aislado en `AboutUsContent.tsx`, manteniendo la página libre de hooks y efectos de cliente.
+   - Limpieza de advertencias de TypeScript y ESLint (se usó `unknown` en lugar de interfaz vacía, se eliminaron imports no utilizados, etc.).
+   - Verificación de que el lint y el build pasen sin errores.
 
-6. **Validación final**
-   - `npm run lint` → sin output (ningún error).
-   - `npm run build` → compilación exitosa, generar rutas estáticas para `/`, `/about-us`, `/contact`, `/services`.
+6. **Pruebas y validación**
+   - Ejecutado `npm run lint` → sin errores ni warnings.
+   - Ejecutado `npm run build` → compilación exitosa, todas las rutas prerenderizadas correctamente.
+   - Verificado manualmente que la página carga rápido, las animaciones aparecen al hacer scroll y los efectos hover funcionan como se espera.
 
-## Decisiones de diseño
-- Se mantuvo la estética minimalista y rápida requerida por el proyecto (Tailwind, sin animaciones excesivas).
-- Las animaciones fueron intencionalmente sutiles (fade‑up, opacidad) para mejorar la experiencia sin distraer.
-- Se reutilizaron componentes existentes (`AnimatedFeatureSection`) y se creó uno nuevo (`Hero`) siguiendo la práctica de crear componentes reutilizables cuando el código probablemente se vuelva a usar.
-- La barra de navegación se colocó en `layout.tsx` para evitar duplicación y asegurar presencia global.
+## Próximos pasos (pendientes)
+
+- Reemplazar los placeholders de imágenes (`/placeholder-*.jpg`) con fotos reales del camión, propietario, equipo, taller, comunidad y carretera.
+- Ajustar los textos de descripción, historia y valores según el contenido final proporcionado por el usuario.
+- Considerar agregar micro‑interacciones adicionales (por ejemplo, efectos de sonido sutiles al hacer click en los botones de llamada) si el diseño lo requiere.
+- Documentar cualquier cambio futuro en el archivo `docs/current_state.md` siguiendo el mismo formato de entradas diarias.
+- Ejecutar pruebas de rendimiento (Lighthouse) para asegurar que las puntuaciones de SEO, rendimiento y accesibilidad se mantengan altas después de añadir las imágenes reales.

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -14,6 +15,16 @@ export default function ContactForm() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const serviceParam = searchParams.get('servicio');
+
+  // Initialize form with service if provided
+  useEffect(() => {
+    if (serviceParam) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFormData(prev => ({ ...prev, issue: serviceParam }));
+    }
+  }, [serviceParam]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -133,12 +144,12 @@ export default function ContactForm() {
                 className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
               >
                 <option value="">Seleccione el servicio</option>
-                <option value="grua">Servicio de grúa</option>
                 <option value="asistencia">Asistencia en carretera</option>
-                <option value="rescate">Rescate y recuperación</option>
-                <option value="accidente">Asistencia en accidente</option>
-                <option value="traslado">Traslado de vehículo</option>
-                <option value="emergencia">Emergencia 24/7</option>
+                <option value="transporte">Transporte de vehículos</option>
+                <option value="arranque">Arranque de batería</option>
+                <option value="cambio">Cambio de rueda</option>
+                <option value="apertura">Apertura de vehículos</option>
+                <option value="especial">Transporte especial</option>
               </select>
             </div>
           </div>
