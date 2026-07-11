@@ -33,53 +33,52 @@ export default function AboutUsContent() {
     gsap.from(".story-section", {
       scrollTrigger: {
         trigger: ".story-section",
-        start: "top center+=100",
+        start: "top center+=20", // Even earlier trigger
         toggleActions: "play none none reverse",
       },
-      duration: 1,
-      y: 40,
+      duration: 0.8,
+      y: 20,
       opacity: 0,
       ease: "power3.out",
-      stagger: 0.2,
     });
 
     // Timeline animation
     gsap.from(".timeline-item", {
       scrollTrigger: {
         trigger: ".timeline",
-        start: "top center+=100",
+        start: "top center+=20", // Even earlier trigger
         toggleActions: "play none none reverse",
       },
-      duration: 0.8,
-      x: -50,
+      duration: 0.6,
+      x: -30,
       opacity: 0,
-      stagger: 0.3,
+      stagger: 0.2,
     });
 
     // Photos animation
     gsap.from(".photo-grid img", {
       scrollTrigger: {
         trigger: ".photos-section",
-        start: "top center+=100",
+        start: "top center+=20", // Even earlier trigger
         toggleActions: "play none none reverse",
       },
-      duration: 0.6,
-      scale: 0.8,
+      duration: 0.5,
+      scale: 0.9,
       opacity: 0,
-      stagger: 0.2,
+      stagger: 0.15,
     });
 
-    // Values animation
-    gsap.from(".value-card", {
+    // Values animation - including the title
+    gsap.from(".values-section h2, .value-card", {
       scrollTrigger: {
         trigger: ".values-section",
-        start: "top center+=100",
+        start: "top center+=20", // Even earlier trigger
         toggleActions: "play none none reverse",
       },
       duration: 0.8,
-      y: 30,
+      y: 20,
       opacity: 0,
-      stagger: 0.15,
+      stagger: 0.1,
     });
   }, []);
 

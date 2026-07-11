@@ -23,14 +23,22 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="relative h-[400px] md:h-[500px]" ref={ref}>
-      <div className="absolute inset-0">
-        <div className="w-full h-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-          <span className="text-gray-500 dark:text-gray-400 text-xl font-medium">HERO IMAGE PLACEHOLDER</span>
-        </div>
+    <section className="relative h-[400px] md:h-[500px] overflow-hidden" ref={ref}>
+      {/* Video Background */}
+      <div className="absolute inset-0 w-full h-full">
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="w-full h-full object-cover"
+        >
+          <source src="/media/0711.mp4" type="video/mp4" />
+        </video>
       </div>
 
-      <div className="absolute inset-0 bg-black bg-opacity-30"></div>
+      {/* Dark overlay */}
+      <div className="absolute inset-0 bg-black/35"></div>
 
       <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-white px-6">
         <div className="mb-6">
@@ -54,7 +62,7 @@ export default function Hero() {
           </a>
           <a
             href="/contact"
-            className="flex-1 md:flex-none px-6 py-3 border border-white rounded-lg hover:border-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-white"
+            className="flex-1 md:flex-none px-6 py-3 border border-white rounded-lg rounded-lg hover:border-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-white"
           >
             Contáctanos
           </a>

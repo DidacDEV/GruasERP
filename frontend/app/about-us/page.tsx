@@ -75,9 +75,9 @@ export default function AboutUs() {
         </section>
 
         {/* Our Story / History */}
-        <section className="py-20">
+        <section className="story-section py-20">
           <div className="max-w-4xl mx-auto px-6">
-            <div className="story-section space-y-12">
+            <div className="story-content space-y-12">
               <div className="text-center">
                 <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4 background-gradient-text">
                     Nuestra Historia
@@ -218,7 +218,7 @@ export default function AboutUs() {
         </section>
 
         {/* Photos Section */}
-        <section className="py-20">
+        <section className="photos-section py-20">
           <div className="max-w-4xl mx-auto px-6">
             <div className="space-y-8">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white text-center mb-6">
@@ -345,9 +345,9 @@ export default function AboutUs() {
         </section>
 
         {/* Values Section */}
-        <section className="py-20">
+        <section className="values-section py-20">
           <div className="max-w-4xl mx-auto px-6">
-            <div className="values-section space-y-8">
+            <div className="values-content space-y-8">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white text-center mb-6">
                 Lo que nos mueve
               </h2>
