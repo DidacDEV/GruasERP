@@ -4,7 +4,7 @@ import React from "react";
 const HowWeWork = () => {
   const steps = [
     {
-      icon: <FaPhone className="h-10 w-10 text-blue-600 dark:text-blue-400" />,
+      icon: <FaPhone className="h-10 w-10 text-red-600 dark:text-red-400" />,
       title: "Nos llamas",
       desc: "24/7, llamada gratuita",
     },

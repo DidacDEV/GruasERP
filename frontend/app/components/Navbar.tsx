@@ -3,6 +3,7 @@
 import React from "react";
 import { usePathname } from 'next/navigation';
 import Link from "next/link";
+import Image from 'next/image';
 
 const Navbar = () => {
   const pathname = usePathname();
@@ -16,24 +17,22 @@ const Navbar = () => {
           {/* 1. LOGO (Izquierda) */}
           <div className="flex-shrink-0">
             <Link href="/" className="flex items-center">
-              <div className="h-10 w-10 bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-                <span className="text-gray-700 dark:text-gray-300 text-xs font-medium">GS</span>
-              </div>
+              <Image src="/images/Logo.png" alt="Logo Gruas Sanfer" width={40} height={40} className="h-13 w-13" />
             </Link>
           </div>
 
           {/* 2. ENLACES CENTRADOS (Desktop) */}
           <div className="hidden md:flex flex-1 justify-center space-x-8">
-            <Link href="/" className={`relative text-base font-semibold text-gray-800 dark:text-gray-200 hover:text-blue-600 transition-colors ${pathname === '/' ? 'text-blue-600 dark:text-blue-400 after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-full after:bg-blue-600 dark:after:bg-blue-400' : 'after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-0 after:bg-transparent after:transition-width duration-300'}`}>
+            <Link href="/" className={`relative text-base font-semibold text-gray-800 dark:text-gray-200 hover:text-red-600 transition-colors ${pathname === '/' ? 'text-red-600 dark:text-red-400 after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-full after:bg-red-600 dark:after:bg-red-400' : 'after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-0 after:bg-transparent after:transition-width duration-300'}`}>
               Inicio
             </Link>
-            <Link href="/services" className={`relative text-base font-semibold text-gray-800 dark:text-gray-200 hover:text-blue-600 transition-colors ${pathname === '/services' ? 'text-blue-600 dark:text-blue-400 after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-full after:bg-blue-600 dark:after:bg-blue-400' : 'after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-0 after:bg-transparent after:transition-width duration-300'}`}>
+            <Link href="/services" className={`relative text-base font-semibold text-gray-800 dark:text-gray-200 hover:text-red-600 transition-colors ${pathname === '/services' ? 'text-red-600 dark:text-red-400 after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-full after:bg-red-600 dark:after:bg-red-400' : 'after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-0 after:bg-transparent after:transition-width duration-300'}`}>
               Servicios
             </Link>
-            <Link href="/about-us" className={`relative text-base font-semibold text-gray-800 dark:text-gray-200 hover:text-blue-600 transition-colors ${pathname === '/about-us' ? 'text-blue-600 dark:text-blue-400 after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-full after:bg-blue-600 dark:after:bg-blue-400' : 'after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-0 after:bg-transparent after:transition-width duration-300'}`}>
+            <Link href="/about-us" className={`relative text-base font-semibold text-gray-800 dark:text-gray-200 hover:text-red-600 transition-colors ${pathname === '/about-us' ? 'text-red-600 dark:text-red-400 after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-full after:bg-red-600 dark:after:bg-red-400' : 'after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-0 after:bg-transparent after:transition-width duration-300'}`}>
               Nosotros
             </Link>
-            <Link href="/contact" className={`relative text-base font-semibold text-gray-800 dark:text-gray-200 hover:text-blue-600 transition-colors ${pathname === '/contact' ? 'text-blue-600 dark:text-blue-400 after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-full after:bg-blue-600 dark:after:bg-blue-400' : 'after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-0 after:bg-transparent after:transition-width duration-300'}`}>
+            <Link href="/contact" className={`relative text-base font-semibold text-gray-800 dark:text-gray-200 hover:text-red-600 transition-colors ${pathname === '/contact' ? 'text-red-600 dark:text-red-400 after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-full after:bg-red-600 dark:after:bg-red-400' : 'after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-0 after:bg-transparent after:transition-width duration-300'}`}>
               Contacto
             </Link>
           </div>
@@ -42,7 +41,7 @@ const Navbar = () => {
           <div className="hidden md:block flex-shrink-0">
             <a
               href="tel:697268822"
-              className="inline-flex items-center justify-center rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+              className="inline-flex items-center justify-center rounded-md bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700 transition-colors"
             >
               Llamar ahora
             </a>
@@ -73,7 +72,7 @@ const Navbar = () => {
                 <Link href="/contact" className="block px-3 py-2 rounded-md text-base font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
                   Contacto
                 </Link>
-                <button className="block w-full px-3 py-2 rounded-md bg-blue-600 text-white font-medium text-sm hover:bg-blue-700">
+                <button className="block w-full px-3 py-2 rounded-md bg-red-600 text-white font-medium text-sm hover:bg-red-700">
                   Llamar ahora
                 </button>
               </div>

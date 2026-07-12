@@ -15,8 +15,8 @@ export default function AboutUs() {
     <div className="min-h-[calc(100vh-4rem)] relative overflow-hidden">
       {/* Background gradient accents */}
       <div className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-50 to-indigo-50/20"></div>
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%20viewBox=%220%200%20100%20100%22><path d=%22M0,0 L100,100 L0,100 Z%22 fill=%22%233b82f6%22 opacity=%220.03%22/><path d=%22M30,0 L70,100 L30,100 Z%22 fill=%22%238b5cf6%22 opacity=%220.02%22/><path d=%22M70,0 L30,100 L70,100 Z%22 fill=%22%2310b981%22 opacity=%220.02%22/></svg>') repeat"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-red-50 to-indigo-50/20"></div>
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%20viewBox=%220%200%20100%20100%22><path d=%22M0,0 L100,100 L0,100 Z%22 fill=%22%23ef4444%22 opacity=%220.03%22/><path d=%22M30,0 L70,100 L30,100 Z%22 fill=%22%238b5cf6%22 opacity=%220.02%22/><path d=%22M70,0 L30,100 L70,100 Z%22 fill=%22%2310b981%22 opacity=%220.02%22/></svg>') repeat"></div>
       </div>
 
       <div className="relative z-10">
@@ -39,7 +39,7 @@ export default function AboutUs() {
                     <FaHeart className="mr-2 h-4 w-4 text-pink-500"/> Corazón familiar
                   </span>
                   <span className="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-full text-sm font-medium text-gray-800 dark:text-gray-200 shadow-sm hover:bg-white/80 dark:hover:bg-gray-800/60 transition-all">
-                    <FaTruck className="mr-2 h-4 w-4 text-blue-600"/> Servicio personal
+                    <FaTruck className="mr-2 h-4 w-4 text-red-600"/> Servicio personal
                   </span>
                   <span className="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-full text-sm font-medium text-gray-800 dark:text-gray-200 shadow-sm hover:bg-white/80 dark:hover:bg-gray-800/60 transition-all">
                     <FaShieldAlt className="mr-2 h-4 w-4 text-emerald-500"/> Compromiso real
@@ -68,7 +68,7 @@ export default function AboutUs() {
 
                 {/* Floating decorative elements */}
                 <div className="absolute -top-8 -left-8 w-16 h-16 bg-purple-500/10 rounded-full blur-3xl animate-float-slow"></div>
-                <div className="absolute bottom-6 right-6 w-12 h-12 bg-blue-500/10 rounded-full blur-md animate-float-fast"></div>
+                <div className="absolute bottom-6 right-6 w-12 h-12 bg-red-500/10 rounded-full blur-md animate-float-fast"></div>
               </div>
             </div>
           </div>
@@ -90,11 +90,11 @@ export default function AboutUs() {
 
               {/* Timeline */}
               <div className="timeline relative">
-                <div className="absolute inset-0 w-1 bg-gradient-to-t from-blue-400 via-indigo-500 to-purple-600"></div>
+                <div className="absolute inset-0 w-1 bg-gradient-to-t from-red-400 via-indigo-500 to-purple-600"></div>
 
                 <div className="timeline-item relative">
-                  <div className="absolute -left-4 top-0 w-8 h-8 bg-white rounded-full ring-2 ring-blue-500 shadow-lg flex items-center justify-center z-10">
-                    <div className="w-4 h-4 bg-blue-500 rounded-full"></div>
+                  <div className="absolute -left-4 top-0 w-8 h-8 bg-white rounded-full ring-2 ring-red-500 shadow-lg flex items-center justify-center z-10">
+                    <div className="w-4 h-4 bg-red-500 rounded-full"></div>
                   </div>
                   <div className="relative pl-8 pt-2">
                     <h3 className="font-semibold text-gray-900 dark:text-white mb-1">2020</h3>
@@ -106,8 +106,8 @@ export default function AboutUs() {
                 </div>
 
                 <div className="timeline-item relative">
-                  <div className="absolute -left-4 top-0 w-8 h-8 bg-white rounded-full ring-2 ring-blue-500 shadow-lg flex items-center justify-center z-10">
-                    <div className="w-4 h-4 bg-blue-500 rounded-full"></div>
+                  <div className="absolute -left-4 top-0 w-8 h-8 bg-white rounded-full ring-2 ring-red-500 shadow-lg flex items-center justify-center z-10">
+                    <div className="w-4 h-4 bg-red-500 rounded-full"></div>
                   </div>
                   <div className="relative pl-8 pt-2">
                     <h3 className="font-semibold text-gray-900 dark:text-white mb-1">2021</h3>
@@ -119,8 +119,8 @@ export default function AboutUs() {
                 </div>
 
                 <div className="timeline-item relative">
-                  <div className="absolute -left-4 top-0 w-8 h-8 bg-white rounded-full ring-2 ring-blue-500 shadow-lg flex items-center justify-center z-10">
-                    <div className="w-4 h-4 bg-blue-500 rounded-full"></div>
+                  <div className="absolute -left-4 top-0 w-8 h-8 bg-white rounded-full ring-2 ring-red-500 shadow-lg flex items-center justify-center z-10">
+                    <div className="w-4 h-4 bg-red-500 rounded-full"></div>
                   </div>
                   <div className="relative pl-8 pt-2">
                     <h3 className="font-semibold text-gray-900 dark:text-white mb-1">2022</h3>
@@ -132,8 +132,8 @@ export default function AboutUs() {
                 </div>
 
                 <div className="timeline-item relative">
-                  <div className="absolute -left-4 top-0 w-8 h-8 bg-white rounded-full ring-2 ring-blue-500 shadow-lg flex items-center justify-center z-10">
-                    <div className="w-4 h-4 bg-blue-500 rounded-full"></div>
+                  <div className="absolute -left-4 top-0 w-8 h-8 bg-white rounded-full ring-2 ring-red-500 shadow-lg flex items-center justify-center z-10">
+                    <div className="w-4 h-4 bg-red-500 rounded-full"></div>
                   </div>
                   <div className="relative pl-8 pt-2">
                     <h3 className="font-semibold text-gray-900 dark:text-white mb-1">2023-2024</h3>
@@ -175,7 +175,7 @@ export default function AboutUs() {
                 </h2>
                 <div className="space-y-4">
                   <div className="flex items-start space-x-3">
-                    <div className="flex-shrink-0 h-8 w-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mt-0.5">
+                    <div className="flex-shrink-0 h-8 w-8 bg-red-100 text-red-600 rounded-full flex items-center justify-center mt-0.5">
                       <FaHeart className="h-4 w-4"/>
                     </div>
                     <div>
@@ -187,7 +187,7 @@ export default function AboutUs() {
                   </div>
 
                   <div className="flex items-start space-x-3">
-                    <div className="flex-shrink-0 h-8 w-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mt-0.5">
+                    <div className="flex-shrink-0 h-8 w-8 bg-red-100 text-red-600 rounded-full flex items-center justify-center mt-0.5">
                       <FaShieldAlt className="h-4 w-4"/>
                     </div>
                     <div>
@@ -200,7 +200,7 @@ export default function AboutUs() {
                   </div>
 
                   <div className="flex items-start space-x-3">
-                    <div className="flex-shrink-0 h-8 w-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mt-0.5">
+                    <div className="flex-shrink-0 h-8 w-8 bg-red-100 text-red-600 rounded-full flex items-center justify-center mt-0.5">
                       <FaBolt className="h-4 w-4"/>
                     </div>
                     <div>
@@ -356,8 +356,8 @@ export default function AboutUs() {
                 {/* Confianza */}
                 <div className="value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
-                    <div className="w-14 h-14 mb-4 flex items-center justify-center bg-blue-50 dark:bg-blue-900/20 rounded-full">
-                      <FaShieldAlt className="h-6 w-6 text-blue-600 dark:text-blue-400"/>
+                    <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
+                      <FaShieldAlt className="h-6 w-6 text-red-600 dark:text-red-400"/>
                     </div>
                     <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
                       Confianza
@@ -367,7 +367,7 @@ export default function AboutUs() {
                       Lo que prometemos, lo cumplimos. Lo que decimos, lo hacemos.
                     </p>
                   </div>
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-blue-500/90 flex items-center justify-center">
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-red-500/90 flex items-center justify-center">
                     <p className="text-white text-center px-4">
                       Sin sorpresas, sin letras pequeñas, solo palabra empeñada.
                     </p>
@@ -377,8 +377,8 @@ export default function AboutUs() {
                 {/* Profesionalismo */}
                 <div className="value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
-                    <div className="w-14 h-14 mb-4 flex items-center justify-center bg-blue-50 dark:bg-blue-900/20 rounded-full">
-                      <FaUser className="h-6 w-6 text-blue-600 dark:text-blue-400"/>
+                    <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
+                      <FaUser className="h-6 w-6 text-red-600 dark:text-red-400"/>
                     </div>
                     <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
                       Profesionalismo
@@ -388,7 +388,7 @@ export default function AboutUs() {
                       no necesita gritos, solo resultados que hablan por sí mismos.
                     </p>
                   </div>
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-blue-500/90 flex items-center justify-center">
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-red-500/90 flex items-center justify-center">
                     <p className="text-white text-center px-4">
                       Preparación, respeto y excelencia en cada detalle.
                     </p>
@@ -398,8 +398,8 @@ export default function AboutUs() {
                 {/* Cercanía */}
                 <div className="value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
-                    <div className="w-14 h-14 mb-4 flex items-center justify-center bg-blue-50 dark:bg-blue-900/20 rounded-full">
-                      <FaHandsHelping className="h-6 w-6 text-blue-600 dark:text-blue-400"/>
+                    <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
+                      <FaHandsHelping className="h-6 w-6 text-red-600 dark:text-red-400"/>
                     </div>
                     <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
                       Cercanía
@@ -409,7 +409,7 @@ export default function AboutUs() {
                       en el momento en que más nos necesitas. Esa proximidad es nuestro verdadero valor.
                     </p>
                   </div>
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-blue-500/90 flex items-center justify-center">
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-red-500/90 flex items-center justify-center">
                     <p className="text-white text-center px-4">
                       Porque una empresa pequeña no mide su éxito en kilómetros, sino en momentos compartidos.
                     </p>
@@ -419,8 +419,8 @@ export default function AboutUs() {
                 {/* Justicia */}
                 <div className="value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
-                    <div className="w-14 h-14 mb-4 flex items-center justify-center bg-blue-50 dark:bg-blue-900/20 rounded-full">
-                      <FaHeart className="h-6 w-6 text-blue-600 dark:text-blue-400"/>
+                    <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
+                      <FaHeart className="h-6 w-6 text-red-600 dark:text-red-400"/>
                     </div>
                     <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
                       Justicia
@@ -430,7 +430,7 @@ export default function AboutUs() {
                       Porque en la carretera, todos merecen el mismo respeto y cuidado.
                     </p>
                   </div>
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-blue-500/90 flex items-center justify-center">
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-red-500/90 flex items-center justify-center">
                     <p className="text-white text-center px-4">
                       Sin distinciones, sin preferencias, solo ayuda genuina cuando se necesita.
                     </p>
@@ -440,8 +440,8 @@ export default function AboutUs() {
                 {/* Pasión */}
                 <div className="value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
-                    <div className="w-14 h-14 mb-4 flex items-center justify-center bg-blue-50 dark:bg-blue-900/20 rounded-full">
-                      <FaBolt className="h-6 w-6 text-blue-600 dark:text-blue-400"/>
+                    <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
+                      <FaBolt className="h-6 w-6 text-red-600 dark:text-red-400"/>
                     </div>
                     <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
                       Pasión
@@ -451,7 +451,7 @@ export default function AboutUs() {
                       contribuir a nuestro mundo, una ayuda a la vez.
                     </p>
                   </div>
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-blue-500/90 flex items-center justify-center">
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-red-500/90 flex items-center justify-center">
                     <p className="text-white text-center px-4">
                       Lo hacemos no porque tengamos que hacerlo, sino porque queremos hacerlo bien.
                     </p>
@@ -461,8 +461,8 @@ export default function AboutUs() {
                 {/* Legado */}
                 <div className="value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
-                    <div className="w-14 h-14 mb-4 flex items-center justify-center bg-blue-50 dark:bg-blue-900/20 rounded-full">
-                      <FaTruck className="h-6 w-6 text-blue-600 dark:text-blue-400"/>
+                    <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
+                      <FaTruck className="h-6 w-6 text-red-600 dark:text-red-400"/>
                     </div>
                     <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
                       Legado
@@ -472,7 +472,7 @@ export default function AboutUs() {
                       experiencia humana en los momentos difíciles de la carretera.
                     </p>
                   </div>
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-blue-500/90 flex items-center justify-center">
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-red-500/90 flex items-center justify-center">
                     <p className="text-white text-center px-4">
                       Dejamos huellas de ayuda, no de neumáticos sobre explotaciones.
                     </p>
@@ -497,7 +497,7 @@ export default function AboutUs() {
             <div className="flex flex-col sm:flex-row sm:justify-center gap-4">
               <a
                 href="/contact"
-                className="flex-1 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center gap-2 sm:px-8"
+                className="flex-1 px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center gap-2 sm:px-8"
               >
                 <FaTruck className="h-5 w-5 mr-2"/> Contáctanos Ahora
               </a>

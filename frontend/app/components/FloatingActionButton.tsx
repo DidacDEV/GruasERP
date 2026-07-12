@@ -6,7 +6,7 @@ const FloatingActionButton = () => {
   return (
     <Link
       href="tel:697268822"
-      className="fixed bottom-4 right-4 z-50 flex items-center justify-center w-12 h-12 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition-colors duration-200 transform hover:scale-105"
+      className="fixed bottom-4 right-4 z-50 flex items-center justify-center w-12 h-12 bg-red-600 text-white rounded-full shadow-lg hover:bg-red-700 transition-colors duration-200 transform hover:scale-105"
       aria-label="Llamar ahora"
     >
       {/* Phone icon (simple) */}

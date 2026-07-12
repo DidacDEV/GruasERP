@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
+import Image from 'next/image';
 
 export default function Hero() {
   const ref = useRef<HTMLDivElement>(null);
@@ -42,9 +43,7 @@ export default function Hero() {
 
       <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-white px-6">
         <div className="mb-6">
-          <div className="h-14 w-14 bg-white bg-opacity-20 rounded-lg flex items-center justify-center backdrop-blur-sm">
-            <span className="text-gray-900 dark:text-white text-lg font-semibold">GS</span>
-          </div>
+          <Image src="/images/Logo.png" alt="Logo Gruas Sanfer" width={100} height={100} className="h-50 w-50" />
         </div>
 
         <h1 className="text-4xl font-bold mb-4 drop-shadow-lg">

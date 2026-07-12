@@ -7,7 +7,7 @@ const TrustBar = () => {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 text-center">
           {/* 24/7 */}
           <div className="flex flex-col items-center space-y-3">
-            <MdAccessTime className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+            <MdAccessTime className="h-8 w-8 text-red-600 dark:text-red-400" />
             <h3 className="text-xl font-semibold text-gray-900 dark:text-white">24/7</h3>
             <p className="text-gray-600 dark:text-gray-300">Disponibles siempre</p>
           </div>

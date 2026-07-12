@@ -78,7 +78,7 @@ const ServiceCard = ({
   return (
     <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm flex flex-col h-full">
       <div className="flex-shrink-0">
-        <Icon className="h-12 w-12 text-blue-600 mx-auto mt-4" />
+        <Icon className="h-12 w-12 text-red-600 mx-auto mt-4" />
       </div>
       <div className="flex-grow p-6">
         <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
@@ -88,7 +88,7 @@ const ServiceCard = ({
           {description}
         </p>
         <button
-          className="w-full inline-block bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors self-start"
+          className="w-full inline-block bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors self-start"
         >
           {buttonText}
         </button>

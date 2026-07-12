@@ -145,7 +145,7 @@ export default function Services() {
                     {/* CTA */}
                     <a
                       href={service.ctaHref}
-                      className="mt-auto inline-block bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700 transition-colors"
+                      className="mt-auto inline-block bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700 transition-colors"
                     >
                       {service.ctaText}
                     </a>

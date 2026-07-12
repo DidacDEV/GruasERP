@@ -85,7 +85,7 @@ const ReviewsCarousel = () => {
               <div
                 key={i}
                 className={`w-3 h-3 ${
-                  i === 0 ? "bg-blue-600" : "bg-blue-200"
+                  i === 0 ? "bg-red-600" : "bg-red-200"
                 } rounded-full`}
               />
             ))}
