@@ -83,3 +83,9 @@ html {
 .delay-1200 {
   animation-delay: 1200ms;
 }
+
+/* Custom container width increase for a more spacious layout on large screens */
+.max-w-5xl,
+.max-w-7xl {
+  max-width: 120rem !important; /* 120 × 16px = 1920px */
+}

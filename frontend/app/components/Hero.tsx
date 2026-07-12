@@ -24,7 +24,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="relative h-[400px] md:h-[500px] overflow-hidden" ref={ref}>
+    <section className="relative h-[400px] md:h-[700px] overflow-hidden" ref={ref}>   
       {/* Video Background */}
       <div className="absolute inset-0 w-full h-full">
         <video
@@ -41,7 +41,7 @@ export default function Hero() {
       {/* Dark overlay */}
       <div className="absolute inset-0 bg-black/35"></div>
 
-      <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-white px-6">
+      <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-white px-6 max-w-7xl mx-auto">
         <div className="mb-6">
           <Image src="/images/Logo.png" alt="Logo Gruas Sanfer" width={100} height={100} className="h-50 w-50" />
         </div>

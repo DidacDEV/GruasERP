@@ -13,7 +13,7 @@ export default function Contact() {
     <div className="min-h-[calc(100vh-4rem)]">
       {/* Same layout structure as Home but with contact content */}
       <div className="px-6 py-20 sm:py-24 lg:py-28">
-        <div className="max-w-5xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           <h1 className="text-3xl font-bold text-center mb-12 text-gray-900 dark:text-white">
             Contáctanos
           </h1>
@@ -53,7 +53,7 @@ export default function Contact() {
               {/* Email */}
               <div className="flex items-start space-x-4">
                 <div className="h-10 w-10 bg-red-100 text-red-600 rounded-md flex items-center justify-center dark:bg-red-900 dark:text-red-400">
-                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2v10a2 2 0 002 2z"></path></svg>
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 002-2H5a2 2 0 002-2v10a2 2 0 002 2z"></path></svg>
                 </div>
                 <div>
                   <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-1">Correo electrónico</h3>

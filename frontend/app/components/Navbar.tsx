@@ -9,35 +9,41 @@ const Navbar = () => {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
 
+  const navLink = (href: string, label: string, isActive: boolean) => {
+    const base = "relative text-lg font-semibold text-gray-800 dark:text-gray-200 hover:text-red-600 transition-colors";
+    const active = isActive
+      ? "text-red-600 dark:text-red-400 after:content-[''] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-full after:bg-red-600 dark:after:bg-red-400"
+      : "after:content-[''] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-0 after:bg-transparent after:transition-width duration-300";
+    return (
+      <Link
+        href={href}
+        className={`${base} ${active}`}
+      >
+        {label}
+      </Link>
+    );
+  };
+
   return (
     <nav className="fixed inset-x-0 top-0 z-50 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
       <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="flex items-center justify-between h-16 relative">
-
-          {/* 1. LOGO (Izquierda) */}
+          {/* LOGO */}
           <div className="flex-shrink-0">
             <Link href="/" className="flex items-center">
               <Image src="/images/Logo.png" alt="Logo Gruas Sanfer" width={40} height={40} className="h-13 w-13" />
             </Link>
           </div>
 
-          {/* 2. ENLACES CENTRADOS (Desktop) */}
+          {/* DESKTOP LINKS */}
           <div className="hidden md:flex flex-1 justify-center space-x-8">
-            <Link href="/" className={`relative text-base font-semibold text-gray-800 dark:text-gray-200 hover:text-red-600 transition-colors ${pathname === '/' ? 'text-red-600 dark:text-red-400 after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-full after:bg-red-600 dark:after:bg-red-400' : 'after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-0 after:bg-transparent after:transition-width duration-300'}`}>
-              Inicio
-            </Link>
-            <Link href="/services" className={`relative text-base font-semibold text-gray-800 dark:text-gray-200 hover:text-red-600 transition-colors ${pathname === '/services' ? 'text-red-600 dark:text-red-400 after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-full after:bg-red-600 dark:after:bg-red-400' : 'after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-0 after:bg-transparent after:transition-width duration-300'}`}>
-              Servicios
-            </Link>
-            <Link href="/about-us" className={`relative text-base font-semibold text-gray-800 dark:text-gray-200 hover:text-red-600 transition-colors ${pathname === '/about-us' ? 'text-red-600 dark:text-red-400 after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-full after:bg-red-600 dark:after:bg-red-400' : 'after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-0 after:bg-transparent after:transition-width duration-300'}`}>
-              Nosotros
-            </Link>
-            <Link href="/contact" className={`relative text-base font-semibold text-gray-800 dark:text-gray-200 hover:text-red-600 transition-colors ${pathname === '/contact' ? 'text-red-600 dark:text-red-400 after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-full after:bg-red-600 dark:after:bg-red-400' : 'after:content-[""] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-0 after:bg-transparent after:transition-width duration-300'}`}>
-              Contacto
-            </Link>
+            {navLink("/", "Inicio", pathname === "/")}
+            {navLink("/services", "Servicios", pathname === "/services")}
+            {navLink("/about-us", "Nosotros", pathname === "/about-us")}
+            {navLink("/contact", "Contacto", pathname === "/contact")}
           </div>
 
-          {/* 3. BOTÓN DE CONTACTO (Derecha) */}
+          {/* CONTACT BUTTON (Desktop) */}
           <div className="hidden md:block flex-shrink-0">
             <a
               href="tel:697268822"
@@ -47,7 +53,7 @@ const Navbar = () => {
             </a>
           </div>
 
-          {/* 4. BOTÓN MÓVIL */}
+          {/* MOBILE MENU BUTTON */}
           <div className="-mr-2 flex items-center md:hidden">
             <button type="button" onClick={() => setIsMenuOpen(!isMenuOpen)} className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700">
               <svg className="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
@@ -60,16 +66,16 @@ const Navbar = () => {
           {isMenuOpen && (
             <div className="absolute left-0 right-0 top-[4rem] mt-2 w-64 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg z-50">
               <div className="px-4 py-2 space-y-2">
-                <Link href="/" className="block px-3 py-2 rounded-md text-base font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
+                <Link href="/" className="block px-3 py-2 rounded-md text-lg font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
                   Inicio
                 </Link>
-                <Link href="/services" className="block px-3 py-2 rounded-md text-base font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
+                <Link href="/services" className="block px-3 py-2 rounded-md text-lg font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
                   Servicios
                 </Link>
-                <Link href="/about-us" className="block px-3 py-2 rounded-md text-base font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
+                <Link href="/about-us" className="block px-3 py-2 rounded-md text-lg font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
                   Nosotros
                 </Link>
-                <Link href="/contact" className="block px-3 py-2 rounded-md text-base font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
+                <Link href="/contact" className="block px-3 py-2 rounded-md text-lg font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
                   Contacto
                 </Link>
                 <button className="block w-full px-3 py-2 rounded-md bg-red-600 text-white font-medium text-sm hover:bg-red-700">

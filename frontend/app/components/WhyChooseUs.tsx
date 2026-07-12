@@ -2,30 +2,12 @@ import { MdAccessTime, MdShield, MdSpeed, MdDirectionsCar, MdWork, MdStar } from
 
 const WhyChooseUs = () => {
   const features = [
-    {
-      icon: MdAccessTime,
-      label: "Atención 24 horas",
-    },
-    {
-      icon: MdShield,
-      label: "Seguridad",
-    },
-    {
-      icon: MdSpeed,
-      label: "Rapidez",
-    },
-    {
-      icon: MdDirectionsCar,
-      label: "Vehículos modernos",
-    },
-    {
-      icon: MdWork,
-      label: "Servicio profesional",
-    },
-    {
-      icon: MdStar,
-      label: "Satisfacción garantizada",
-    },
+    { icon: MdAccessTime, label: "Atención 24 horas" },
+    { icon: MdShield, label: "Seguridad" },
+    { icon: MdSpeed, label: "Rapidez" },
+    { icon: MdDirectionsCar, label: "Vehículos modernos" },
+    { icon: MdWork, label: "Servicio profesional" },
+    { icon: MdStar, label: "Satisfacción garantizada" },
   ];
 
   return (
@@ -34,7 +16,7 @@ const WhyChooseUs = () => {
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
           ¿Por qué elegirnos?
         </h2>
-        <div className="flex flex-row gap-6 overflow-x-auto text-center">
+        <div className="grid gap-6 text-center sm:grid-cols-2 lg:grid-cols-3 place-items-center">
           {features.map((f, idx) => (
             <div key={idx} className="flex flex-col items-center space-y-3">
               <f.icon className="h-10 w-10 text-red-600 dark:text-red-400 transition-transform duration-300 hover:scale-110" />

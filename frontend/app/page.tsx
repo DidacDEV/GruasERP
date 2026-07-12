@@ -16,31 +16,17 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 min-h-[calc(100vh-4rem)] bg-zinc-50 font-sans dark:bg-black">
+    <>
       <Hero />
-      <section className="relative z-10 mt-20 space-y-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="animate-fade-up delay-150">
-          <TrustBar />
-        </div>
-        <div className="animate-fade-up delay-300">
-          <MainServices />
-        </div>
-        <div className="animate-fade-up delay-450">
-          <HowWeWork />
-        </div>
-        <div className="animate-fade-up delay-600">
-          <WhyChooseUs />
-        </div>
-        <div className="animate-fade-up delay-750">
-          <CoverageArea />
-        </div>
-        <div className="animate-fade-up delay-900">
-          <ReviewsCarousel />
-        </div>
-        <div className="animate-fade-up delay-1050">
-          <FinalCTA />
-        </div>
+      <section className="relative z-10 mt-20 space-y-12 max-w-7xl mx-auto pb-16">
+        <TrustBar />
+        <MainServices />
+        <HowWeWork />
+        <WhyChooseUs />
+        <CoverageArea />
+        <ReviewsCarousel />
+        <FinalCTA />
       </section>
-    </div>
+    </>
   );
 }
