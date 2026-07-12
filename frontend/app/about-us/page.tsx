@@ -52,11 +52,11 @@ export default function AboutUs() {
                 <div className="aspect-w-4 aspect-h-3 w-full rounded-2xl overflow-hidden shadow-2xl ring-1 ring-inset ring-gray-200 dark:ring-gray-700/50">
                   <div className="absolute inset-0 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center">
                     <div className="text-center text-gray-400 dark:text-gray-500 space-y-3">
-                      <div className="w-20 h-20 bg-gray-200 dark:gray-700 rounded-full flex items-center justify-center mb-3">
-                        <FaTruck className="h-10 w-10 text-gray-500 dark:text-gray-400"/>
+                      <div className="w-20 h-20 bg-gray-200 dark:gray-700 rounded-flex items-center justify-center mb-3">
+                        <Image src="/images/Logo.png" alt="Logo Gruas Sanfer" width={24} height={24} />
                       </div>
-                      <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-200">Nuestro Camión</h3>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">Fotografía profesional disponible pronto</p>
+                      <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-200">Nuestro Logo</h3>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">Logo oficial de la empresa</p>
                     </div>
                   </div>
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/50 flex items-center justify-center">

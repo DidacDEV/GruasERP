@@ -21,7 +21,7 @@ const HowWeWork = () => {
   ];
 
   return (
-    <section className="bg-white dark:bg-gray-800 animate-fade-up delay-450 py-12 border-t border-gray-200 dark:border-gray-700">
+    <section className="bg-white dark:bg-gray-800 animate-fade-up delay-450 py-16 border-t border-gray-200 dark:border-gray-700">
       <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
           Cómo trabajamos
@@ -30,7 +30,7 @@ const HowWeWork = () => {
           <div className="flex items-center justify-center space-x-8">
             {steps.map((step, index) => (
               <React.Fragment key={index}>
-                <div className="flex flex-col items-center text-center">
+                <div className="flex flex-col items-center text-center hover:-translate-y-1 hover:scale-105 duration-300">
                   <div className="flex-shrink-0 mb-4">{step.icon}</div>
                   <div>
                     <h3 className="text-xl font-semibold text-gray-900 dark:text-white">

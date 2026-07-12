@@ -76,7 +76,7 @@ const ServiceCard = ({
 }: Service) => {
   const Icon = icon;
   return (
-    <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm flex flex-col h-full">
+    <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden shadow-md hover:shadow-xl hover:-translate-y-1 duration-300 flex flex-col h-full">
       <div className="flex-shrink-0">
         <Icon className="h-12 w-12 text-red-600 mx-auto mt-4" />
       </div>
@@ -99,7 +99,7 @@ const ServiceCard = ({
 
 const MainServices = () => {
   return (
-    <section className="bg-gray-50 dark:bg-gray-900 py-12">
+    <section className="bg-gray-50 dark:bg-gray-900 py-16">
       <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
           Nuestros Servicios Principales

@@ -1,6 +1,6 @@
 const FinalCTA = () => {
   return (
-    <section className="bg-red-600 text-white animate-fade-up delay-1050 py-12">
+    <section className="bg-red-600 text-white animate-fade-up delay-1050 py-16">
       <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
         <h2 className="text-3xl font-bold mb-6">
           ¿Necesitas ayuda ahora mismo?
@@ -10,7 +10,7 @@ const FinalCTA = () => {
         </p>
         <a
           href="tel:697268822"
-          className="bg-white text-red-600 hover:bg-gray-100 font-semibold py-3 px-8 rounded-lg transition-colors inline-block"
+          className="bg-white text-red-600 hover:bg-gray-100 hover:scale-105 font-semibold py-3 px-8 rounded-lg transition-colors duration-300 inline-block"
         >
           Llámanos ahora
         </a>

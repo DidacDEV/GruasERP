@@ -29,12 +29,12 @@ const WhyChooseUs = () => {
   ];
 
   return (
-    <section className="bg-gray-50 dark:bg-gray-900 animate-fade-up delay-600 py-12">
+    <section className="bg-gray-50 dark:bg-gray-900 animate-fade-up delay-600 py-16">
       <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
           ¿Por qué elegirnos?
         </h2>
-        <div className="grid gap-6 sm:grid-cols-3 lg:grid-cols-6 text-center">
+        <div className="flex flex-row gap-6 overflow-x-auto text-center">
           {features.map((f, idx) => (
             <div key={idx} className="flex flex-col items-center space-y-3">
               <f.icon className="h-10 w-10 text-red-600 dark:text-red-400 transition-transform duration-300 hover:scale-110" />
