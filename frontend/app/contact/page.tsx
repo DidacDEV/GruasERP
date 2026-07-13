@@ -74,7 +74,7 @@ export default function Contact() {
                     height="100%"
                     frameBorder={0}
                     style={{ border: 0 }}
-                    src="https://www.google.com/maps/embed/v1/place?key=AIzaSyD4iE2xVZkLJKLq91nnwt-j4g9iwoiRI6U&q=Linyola,+Lleida,+Spain"
+                    src="https://www.google.com/maps/embed/v1/view?key=AIzaSyD4iE2xVZkLJKLq91nnwt-j4g9iwoiRI6U&center=41.6176,0.6228&zoom=8"
                     allowFullScreen
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"

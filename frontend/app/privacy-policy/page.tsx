@@ -1,0 +1,119 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Política de Privacidad - Gruas Sanfer",
+  description: "Política de privacidad de Gruas Sanfer: Protegemos su información personal y respetamos su privacidad.",
+  keywords: "política de privacidad, privacidad, datos personales, protección de datos, gruas sanfer",
+};
+
+export default function PrivacyPolicy() {
+  return (
+    <div className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-gray-900 py-12">
+      <div className="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8">
+          Política de Privacidad
+        </h1>
+        <div className="space-y-8 text-gray-700 dark:text-gray-300 leading-relaxed">
+          <section>
+            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+              1. Información que recopilamos
+            </h2>
+            <p>
+              En Gruas Sanfer, respetamos su privacidad y estamos comprometidos
+              a proteger su información personal. Esta política de privacidad
+              describe cómo recopilamos, usamos, divulgamos y protegemos su
+              información cuando utiliza nuestros servicios.
+            </p>
+            <p>
+              Recopilamos información personal que nos proporciona directamente,
+              como su nombre, dirección de correo electrónico, número de
+              teléfono y información de pago cuando solicita nuestros servicios
+              de asistencia en carretera.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+              2. Cómo usamos su información
+            </h2>
+            <p>
+              Utilizamos su información para:
+            </p>
+            <ul className="list-disc list-inside space-y-2 mt-4">
+              <li>Proveer y mantener nuestros servicios de asistencia en carretera</li>
+              <li>Procesar pagos y gestionar transacciones</li>
+              <li>Comunicarnos con usted sobre solicitudes de servicio</li>
+              <li>Mejorar nuestros servicios y desarrollar nuevas funcionalidades</li>
+              <li>Enviar información importante sobre actualizaciones de servicio</li>
+              <li>Cumplir con obligaciones legales y regulatorias</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+              3. Compartición de información
+            </h2>
+            <p>
+              No vendemos, alquilamos ni compartimos su información personal
+              con terceros para fines de marketing sin su consentimiento
+              explícito. Podemos compartir su información con:
+            </p>
+            <ul className="list-disc list-inside space-y-2 mt-4">
+              <li>Proveedores de servicios que nos ayudan a operar nuestro negocio</li>
+              <li>Autoridades legales cuando sea requerido por ley</li>
+              <li>Partners estratégicos para mejorar nuestros servicios</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+              4. Seguridad de sus datos
+            </h2>
+            <p>
+              Implementamos medidas de seguridad técnicas y organizativas
+              adecuadas para proteger su información personal contra acceso
+              no autorizado, alteración, divulgación o destrucción.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+              5. Sus derechos
+            </h2>
+            <p>
+              Dependiendo de su jurisdicción, usted puede tener ciertos derechos
+              respecto a su información personal, incluyendo el derecho de
+              acceder, corregir, eliminar o restringir el uso de sus datos.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+              6. Cambios a esta política
+            </h2>
+            <p>
+              Nos reservamos el derecho de actualizar esta política de privacidad
+              en cualquier momento. Le notificaremos cualquier cambio significativo
+              mediante la publicación de la política actualizada en nuestro sitio web.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+              7. Contacto
+            </h2>
+            <p>
+              Si tiene preguntas sobre esta política de privacidad, contáctenos
+              en:
+            </p>
+            <p className="mt-2">
+              <strong>Gruas Sanfer</strong><br />
+              Email: info@gruassaufer.com<br />
+              Teléfono: +56 9 7268 8222
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

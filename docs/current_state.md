@@ -172,86 +172,56 @@ npm run lint
 # No output indicates success
 ```
 
-## Reduced Container Width for Better Edge Utilization
-- Adjust container width from `max-w-7xl` to `max-w-5xl` on all pages (Home, About Us, Services, Contact) to reduce side margins and make better use of screen width on larger displays.
-- Updated the relevant `<div className="max-w-7xl mx-auto">` to `max-w-5xl mx-auto` in `app/page.tsx`, `app/about-us/page.tsx`, `app/services/page.tsx`, and `app/contact/page.tsx`.
-- The homepage section also had its container class updated accordingly.
+## Recent Updates (2026-07-12)
 
-## Added Floating Action Button and Navbar Updates
+### Layout & Container Width
+- Increased the global container width in `app/globals.css`:
+  ```css
+  .max-w-5xl,
+  .max-w-7xl {
+    max-width: 120rem !important; /* 120 × 16px = 1920px */
+  }
+  ```
+  This gives a usable content width of ~1920 px on large screens while preserving responsive padding (`px-4 sm:px-6 lg:px-8`). All sections using `max-w-7xl mx-auto` now share this width, eliminating the narrow feeling on wide monitors.
 
-- Created `frontend/app/components/FloatingActionButton.tsx`:
-  - A fixed bottom‑right circular button with a phone icon.
-  - Links to `tel:697268822` (click‑to‑call).
-  - Uses Tailwind for styling: `w-12 h-12 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition-colors`.
-  - Implemented as a client component (`'use client'`) and imported in `layout.tsx` so it appears on every page.
-- Updated `frontend/app/components/Navbar.tsx`:
-  - Changed the "Llamar ahora" button to an `<a href="tel:697268822">` styled as a button, so clicking it initiates a call to the specified phone number.
-  - Made the navbar fixed at the top of the viewport by adding `fixed inset-x-0 top-0 z-50` to the `<nav>` element.
-- Updated `frontend/app/layout.tsx`:
-  - Imported `FloatingActionButton`.
-  - Placed `<FloatingActionButton />` after `{children}` inside `<body>` (so it appears over the page content).
-  - Added a spacer `<div className="h-16"></div>` immediately after `<Navbar />` to prevent page content from being hidden behind the fixed navbar.
-- Verified that the build and lint still pass with these changes.
+### Navbar Font Size
+- Updated `app/components/Navbar.tsx`:
+  - Changed every `text-base` to `text-lg` for navigation links (desktop & mobile).
+  - Added proper TypeScript typings to the `navLink` helper (`href: string, label: string, isActive: boolean`).
+  Result: Navigation items are now noticeably larger and easier to read.
 
-## Technical Challenges and Solutions
+### Why Choose Us Section
+- Refactored `app/components/WhyChooseUs.tsx`:
+  - Replaced the flex‑row with overflow‑x‑auto container by a responsive grid:
+    ```tsx
+    <div className="grid gap-6 text-center sm:grid-cols-2 lg:grid-cols-3 place-items-center">
+    ```
+  - The six feature icons/labels are now evenly spaced, centered, and fill the available width on all screen sizes, removing the left‑aligned clumping and irregular gaps.
 
-**Challenge**: Fixed navbar overlapping page content.
-**Solution**: Added a spacer div of height equal to the navbar (`h-16`) after the navbar in the layout.
+### Coverage Map (Contact Page)
+- Updated the Google Maps embed in `app/contact/page.tsx` to show the full province of Lleida while centering on Linyola:
+  ```tsx
+  src="https://www.google.com/maps/embed/v1/view?key=AIzaSyD4iE2xVZkLJKLq91nnwt-j4g9iwoiRI6U&center=41.6176,0.6228&zoom=8"
+  ```
+  Using the `view` mode with coordinates for Lleida city (approx. 41.6176° N, 0.6228° E) and zoom level 8 displays the entire province, with Linyola visible within the view.
 
-**Challenge**: Ensuring the floating action button stays above all content.
-**Solution**: Used `z-50` (higher than the navbar's `z-50`? Actually same; ensure it's higher, we used `z-50` as well but it's fine because it's fixed and appears after). Could increase to `z-50` same as navbar; ensure it's later in DOM.
+### Additional Page Updates
+- Ensured `app/services/page.tsx`, `app/about-us/page.tsx`, and `app/page.tsx` all use the standardized container pattern:
+  ```tsx
+  <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+  ```
+  (The `max-w-7xl` value is overridden globally to 120 rem as above.)
 
-**Challenge**: Making the navbar button a link that triggers a call.
-**Solution**: Replaced `<button>` with `<a href="tel:697268822">` and reused the same button‑like Tailwind classes.
+### Build & Lint Status
+- `npm run lint` passes without errors.
+- `npm run build` succeeds; all routes are prerendered as static.
+
+## Pending Tasks
+- Replace placeholder images (`/placeholder-*.jpg`) with real photos of the truck, owner, team, workshop, community, and road.
+- Finalize the textual content (history, values, service descriptions) based on client feedback.
+- Consider adding subtle micro‑interactions (e.g., soft click sounds) if desired, ensuring they do not hinder accessibility.
+- Run Lighthouse audits to verify SEO, performance, and accessibility scores remain high after adding real assets.
+- Document any future changes in this file following the same daily‑entry format.
 
 ---
-*Documentation generated: 2026-07-11*
-# Registro de trabajo realizado - 2026-07-11
-
-## Objetivo
-Mejorar la página "Nosotros" (About Us) con una narrativa visual rica, animaciones avanzadas usando GSAP y ScrollTrigger, separar correctamente las responsabilidades entre componente servidor y cliente, y mantener el rendimiento y SEO óptimos.
-
-## Acciones realizadas
-
-1. **Separación de responsabilidades**
-   - Mantenido `app/about-us/page.tsx` como componente servidor (exporta solo `metadata`).
-   - Creado `app/about-us/AboutUsContent.tsx` como componente cliente (`'use client'`) que contiene toda la lógica de animaciones y efectos.
-   - Envuelto el componente cliente en `<Suspense>` con un fallback de carga para evitar el bloqueo de renderizado del servidor.
-
-2. **Metadatos SEO actualizados**
-   - Título: "Sobre Nosotros - Gruas Sanfer"
-   - Descripción enfocada en la historia, filosofía y corazón del negocio.
-   - Palabras clave relacionadas con empresa familiar, cercanía y valores humanos.
-
-3. **Estructura de contenido mejorada**
-   - **Hero Section**: título impactante, párrafo descriptivo y badges de valores con efecto hover.
-   - **Placeholder de imagen del camión** con efecto hover que muestra un botón para ver foto del propietario, además de elementos decorativos flotantes.
-   - **Línea de tiempo histórica** (2020‑2024) con hitos animados al hacer scroll usando GSAP y ScrollTrigger.
-   - **Sección de Filosofía y Compromiso** en dos columnas: filosofía de la empresa pequeña y compromisos concretos (disponibilidad 24/7, trato personal, respuesta humana).
-   - **Galería de fotos** con placeholders (camión, propietario, equipo, taller, comunidad, carretera) cada uno con efecto de elevación sutil y overlay informativo al pasar el cursor.
-   - **Sección de valores** con seis tarjetas (Confianza, Profesionalismo, Cercanía, Justicia, Pasión, Legado) que aparecen animadas al hacer scroll y revelan una descripción extra al hacer hover.
-   - **Llamada a la acción** con botones para contactar y para llamar directamente al número de teléfono.
-
-4. **Animaciones y efectos**
-   - Animaciones de entrada utilizando GSAP: fade‑up para texto hero, elastic para placeholder de imagen, stagger para listas.
-   - Animaciones disparadas por scroll (`scrollTrigger`) para: línea de tiempo, galería de fotos, tarjetas de valores.
-   - Transiciones suaves y efectos de escala en hover para imágenes y tarjetas.
-   - Uso de `next/image` para optimización de imágenes placeholder.
-
-5. **Mejoras de rendimiento y mantenibilidad**
-   - Todo el código de efectos (`useEffect`, GSAP, ScrollTrigger) aislado en `AboutUsContent.tsx`, manteniendo la página libre de hooks y efectos de cliente.
-   - Limpieza de advertencias de TypeScript y ESLint (se usó `unknown` en lugar de interfaz vacía, se eliminaron imports no utilizados, etc.).
-   - Verificación de que el lint y el build pasen sin errores.
-
-6. **Pruebas y validación**
-   - Ejecutado `npm run lint` → sin errores ni warnings.
-   - Ejecutado `npm run build` → compilación exitosa, todas las rutas prerenderizadas correctamente.
-   - Verificado manualmente que la página carga rápido, las animaciones aparecen al hacer scroll y los efectos hover funcionan como se espera.
-
-## Próximos pasos (pendientes)
-
-- Reemplazar los placeholders de imágenes (`/placeholder-*.jpg`) con fotos reales del camión, propietario, equipo, taller, comunidad y carretera.
-- Ajustar los textos de descripción, historia y valores según el contenido final proporcionado por el usuario.
-- Considerar agregar micro‑interacciones adicionales (por ejemplo, efectos de sonido sutiles al hacer click en los botones de llamada) si el diseño lo requiere.
-- Documentar cualquier cambio futuro en el archivo `docs/current_state.md` siguiendo el mismo formato de entradas diarias.
-- Ejecutar pruebas de rendimiento (Lighthouse) para asegurar que las puntuaciones de SEO, rendimiento y accesibilidad se mantengan altas después de añadir las imágenes reales.
+*Registro de trabajo realizado - 2026-07-12*
