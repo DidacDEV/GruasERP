@@ -18,8 +18,8 @@ const WhyChooseUs = () => {
         </h2>
         <div className="grid gap-6 text-center sm:grid-cols-2 lg:grid-cols-3 place-items-center">
           {features.map((f, idx) => (
-            <div key={idx} className="flex flex-col items-center space-y-3">
-              <f.icon className="h-10 w-10 text-red-600 dark:text-red-400 transition-transform duration-300 hover:scale-110" />
+            <div key={idx} className="flex flex-col items-center space-y-3 hover:scale-110 transition-transform duration-300">
+              <f.icon className="h-10 w-10 text-red-600 dark:text-red-400" />
               <p className="text-sm font-medium text-gray-900 dark:text-white">{f.label}</p>
             </div>
           ))}

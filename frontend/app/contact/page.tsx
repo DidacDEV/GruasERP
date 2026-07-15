@@ -13,7 +13,7 @@ export default function Contact() {
     <div className="min-h-[calc(100vh-4rem)]">
       {/* Same layout structure as Home but with contact content */}
       <div className="px-6 py-20 sm:py-24 lg:py-28">
-        <div className="max-w-7xl mx-auto">
+        <div className="content-constrained">
           <h1 className="text-3xl font-bold text-center mb-12 text-gray-900 dark:text-white">
             Contáctanos
           </h1>

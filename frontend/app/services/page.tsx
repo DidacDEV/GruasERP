@@ -1,12 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 
-export const metadata: Metadata = {
-  title: "Nuestros Servicios - Gruas Sanfer",
-  description: "Descubre nuestros servicios de grúa y asistencia en carretera: asistencia vehicular, servicios de grúa, traslado de vehículos, rescate y más.",
-  keywords: "servicios de grúa, asistencia en carretera, traslado de vehículos, rescate vehicular, asistencia en accidentes, servicio de emergencia 24/7",
-};
-
 const services = [
   {
     id: 1,
@@ -21,7 +15,8 @@ const services = [
       "Revisión básica de sistemas"
     ],
     ctaText: "Solicitar asistencia",
-    ctaHref: "/contact"
+    ctaHref: "/contact",
+    issueValue: "asistencia"
   },
   {
     id: 2,
@@ -36,7 +31,8 @@ const services = [
       "Seguimiento en tiempo real"
     ],
     ctaText: "Solicitar transporte",
-    ctaHref: "/contact"
+    ctaHref: "/contact",
+    issueValue: "transporte"
   },
   {
     id: 3,
@@ -51,7 +47,8 @@ const services = [
       "Recomendaciones para mantenimiento de batería"
     ],
     ctaText: "Solicitar arranque",
-    ctaHref: "/contact"
+    ctaHref: "/contact",
+    issueValue: "arranque"
   },
   {
     id: 4,
@@ -66,7 +63,8 @@ const services = [
       "Equilibrado básico al reinstalar"
     ],
     ctaText: "Solicitar cambio de rueda",
-    ctaHref: "/contact"
+    ctaHref: "/contact",
+    issueValue: "cambio"
   },
   {
     id: 5,
@@ -81,7 +79,8 @@ const services = [
       "Duplicado de llaves (servicio opcional)"
     ],
     ctaText: "Solicitar apertura",
-    ctaHref: "/contact"
+    ctaHref: "/contact",
+    issueValue: "apertura"
   },
   {
     id: 6,
@@ -96,15 +95,22 @@ const services = [
       "Cobertura de seguro adicional"
     ],
     ctaText: "Solicitar transporte especial",
-    ctaHref: "/contact"
+    ctaHref: "/contact",
+    issueValue: "especial"
   }
 ];
+
+export const metadata: Metadata = {
+  title: "Nuestros Servicios - Gruas Sanfer",
+  description: "Descubre nuestros servicios de grúa y asistencia en carretera: asistencia vehicular, servicios de grúa, traslado de vehículos, rescate y más.",
+  keywords: "servicios de grúa, asistencia en carretera, traslado de vehículos, rescate vehicular, asistencia en accidentes, servicio de emergencia 24/7",
+};
 
 export default function Services() {
   return (
     <div className="min-h-[calc(100vh-4rem)]">
       <div className="px-6 py-20 sm:py-24 lg:py-28">
-        <div className="max-w-7xl mx-auto">
+        <div className="content-constrained">
           <h1 className="text-3xl font-bold text-center mb-12 text-gray-900 dark:text-white">
             Nuestros Servicios
           </h1>
@@ -123,8 +129,12 @@ export default function Services() {
                   />
 
                   <div className="flex-1">
-                    <h3 className="font-semibold text-gray-900 dark:text-white mb-2">{service.title}</h3>
-                    <p className="text-gray-600 dark:text-gray-300 mb-4">{service.explanation}</p>
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                      {service.title}
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-300 mb-4">
+                      {service.explanation}
+                    </p>
 
                     {/* Cuando lo necesitas */}
                     <div className="mb-3">
@@ -144,7 +154,7 @@ export default function Services() {
 
                     {/* CTA */}
                     <a
-                      href={service.ctaHref}
+                      href={`/contact?servicio=${service.issueValue}`}
                       className="mt-auto inline-block bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700 transition-colors"
                     >
                       {service.ctaText}

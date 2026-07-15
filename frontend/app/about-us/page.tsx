@@ -22,8 +22,8 @@ export default function AboutUs() {
       <div className="relative z-10">
         {/* Hero Section */}
         <section className="relative py-24 sm:py-28">
-          <div className="max-w-4xl mx-auto px-6">
-            <div className="grid md:grid-cols-2 lg:grid-cols-[1.2fr_1fr] gap-12 items-start">
+          <div className="content-constrained px-6">
+            <div className="grid md:grid-cols-2 lg:grid-cols-[1.2fr_1fr] gap-12 items-center">
               {/* Text Content */}
               <div className="hero-text space-y-6">
                 <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4 leading-tight">
@@ -48,12 +48,12 @@ export default function AboutUs() {
               </div>
 
               {/* Image Placeholder */}
-              <div className="relative hero-image-placeholder group">
+              <div className="relative hero-image-placeholder group self-center">
                 <div className="aspect-w-4 aspect-h-3 w-full rounded-2xl overflow-hidden shadow-2xl ring-1 ring-inset ring-gray-200 dark:ring-gray-700/50">
                   <div className="absolute inset-0 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center">
                     <div className="text-center text-gray-400 dark:text-gray-500 space-y-3">
-                      <div className="w-20 h-20 bg-gray-200 dark:gray-700 rounded-flex items-center justify-center mb-3">
-                        <Image src="/images/Logo.png" alt="Logo Gruas Sanfer" width={24} height={24} />
+                      <div className="w-48 h-48 bg-gray-200 dark:gray-700 rounded-full flex items-center justify-center mb-3">
+                        <Image src="/images/Logo.png" alt="Logo Gruas Sanfer" width={150} height={20} />
                       </div>
                       <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-200">Nuestro Logo</h3>
                       <p className="text-sm text-gray-500 dark:text-gray-400">Logo oficial de la empresa</p>
@@ -76,7 +76,7 @@ export default function AboutUs() {
 
         {/* Our Story / History */}
         <section className="story-section py-20">
-          <div className="max-w-4xl mx-auto px-6">
+          <div className="content-constrained px-6">
             <div className="story-content space-y-12">
               <div className="text-center">
                 <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4 background-gradient-text">
@@ -150,7 +150,7 @@ export default function AboutUs() {
 
         {/* Philosophy & Commitment */}
         <section className="py-20 bg-gray-50 dark:bg-gray-900/50">
-          <div className="max-w-4xl mx-auto px-6">
+          <div className="content-constrained px-6">
             <div className="grid md:grid-cols-2 gap-12 items-start">
               {/* Philosophy */}
               <div className="space-y-6">
@@ -219,7 +219,7 @@ export default function AboutUs() {
 
         {/* Photos Section */}
         <section className="photos-section py-20">
-          <div className="max-w-4xl mx-auto px-6">
+          <div className="content-constrained px-6">
             <div className="space-y-8">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white text-center mb-6">
                 Nuestro Equipo
@@ -346,7 +346,7 @@ export default function AboutUs() {
 
         {/* Values Section */}
         <section className="values-section py-20">
-          <div className="max-w-4xl mx-auto px-6">
+          <div className="content-constrained px-6">
             <div className="values-content space-y-8">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white text-center mb-6">
                 Lo que nos mueve
@@ -485,7 +485,7 @@ export default function AboutUs() {
 
         {/* Call to Action / Closing */}
         <section className="py-20 text-center">
-          <div className="max-w-2xl mx-auto px-6">
+          <div className="content-constrained px-6">
             <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
               Estamos aquí para ti
             </h2>
