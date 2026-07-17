@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import ContactForm from "./ContactForm";
+import GoogleMapEmbed from "../components/GoogleMapEmbed";
 
 export const metadata: Metadata = {
   title: "Contacto - Gruas Sanfer",
@@ -69,16 +70,7 @@ export default function Contact() {
               <div className="space-y-4">
                 <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-1">Ubicación</h3>
                 <div className="relative w-full h-64 overflow-hidden rounded-lg shadow">
-                  <iframe
-                    width="100%"
-                    height="100%"
-                    frameBorder={0}
-                    style={{ border: 0 }}
-                    src="https://www.google.com/maps/embed/v1/view?key=AIzaSyD4iE2xVZkLJKLq91nnwt-j4g9iwoiRI6U&center=41.6176,0.6228&zoom=8"
-                    allowFullScreen
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  ></iframe>
+                  <GoogleMapEmbed className="h-full w-full" />
                 </div>
               </div>
 

@@ -1,3 +1,5 @@
+import GoogleMapEmbed from "./GoogleMapEmbed";
+
 const CoverageArea = () => {
   const locations = [
     "Linyola",
@@ -15,11 +17,9 @@ const CoverageArea = () => {
           Zona de cobertura
         </h2>
         <div className="grid gap-8 md:grid-cols-2">
-          {/* Map placeholder */}
-          <div className="aspect-w-16 aspect-h-9 bg-gray-200 dark:bg-gray-600 rounded-xl flex items-center justify-center">
-            <span className="text-gray-500 dark:text-gray-400 italic">
-              Mapa de cobertura
-            </span>
+          {/* Mapa de cobertura centrado en Linyola */}
+          <div className="aspect-video w-full overflow-hidden rounded-xl bg-gray-200 dark:bg-gray-600">
+            <GoogleMapEmbed className="h-full w-full" zoom={11} />
           </div>
           {/* List */}
           <div className="space-y-4">

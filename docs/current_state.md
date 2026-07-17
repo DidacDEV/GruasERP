@@ -205,6 +205,8 @@ npm run lint
   ```
   Using the `view` mode with coordinates for Lleida city (approx. 41.6176° N, 0.6228° E) and zoom level 8 displays the entire province, with Linyola visible within the view.
 
+> **Corrected on 2026-07-18** — The "Coverage Map" entry above was inaccurate: `center=41.6176,0.6228` centers on Lleida city, not Linyola, and the Google Maps API key was hardcoded in the source (a security issue). Both maps (home "Zona de cobertura" and contact "Ubicación") have been replaced with a keyless `output=embed` iframe centered on Linyola through a new reusable `GoogleMapEmbed` component. See the 2026-07-18 entry below.
+
 ### Additional Page Updates
 - Ensured `app/services/page.tsx`, `app/about-us/page.tsx`, and `app/page.tsx` all use the standardized container pattern:
   ```tsx
@@ -215,6 +217,20 @@ npm run lint
 ### Build & Lint Status
 - `npm run lint` passes without errors.
 - `npm run build` succeeds; all routes are prerendered as static.
+
+## Recent Updates (2026-07-18)
+
+### Google Maps (Home + Contact) — fixed both maps
+Both the "Zona de cobertura" map on the home page and the "Ubicación" map on the contact page were broken and are now working.
+
+- **Home (`app/components/CoverageArea.tsx`)**: replaced the gray placeholder with a real Google Map. Also replaced the `aspect-w-16 aspect-h-9` classes (Tailwind v3 plugin, not available in Tailwind v4) with the native `aspect-video` ratio.
+- **Contact (`app/contact/page.tsx`)**: removed the hardcoded Google Maps API key (`AIzaSyD4iE2x…`, a security issue) and fixed the center — it pointed at Lleida city, not Linyola.
+- **New component `app/components/GoogleMapEmbed.tsx`**: a reusable Server Component that renders a Google Maps iframe via `https://maps.google.com/maps?q=…&z=…&output=embed`. No API key, no dependency, no cost. Defaults are centered on Linyola (`q=Linyola, Lleida, Spain`, `z=13`); the home page uses `z=11` to show the surrounding coverage area.
+- No new npm dependencies. `next.config.ts` untouched (no CSP is configured by default, so `maps.google.com` loads without restriction).
+
+### Build & Lint Status
+- `npm run lint` passes without errors.
+- `npm run build` succeeds; `/` and `/contact` prerender as static.
 
 ## Pending Tasks
 - Replace placeholder images (`/placeholder-*.jpg`) with real photos of the truck, owner, team, workshop, community, and road.
