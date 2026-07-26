@@ -3,6 +3,7 @@ import Image from "next/image";
 import { FaTruck, FaUser, FaHeart, FaShieldAlt, FaBolt, FaHandsHelping, FaPhone } from "react-icons/fa";
 import { Suspense } from "react";
 import AboutUsContent from "./AboutUsContent";
+import ThreeDModelViewer from "@/app/components/ThreeDModelViewer";
 
 export const metadata: Metadata = {
   title: "Sobre Nosotros - Gruas Sanfer",
@@ -339,6 +340,21 @@ export default function AboutUs() {
                     </div>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3D Model Viewer Section */}
+        <section className="py-20 bg-gray-50 dark:bg-gray-900/50">
+          <div className="content-constrained px-6">
+            <div className="space-y-6">
+              {/* Lazy load the 3D model viewer - it will only load when it enters the viewport */}
+              <div className="relative">
+                <ThreeDModelViewer
+                  modelPath="/models/grua.glb"
+                  className="min-h-[500px]"
+                />
               </div>
             </div>
           </div>
