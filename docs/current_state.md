@@ -366,6 +366,43 @@ marked until that content is provided.
    - Create API documentation once backend is developed
    - Update business.md with actual company details as they become available
 
+## Presupuestos Page and Coverage Map Simplification (2026-08-03)
+
+- Added a new "Presupuestos" page (`frontend/app/presupuestos/`), linked in the navbar between
+  "Servicios" and "Nosotros". Follows the established page/content split: `page.tsx` (Server
+  Component, metadata) + `PresupuestosContent.tsx` (Client Component, tabs state).
+  - The page uses a tabs layout so future quote types can be added; currently only one tab exists:
+    **Transporte de vehículos**, built in `TransportQuoteForm.tsx`.
+  - The transport tab lets the customer enter a pickup and delivery address. It calls a new route
+    handler, `frontend/app/api/route-distance/route.ts`, which geocodes both addresses with
+    Nominatim (OpenStreetMap) and computes the real driving distance with the public OSRM routing
+    API — both free and keyless, matching the approach already used by `GoogleMapEmbed.tsx`. The
+    estimated price is `distanceKm × pricing.transportPricePerKm`.
+  - `pricing.transportPricePerKm` was added to `frontend/app/lib/company.ts` (currently `1.5 €/km`)
+    as a single, clearly-commented place to update once the owner confirms the real rate.
+  - This calculation currently lives in a Next.js route handler because the FastAPI backend does
+    not exist yet. Per `docs/architecture.md` ("business logic belongs to the backend"), this logic
+    should move to FastAPI once Phase 3 starts; the route handler was kept intentionally thin
+    (geocode → route → return km) to make that migration straightforward.
+  - `frontend/public/sitemap.xml` was updated with the new `/presupuestos` URL.
+  - The full quote-request form (marca, modelo, peso, longitud) requested in
+    `docs/company_information.md` is still not built — the owner asked for the transport
+    calculator first and will request the rest of this tab's fields separately.
+  - Follow-up refinements the same day: the address fields now use a real autocomplete
+    (`AddressAutocomplete.tsx` + a new `frontend/app/api/address-suggestions/route.ts` Nominatim
+    proxy) so customers pick an exact street address instead of typing a town name; selecting a
+    suggestion sends its lat/lon straight to `/api/route-distance`, skipping a second geocoding
+    round-trip. A "Calcular presupuesto" button linking to `/presupuestos` was added next to the
+    existing "Solicitar" button on the transporte-de-vehiculos service card, both on the homepage
+    (`MainServices.tsx`) and on `/services`. The Presupuestos page was expanded well beyond the
+    calculator with a "Cómo funciona" 4-step explainer, a trust section (aseguradoras — company
+    still hasn't named which ones, formas de pago, "sin sorpresas"), and an FAQ built from real
+    `company`/`services` data — all wrapped in the existing (previously unused) GSAP
+    `AnimatedFeatureSection` scroll-reveal component for a polished, animated feel.
+- Simplified `CoverageArea.tsx` (homepage "Zona de cobertura" section): removed the coverage-tiers
+  text list that sat next to the map: the section now shows only the map, full width, per the
+  owner's request.
+
 ---
 
 *Last updated: 2026-08-03*

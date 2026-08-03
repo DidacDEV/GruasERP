@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
+import { FaCalculator } from "react-icons/fa";
 import { services } from "../lib/company";
 
 const serviceImages: Record<string, string> = {
@@ -67,12 +69,22 @@ export default function Services() {
                     </div>
 
                     {/* CTA */}
-                    <a
-                      href={`/contact?servicio=${service.slug}`}
-                      className="mt-auto self-start inline-block bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700 transition-colors"
-                    >
-                      Solicitar
-                    </a>
+                    <div className="mt-auto flex flex-wrap gap-2">
+                      <a
+                        href={`/contact?servicio=${service.slug}`}
+                        className="inline-block bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700 transition-colors"
+                      >
+                        Solicitar
+                      </a>
+                      {service.slug === "transporte-de-vehiculos" && (
+                        <Link
+                          href="/presupuestos"
+                          className="inline-flex items-center gap-2 border border-red-600 text-red-600 dark:text-red-400 px-4 py-2 rounded-md text-sm font-medium hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                        >
+                          <FaCalculator className="h-4 w-4" /> Calcular presupuesto
+                        </Link>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>

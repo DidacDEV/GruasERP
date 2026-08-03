@@ -40,6 +40,7 @@ const Navbar = () => {
           <div className="hidden md:flex flex-1 justify-center space-x-8">
             {navLink("/", "Inicio", pathname === "/")}
             {navLink("/services", "Servicios", pathname === "/services")}
+            {navLink("/presupuestos", "Presupuestos", pathname === "/presupuestos")}
             {navLink("/about-us", "Nosotros", pathname === "/about-us")}
             {navLink("/contact", "Contacto", pathname === "/contact")}
           </div>
@@ -86,6 +87,9 @@ const Navbar = () => {
                 </Link>
                 <Link href="/services" onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 rounded-md text-lg font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
                   Servicios
+                </Link>
+                <Link href="/presupuestos" onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 rounded-md text-lg font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
+                  Presupuestos
                 </Link>
                 <Link href="/about-us" onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 rounded-md text-lg font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
                   Nosotros

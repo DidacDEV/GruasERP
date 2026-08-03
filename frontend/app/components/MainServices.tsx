@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FaRoad, FaCarBattery, FaTruck, FaRecycle } from "react-icons/fa";
+import { FaRoad, FaCarBattery, FaTruck, FaRecycle, FaCalculator } from "react-icons/fa";
 import { GiCarWheel } from "react-icons/gi";
 import { services } from "../lib/company";
 
@@ -30,12 +30,22 @@ const MainServices = () => {
                   <p className="text-gray-600 dark:text-gray-300 mb-4 flex-grow">
                     {service.shortDescription}
                   </p>
-                  <Link
-                    href={`/contact?servicio=${service.slug}`}
-                    className="w-full text-center inline-block bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors"
-                  >
-                    Solicitar
-                  </Link>
+                  <div className="flex flex-col gap-2">
+                    <Link
+                      href={`/contact?servicio=${service.slug}`}
+                      className="w-full text-center inline-block bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors"
+                    >
+                      Solicitar
+                    </Link>
+                    {service.slug === "transporte-de-vehiculos" && (
+                      <Link
+                        href="/presupuestos"
+                        className="w-full text-center inline-flex items-center justify-center gap-2 border border-red-600 text-red-600 dark:text-red-400 px-4 py-2 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                      >
+                        <FaCalculator className="h-4 w-4" /> Calcular presupuesto
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </div>
             );

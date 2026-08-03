@@ -30,6 +30,12 @@ export const company = {
   domain: "https://gruassanfer.com",
 } as const;
 
+// Tarifas usadas por la calculadora de presupuestos.
+// Provisional: el propietario todavía no ha confirmado el precio por km, ajustar aquí cuando lo haga.
+export const pricing = {
+  transportPricePerKm: 1.5, // €/km
+} as const;
+
 export type ServiceInfo = {
   slug: string;
   title: string;
