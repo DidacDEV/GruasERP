@@ -12,13 +12,13 @@ const MainServices = () => {
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
           Nuestros Servicios Principales
         </h2>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="flex flex-wrap justify-center gap-6">
           {services.map((service, idx) => {
             const Icon = icons[idx];
             return (
               <div
                 key={service.slug}
-                className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden shadow-md hover:shadow-xl hover:-translate-y-1 duration-300 flex flex-col h-full"
+                className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden shadow-md hover:shadow-xl hover:-translate-y-1 duration-300 flex flex-col"
               >
                 <div className="flex-shrink-0">
                   <Icon className="h-12 w-12 text-red-600 mx-auto mt-4" />

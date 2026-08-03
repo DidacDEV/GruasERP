@@ -24,7 +24,7 @@ export default function AboutUs() {
       <div className="relative z-10">
         {/* Hero Section */}
         <section className="relative py-24 sm:py-28">
-          <div className="content-constrained px-6">
+          <div className="content-constrained">
             <div className="grid md:grid-cols-2 lg:grid-cols-[1.2fr_1fr] gap-12 items-center">
               {/* Text Content */}
               <div className="hero-text space-y-6">
@@ -51,7 +51,7 @@ export default function AboutUs() {
 
               {/* Image Placeholder */}
               <div className="relative hero-image-placeholder group self-center">
-                <div className="aspect-w-4 aspect-h-3 w-full rounded-2xl overflow-hidden shadow-2xl ring-1 ring-inset ring-gray-200 dark:ring-gray-700/50">
+                <div className="aspect-4/3 w-full rounded-2xl overflow-hidden shadow-2xl ring-1 ring-inset ring-gray-200 dark:ring-gray-700/50">
                   <div className="absolute inset-0 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center">
                     <div className="text-center text-gray-400 dark:text-gray-500 space-y-3">
                       <div className="w-48 h-48 bg-gray-200 dark:gray-700 rounded-full flex items-center justify-center mb-3">
@@ -78,7 +78,7 @@ export default function AboutUs() {
 
         {/* Our Story */}
         <section className="story-section py-20">
-          <div className="content-constrained px-6">
+          <div className="content-constrained">
             <div className="story-content space-y-8">
               <div className="text-center">
                 <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4 background-gradient-text">
@@ -101,7 +101,7 @@ export default function AboutUs() {
 
         {/* Philosophy & Commitment */}
         <section className="py-20 bg-gray-50 dark:bg-gray-900/50">
-          <div className="content-constrained px-6">
+          <div className="content-constrained">
             <div className="grid md:grid-cols-2 gap-12 items-start">
               {/* Philosophy */}
               <div className="space-y-6">
@@ -170,16 +170,16 @@ export default function AboutUs() {
 
         {/* Photos Section */}
         <section className="photos-section py-20">
-          <div className="content-constrained px-6">
+          <div className="content-constrained">
             <div className="space-y-8">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white text-center mb-6">
                 Nuestra Grúa
               </h2>
 
-              <div className="photo-grid grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="photo-grid flex flex-wrap justify-center gap-6">
                 {/* Truck Photo Placeholder */}
-                <div className="relative group">
-                  <div className="aspect-w-4 aspect-h-3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+                <div className="relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
+                  <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
                     <Image
                       src="/placeholder-truck.jpg"
                       alt="Nuestro camión de grúa"
@@ -197,8 +197,8 @@ export default function AboutUs() {
                 </div>
 
                 {/* Owner Photo Placeholder */}
-                <div className="relative group">
-                  <div className="aspect-w-4 aspect-h-3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+                <div className="relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
+                  <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
                     <Image
                       src="/placeholder-owner.jpg"
                       alt="Nuestro fundador"
@@ -216,8 +216,8 @@ export default function AboutUs() {
                 </div>
 
                 {/* Plataforma Photo Placeholder */}
-                <div className="relative group">
-                  <div className="aspect-w-4 aspect-h-3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+                <div className="relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
+                  <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
                     <Image
                       src="/placeholder-platform.jpg"
                       alt="Plataforma de dos pisos"
@@ -235,8 +235,8 @@ export default function AboutUs() {
                 </div>
 
                 {/* Cuchara Photo Placeholder */}
-                <div className="relative group">
-                  <div className="aspect-w-4 aspect-h-3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+                <div className="relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
+                  <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
                     <Image
                       src="/placeholder-cuchara.jpg"
                       alt="Cuchara de remolque"
@@ -254,8 +254,8 @@ export default function AboutUs() {
                 </div>
 
                 {/* Road Photo Placeholder */}
-                <div className="relative group">
-                  <div className="aspect-w-4 aspect-h-3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+                <div className="relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
+                  <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
                     <Image
                       src="/placeholder-road.jpg"
                       alt="En la carretera"
@@ -278,7 +278,7 @@ export default function AboutUs() {
 
         {/* 3D Model Viewer Section */}
         <section className="py-20 bg-gray-50 dark:bg-gray-900/50">
-          <div className="content-constrained px-6">
+          <div className="content-constrained">
             <div className="space-y-6">
               {/* Lazy load the 3D model viewer - it will only load when it enters the viewport */}
               <div className="relative">
@@ -293,7 +293,7 @@ export default function AboutUs() {
 
         {/* Values Section */}
         <section className="values-section py-20">
-          <div className="content-constrained px-6">
+          <div className="content-constrained">
             <div className="values-content space-y-8">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white text-center mb-6">
                 Lo que nos mueve
@@ -432,7 +432,7 @@ export default function AboutUs() {
 
         {/* Call to Action / Closing */}
         <section className="py-20 text-center">
-          <div className="content-constrained px-6">
+          <div className="content-constrained">
             <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
               Estamos aquí para ti
             </h2>
@@ -444,7 +444,7 @@ export default function AboutUs() {
             <div className="flex flex-col sm:flex-row sm:justify-center gap-4">
               <a
                 href="/contact"
-                className="flex-1 px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center gap-2 sm:px-8"
+                className="px-6 py-3 sm:px-8 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center gap-2"
               >
                 <FaTruck className="h-5 w-5 mr-2"/> Contáctanos Ahora
               </a>
@@ -452,7 +452,7 @@ export default function AboutUs() {
                 href={company.whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center gap-2 sm:px-8"
+                className="px-6 py-3 sm:px-8 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center gap-2"
               >
                 <FaWhatsapp className="h-5 w-5 mr-2"/> Escríbenos: {company.phoneDisplay}
               </a>

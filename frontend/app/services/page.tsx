@@ -19,18 +19,18 @@ export const metadata: Metadata = {
 export default function Services() {
   return (
     <div className="min-h-[calc(100vh-4rem)]">
-      <div className="px-6 py-20 sm:py-24 lg:py-28">
+      <div className="py-20 sm:py-24 lg:py-28">
         <div className="content-constrained">
           <h1 className="text-3xl font-bold text-center mb-12 text-gray-900 dark:text-white">
             Nuestros Servicios
           </h1>
 
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <div className="flex flex-wrap justify-center gap-8">
             {services.map((service) => (
               <div
                 key={service.slug}
                 id={service.slug}
-                className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow flex flex-col h-full scroll-mt-24"
+                className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.334rem)] bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow flex flex-col scroll-mt-24"
               >
                 <div className="flex-1 p-6 flex flex-col">
                   {/* Image placeholder */}
@@ -42,7 +42,7 @@ export default function Services() {
                     className="w-full rounded-t-lg"
                   />
 
-                  <div className="flex-1">
+                  <div className="flex-1 flex flex-col">
                     <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
                       {service.title}
                     </h3>
@@ -69,7 +69,7 @@ export default function Services() {
                     {/* CTA */}
                     <a
                       href={`/contact?servicio=${service.slug}`}
-                      className="mt-auto inline-block bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700 transition-colors"
+                      className="mt-auto self-start inline-block bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700 transition-colors"
                     >
                       Solicitar
                     </a>

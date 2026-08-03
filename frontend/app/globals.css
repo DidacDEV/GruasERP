@@ -5,11 +5,28 @@
   --foreground: #171717;
 }
 
-/* Custom container with ~4cm margin on each side */
+/* Shared page container: mirrors Tailwind's max-w-7xl + px-4 sm:px-6 lg:px-8,
+   so every page uses the exact same width/padding instead of drifting apart. */
 .content-constrained {
-  max-width: calc(100% - 18.9rem); /* approx 4cm each side */
+  max-width: 80rem; /* 1280px, same as max-w-7xl */
   margin-left: auto;
   margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .content-constrained {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .content-constrained {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
 }
 
 @theme inline {
@@ -89,10 +106,4 @@ html {
 }
 .delay-1200 {
   animation-delay: 1200ms;
-}
-
-/* Custom container width increase for a more spacious layout on large screens */
-.max-w-5xl,
-.max-w-7xl {
-  max-width: 120rem !important; /* 120 × 16px = 1920px */
 }

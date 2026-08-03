@@ -18,7 +18,7 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <section className="relative z-10 mt-20 space-y-12 max-w-7xl mx-auto pb-16">
+      <section className="relative z-10 space-y-12 pb-16">
         <TrustBar />
         <MainServices />
         <HowWeWork />

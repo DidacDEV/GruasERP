@@ -17,7 +17,7 @@
 
 .three-d-model-viewer-header{
 
-    padding:40px;
+    padding:24px 16px;
 
     text-align:center;
 
@@ -25,7 +25,7 @@
 
 .three-d-model-viewer-title{
 
-    font-size:2rem;
+    font-size:1.5rem;
 
     font-weight:700;
 
@@ -43,7 +43,7 @@
 
     color:#6B7280;
 
-    font-size:1.1rem;
+    font-size:0.95rem;
 
     line-height:1.6;
 
@@ -53,11 +53,33 @@
 
     width:100%;
 
-    height:560px;
+    height:320px;
 
     position:relative;
 
     background:white;
+
+}
+
+@media (min-width: 640px) {
+
+    .three-d-model-viewer-header{ padding:32px 24px; }
+
+    .three-d-model-viewer-title{ font-size:1.75rem; }
+
+    .three-d-model-viewer-description{ font-size:1.1rem; }
+
+    .three-d-model-viewer-canvas{ height:420px; }
+
+}
+
+@media (min-width: 1024px) {
+
+    .three-d-model-viewer-header{ padding:40px; }
+
+    .three-d-model-viewer-title{ font-size:2rem; }
+
+    .three-d-model-viewer-canvas{ height:560px; }
 
 }
 
