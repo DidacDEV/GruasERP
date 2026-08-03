@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { company } from "../lib/company";
 
 export const metadata: Metadata = {
-  title: "Política de Privacidad - Gruas Sanfer",
-  description: "Política de privacidad de Gruas Sanfer: Protegemos su información personal y respetamos su privacidad.",
-  keywords: "política de privacidad, privacidad, datos personales, protección de datos, gruas sanfer",
+  title: "Política de Privacidad - Grúas Sánfer",
+  description: "Política de privacidad de Grúas Sánfer: protegemos su información personal y respetamos su privacidad.",
+  keywords: "política de privacidad, privacidad, datos personales, protección de datos, grúas sánfer",
 };
 
 export default function PrivacyPolicy() {
@@ -19,7 +20,7 @@ export default function PrivacyPolicy() {
               1. Información que recopilamos
             </h2>
             <p>
-              En Gruas Sanfer, respetamos su privacidad y estamos comprometidos
+              En Grúas Sánfer, respetamos su privacidad y estamos comprometidos
               a proteger su información personal. Esta política de privacidad
               describe cómo recopilamos, usamos, divulgamos y protegemos su
               información cuando utiliza nuestros servicios.
@@ -107,9 +108,11 @@ export default function PrivacyPolicy() {
               en:
             </p>
             <p className="mt-2">
-              <strong>Gruas Sanfer</strong><br />
-              Email: info@gruassaufer.com<br />
-              Teléfono: +56 9 7268 8222
+              <strong>{company.legal.fiscalName}</strong> ({company.name})<br />
+              NIF: {company.legal.taxId}<br />
+              Domicilio: {company.address.street}, {company.address.postalCode} {company.address.city} ({company.address.province})<br />
+              Email: {company.email}<br />
+              Teléfono: {company.phoneDisplay}
             </p>
           </section>
         </div>

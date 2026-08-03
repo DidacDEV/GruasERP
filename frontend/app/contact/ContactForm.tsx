@@ -105,7 +105,7 @@ export default function ContactForm() {
               onChange={handleChange}
               required
               className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-red-400"
-              placeholder="+56 9 1234 5678"
+              placeholder="+34 6XX XXX XXX"
             />
           </div>
 
@@ -123,10 +123,12 @@ export default function ContactForm() {
                 className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-red-400"
               >
                 <option value="">Seleccione un tipo de vehículo</option>
-                <option value="auto">Automóvil</option>
-                <option value="camioneta">Camioneta</option>
-                <option value="camion">Camión</option>
+                <option value="automovil">Automóvil</option>
+                <option value="4x4">4x4</option>
                 <option value="moto">Motocicleta</option>
+                <option value="quad">Quad</option>
+                <option value="furgoneta">Furgoneta / Furgón</option>
+                <option value="maquinaria">Maquinaria</option>
                 <option value="otros">Otros</option>
               </select>
             </div>
@@ -144,12 +146,11 @@ export default function ContactForm() {
                 className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-red-400"
               >
                 <option value="">Seleccione el servicio</option>
-                <option value="asistencia">Asistencia en carretera</option>
-                <option value="transporte">Transporte de vehículos</option>
-                <option value="arranque">Arranque de batería</option>
-                <option value="cambio">Cambio de rueda</option>
-                <option value="apertura">Apertura de vehículos</option>
-                <option value="especial">Transporte especial</option>
+                <option value="auxilio-en-carretera">Auxilio en carretera</option>
+                <option value="arranque-de-bateria">Arranque por batería descargada</option>
+                <option value="cambio-de-ruedas">Cambio de ruedas</option>
+                <option value="transporte-de-vehiculos">Transporte de vehículos</option>
+                <option value="baja-de-vehiculos">Baja de vehículos</option>
               </select>
             </div>
           </div>

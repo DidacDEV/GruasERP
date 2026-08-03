@@ -1,13 +1,11 @@
 import GoogleMapEmbed from "./GoogleMapEmbed";
 
 const CoverageArea = () => {
-  const locations = [
-    "Linyola",
-    "Mollerussa",
-    "Balaguer",
-    "Lleida",
-    "Pla d'Urgell",
-    "Urgell",
+  const coverageTiers = [
+    "Base en Linyola (Lleida)",
+    "Cataluña",
+    "Toda España",
+    "Internacional",
   ];
 
   return (
@@ -24,12 +22,12 @@ const CoverageArea = () => {
           {/* List */}
           <div className="space-y-4">
             <p className="text-gray-600 dark:text-gray-300">
-              Trabajamos principalmente en:
+              Sin límite de distancia. Donde tú lo necesites, allí estaremos:
             </p>
             <ul className="list-disc list-inside text-gray-600 dark:text-gray-300 space-y-2">
-              {locations.map((loc, idx) => (
+              {coverageTiers.map((tier, idx) => (
                 <li key={idx}>
-                  {loc}
+                  {tier}
                 </li>
               ))}
             </ul>

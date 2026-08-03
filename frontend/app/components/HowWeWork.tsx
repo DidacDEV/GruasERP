@@ -1,12 +1,12 @@
-import { FaPhone, FaMapMarkerAlt, FaTruckLoading } from "react-icons/fa";
+import { FaWhatsapp, FaMapMarkerAlt, FaTruckLoading } from "react-icons/fa";
 import React from "react";
 
 const HowWeWork = () => {
   const steps = [
     {
-      icon: <FaPhone className="h-10 w-10 text-red-600 dark:text-red-400" />,
-      title: "Nos llamas",
-      desc: "24/7, llamada gratuita",
+      icon: <FaWhatsapp className="h-10 w-10 text-red-600 dark:text-red-400" />,
+      title: "Nos escribes",
+      desc: "WhatsApp, 24/365",
     },
     {
       icon: <FaMapMarkerAlt className="h-10 w-10 text-green-600 dark:text-green-400" />,

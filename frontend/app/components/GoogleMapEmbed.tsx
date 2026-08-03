@@ -12,7 +12,7 @@ type GoogleMapEmbedProps = {
 // Linyola por defecto (comarca del Pla d'Urgell, Lleida).
 // Usamos el nombre del lugar en vez de coordenadas: Google coloca el pin exacto.
 const DEFAULT_QUERY = "Linyola, Lleida, Spain";
-const DEFAULT_TITLE = "Mapa de Linyola — Gruas Sanfer";
+const DEFAULT_TITLE = "Mapa de Linyola — Grúas Sánfer";
 const DEFAULT_ZOOM = 13;
 
 // Embed público de Google Maps sin API key, sin dependencias y sin coste.

@@ -1,13 +1,13 @@
-import { MdAccessTime, MdShield, MdSpeed, MdDirectionsCar, MdWork, MdStar } from "react-icons/md";
+import { MdAccessTime, MdFavorite, MdPlace, MdChat, MdHandshake, MdPayments } from "react-icons/md";
 
 const WhyChooseUs = () => {
   const features = [
-    { icon: MdAccessTime, label: "Atención 24 horas" },
-    { icon: MdShield, label: "Seguridad" },
-    { icon: MdSpeed, label: "Rapidez" },
-    { icon: MdDirectionsCar, label: "Vehículos modernos" },
-    { icon: MdWork, label: "Servicio profesional" },
-    { icon: MdStar, label: "Satisfacción garantizada" },
+    { icon: MdAccessTime, label: "Disponibilidad 24/365" },
+    { icon: MdFavorite, label: "Cuidamos tu vehículo como propio" },
+    { icon: MdPlace, label: "Cobertura sin límites" },
+    { icon: MdChat, label: "Respuesta directa por WhatsApp" },
+    { icon: MdHandshake, label: "Trato cercano y familiar" },
+    { icon: MdPayments, label: "Efectivo, Bizum o transferencia" },
   ];
 
   return (

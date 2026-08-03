@@ -4,6 +4,7 @@ import React from "react";
 import { usePathname } from 'next/navigation';
 import Link from "next/link";
 import Image from 'next/image';
+import { company } from "../lib/company";
 
 const Navbar = () => {
   const pathname = usePathname();
@@ -31,7 +32,7 @@ const Navbar = () => {
           {/* LOGO */}
           <div className="flex-shrink-0">
             <Link href="/" className="flex items-center">
-              <Image src="/images/Logo.png" alt="Logo Gruas Sanfer" width={40} height={40} className="h-13 w-13" />
+              <Image src="/images/Logo.png" alt="Logo Grúas Sánfer" width={40} height={40} className="h-13 w-13" />
             </Link>
           </div>
 
@@ -46,10 +47,12 @@ const Navbar = () => {
           {/* CONTACT BUTTON (Desktop) */}
           <div className="hidden md:block flex-shrink-0">
             <a
-              href="tel:697268822"
+              href={company.whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center justify-center rounded-md bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700 transition-colors"
             >
-              Llamar ahora
+              WhatsApp
             </a>
           </div>
 
@@ -78,9 +81,14 @@ const Navbar = () => {
                 <Link href="/contact" className="block px-3 py-2 rounded-md text-lg font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
                   Contacto
                 </Link>
-                <button className="block w-full px-3 py-2 rounded-md bg-red-600 text-white font-medium text-sm hover:bg-red-700">
-                  Llamar ahora
-                </button>
+                <a
+                  href={company.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block w-full text-center px-3 py-2 rounded-md bg-red-600 text-white font-medium text-sm hover:bg-red-700"
+                >
+                  WhatsApp
+                </a>
               </div>
             </div>
           )}

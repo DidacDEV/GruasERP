@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import FloatingActionButton from "./components/FloatingActionButton";
+import { company } from "./lib/company";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,43 +16,46 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const description =
+  "Grúas Sánfer: auxilio en carretera y transporte de vehículos en Linyola (Lleida). Disponibles 24 horas, 365 días al año, allá donde nos necesites.";
+
 export const metadata: Metadata = {
   title: {
-    template: "%s | Gruas Sanfer",
-    default: "Gruas Sanfer - Servicio de Grúas y Asistencia en Carretera",
+    template: `%s | ${company.name}`,
+    default: `${company.name} - Auxilio en Carretera y Transporte de Vehículos`,
   },
-  description: "Servicio confiable de grúas y asistencia en carretera para emergencias vehiculares. Disponibles 24/7 con respuesta rápida y precios transparentes.",
+  description,
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon-16x16.png",
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
-    title: "Gruas Sanfer - Servicio de Grúas y Asistencia en Carretera",
-    description: "Servicio confiable de grúas y asistencia en carretera para emergencias vehiculares. Disponibles 24/7 con respuesta rápida y precios transparentes.",
-    url: "https://gruassaufer.com",
-    siteName: "Gruas Sanfer",
+    title: `${company.name} - Auxilio en Carretera y Transporte de Vehículos`,
+    description,
+    url: company.domain,
+    siteName: company.name,
     images: [
       {
-        url: "https://gruassaufer.com/og-image.png",
+        url: `${company.domain}/og-image.png`,
         width: 1200,
         height: 630,
-        alt: "Gruas Sanfer - Servicio de grúas profesional",
+        alt: `${company.name} - Servicio de grúas profesional en Linyola (Lleida)`,
       },
     ],
-    locale: "es_CL",
+    locale: "es_ES",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Gruas Sanfer - Servicio de Grúas y Asistencia en Carretera",
-    description: "Servicio confiable de grúas y asistencia en carretera para emergencias vehiculares. Disponibles 24/7 con respuesta rápida y precios transparentes.",
-    images: ["https://gruassaufer.com/twitter-image.png"],
+    title: `${company.name} - Auxilio en Carretera y Transporte de Vehículos`,
+    description,
+    images: [`${company.domain}/twitter-image.png`],
   },
-  keywords: "grúa, asistencia en carretera, servicio de grúa, remolque, auxilio mecánico, ayuda vial, emergencia vehicular, gruas sanfer",
-  authors: [{ name: "Gruas Sanfer" }],
-  creator: "Gruas Sanfer",
-  publisher: "Gruas Sanfer",
+  keywords: "grúa, auxilio en carretera, transporte de vehículos, cambio de ruedas, arranque de batería, baja de vehículos, Linyola, Lleida, Cataluña",
+  authors: [{ name: company.name }],
+  creator: company.name,
+  publisher: company.name,
   formatDetection: {
     email: false,
     address: false,

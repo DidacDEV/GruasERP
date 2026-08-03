@@ -6,4 +6,4 @@ Disallow: /admin/
 Disallow: /api/
 
 # Sitemap location
-Sitemap: https://gruassanfer.cl/sitemap.xml
+Sitemap: https://gruassanfer.com/sitemap.xml

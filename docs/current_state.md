@@ -1,7 +1,24 @@
 # Current State Documentation
 
 ## Overview
-This document summarizes the work completed on the GruasERP frontend project during this session. The primary focus was completing the corporate website (Home, Services, About Us, Contact pages) with proper Next.js App Router architecture, SEO optimization, and responsive design.
+This document summarizes the work completed on the GruasERP project. The project includes a corporate website (frontend) with plans for an internal ERP, backend API, PostgreSQL database, and future mobile features. The current focus has been on completing the corporate website with proper Next.js App Router architecture, SEO optimization, and responsive design.
+
+## Technology Stack Implemented
+
+### Frontend
+- **Framework**: Next.js 13+ with App Router
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS
+- **Animations**: GSAP (GreenSock Animation Platform) and ScrollTrigger
+- **Components**: React functional components with proper separation of concerns
+- **Images**: Next.js Image component for optimization
+- **Maps**: Custom GoogleMapEmbed component using embed URLs (no API key required)
+
+### Backend (Planned/Not Yet Implemented)
+- **Framework**: FastAPI (planned)
+- **Language**: Python (planned)
+- **Database**: PostgreSQL with SQLAlchemy and Alembic (planned)
+- **API**: RESTful endpoints (planned)
 
 ## Work Completed
 
@@ -10,7 +27,7 @@ This document summarizes the work completed on the GruasERP frontend project dur
 - Fixed logo positioning using `flex-shrink-0` to push it to the left edge
 - Improved hover effects with animated underline transitions
 - Added proper entrance animations using `transition-all duration-300`
-- Added metadata for SEO:
+- Added SEO metadata:
   ```typescript
   export const metadata: Metadata = {
     title: "Gruas Sanfer - Servicio de Grúas y Asistencia en Carretera",
@@ -19,8 +36,8 @@ This document summarizes the work completed on the GruasERP frontend project dur
   };
   ```
 
-### 2. About Us Page (`app/about-us/page.tsx`)
-- Separated concerns to comply with Next.js App Router: the page remains a Server Component (exporting `metadata`) while animations and interactive logic live in a client component (`AboutUsContent.tsx`) loaded via `<Suspense>`.
+### 2. About Us Page (`app/about-us/page.tsx` + `app/about-us/AboutUsContent.tsx`)
+- Separated concerns to comply with Next.js App Router: page remains a Server Component (exporting `metadata`) while animations and interactive logic live in a client component (`AboutUsContent.tsx`) loaded via `<Suspense>`
 - Added SEO metadata:
   ```typescript
   export const metadata: Metadata = {
@@ -30,16 +47,16 @@ This document summarizes the work completed on the GruasERP frontend project dur
   };
   ```
 - Implemented rich visual storytelling with:
-  * Hero section featuring a heading, paragraph, and badges representing core values (corazón familiar, servicio personal, compromiso real) with hover effects.
-  * Image placeholder for the truck with a hover-to-reveal button to view the owner's photo, plus decorative floating elements.
-  * Timeline of company history (2020‑2024) with animated milestones using GSAP and ScrollTrigger.
-  * Philosophy & Commitment section split into two columns describing the small‑business ethos and concrete commitments (24/7 availability, personal treatment, human response).
-  * Photos grid showcasing placeholders for truck, owner, team, workshop, community, and road, each with subtle hover lift and overlay captions.
-  * Values section with six cards (Confianza, Profesionalismo, Cercanía, Justicia, Pasión, Legado) each animated on scroll, featuring hover‑reveal descriptions.
-  * Call‑to‑action section with buttons to contact page and click‑to‑call phone number.
-- Added smooth GSAP‑driven entrance animations (fade‑up, elastic, staggered) and scroll‑triggered animations for story, timeline, photos, and value cards.
-- Used `next/image` for optimized placeholder images.
-- Created a separate client component `AboutUsContent.tsx` that isolates all `useEffect`, GSAP, and ScrollTrigger logic, keeping the page file as a pure server component.
+  * Hero section featuring heading, paragraph, and badges representing core values (corazón familiar, servicio personal, compromiso real) with hover effects
+  * Image placeholder for the truck with hover-to-reveal button to view owner's photo, plus decorative floating elements
+  * Timeline of company history (2020‑2024) with animated milestones using GSAP and ScrollTrigger
+  * Philosophy & Commitment section split into two columns describing small‑business ethos and concrete commitments (24/7 availability, personal treatment, human response)
+  * Photos grid showcasing placeholders for truck, owner, team, workshop, community, and road, each with subtle hover lift and overlay captions
+  * Values section with six cards (Confianza, Profesionalismo, Cercanía, Justicia, Pasión, Legado) each animated on scroll, featuring hover‑reveal descriptions
+  * Call‑to‑action section with buttons to contact page and click‑to‑call phone number
+- Added smooth GSAP‑driven entrance animations (fade‑up, elastic, staggered) and scroll‑triggered animations for story, timeline, photos, and value cards
+- Used `next/image` for optimized placeholder images
+- Created separate client component `AboutUsContent.tsx` that isolates all `useEffect`, GSAP, and ScrollTrigger logic, keeping the page file as a pure server component
 
 ### 3. Services Page (`app/services/page.tsx`)
 - Added SEO metadata:
@@ -65,7 +82,11 @@ This document summarizes the work completed on the GruasERP frontend project dur
 - Accessible form elements with proper labels and focus states
 - Responsive design using Tailwind CSS
 
-### 5. Layout Improvements (`app/layout.tsx`)
+### 5. Additional Pages
+- **Privacy Policy** (`app/privacy-policy/page.tsx`)
+- **Terms & Conditions** (`app/terms-conditions/page.tsx`)
+
+### 6. Layout Improvements (`app/layout.tsx`)
 - Updated metadata for global SEO:
   ```typescript
   export const metadata: Metadata = {
@@ -80,7 +101,7 @@ This document summarizes the work completed on the GruasERP frontend project dur
 - Changed `lang` attribute to "es" for Spanish localization
 - Improved typography configuration
 
-### 6. Styling Enhancements (`app/globals.css`)
+### 7. Styling Enhancements (`app/globals.css`)
 - Added accessibility improvements:
   - Box-sizing border-box for all elements
   - Proper focus ring styling for keyboard navigation
@@ -88,7 +109,23 @@ This document summarizes the work completed on the GruasERP frontend project dur
 - Fixed CSS syntax error (removed invalid `outline` property usage)
 - Maintained Tailwind CSS integration
 
-### 7. SEO Assets
+### 8. Components Developed
+- **Navbar.tsx**: Responsive navigation bar with mobile menu toggle
+- **Hero.tsx**: Main homepage hero section
+- **MainServices.tsx**: Services overview section
+- **HowWeWork.tsx**: Process explanation section
+- **WhyChooseUs.tsx**: Value propositions with animated cards
+- **TrustBar.tsx**: Trust indicators/logos section
+- **CoverageArea.tsx**: Service area map visualization
+- **ReviewsCarousel.tsx**: Customer testimonials slider
+- **FloatingActionButton.tsx**: Persistent contact button
+- **FinalCTA.tsx**: Final call-to-action section
+- **AnimatedFeatureSection.tsx**: Animated feature showcase
+- **ThreeDModelViewer.tsx**: 3D model viewer for truck visualization
+- **GoogleMapEmbed.tsx**: Reusable Google Maps embed component (no API key required)
+- **ContactForm.tsx**: Contact form with validation and submission handling
+
+### 9. SEO Assets
 **robots.txt** (`public/robots.txt`):
 ```
 User-agent: *
@@ -153,91 +190,182 @@ const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElemen
 }
 ```
 
-## Verification
-All pages return HTTP 200 status:
-- Home page (`/`) - 200
-- Services page (`/services`) - 200
-- About Us page (`/about-us`) - 200
-- Contact page (`/contact`) - 200
+### 5. Google Maps Integration Issues
+**Issues**: 
+- Hardcoded Google Maps API key (security risk)
+- Incorrect map center point (showing Lleida instead of Linyola)
+- Broken map displays showing gray placeholders
 
-Production build succeeds with no errors:
-```bash
-npm run build
-# Output: ✓ Generating static pages using 8 workers (7/7)
-```
+**Solutions**:
+- Created reusable `GoogleMapEmbed.tsx` Server Component using embed URLs (no API key required)
+- Fixed map center to properly show Linyola, Lleida, Spain
+- Removed hardcoded API key for security
+- Used proper embed format: `https://maps.google.com/maps?q=…&z=…&output=embed`
 
-Linting passes with no errors:
-```bash
-npm run lint
-# No output indicates success
-```
-
-## Recent Updates (2026-07-12)
-
-### Layout & Container Width
-- Increased the global container width in `app/globals.css`:
+### 6. Responsive Design Improvements
+**Layout & Container Width**:
+- Increased global container width in `app/globals.css`:
   ```css
   .max-w-5xl,
   .max-w-7xl {
     max-width: 120rem !important; /* 120 × 16px = 1920px */
   }
   ```
-  This gives a usable content width of ~1920 px on large screens while preserving responsive padding (`px-4 sm:px-6 lg:px-8`). All sections using `max-w-7xl mx-auto` now share this width, eliminating the narrow feeling on wide monitors.
+  This provides ~1920px usable width on large screens while preserving responsive padding (`px-4 sm:px-6 lg:px-8`)
 
-### Navbar Font Size
+**Navbar Font Size**:
 - Updated `app/components/Navbar.tsx`:
-  - Changed every `text-base` to `text-lg` for navigation links (desktop & mobile).
-  - Added proper TypeScript typings to the `navLink` helper (`href: string, label: string, isActive: boolean`).
-  Result: Navigation items are now noticeably larger and easier to read.
+  - Changed every `text-base` to `text-lg` for navigation links (desktop & mobile)
+  - Added proper TypeScript typings to the `navLink` helper (`href: string, label: string, isActive: boolean`)
+  - Result: Navigation items are now noticeably larger and easier to read
 
-### Why Choose Us Section
+**Why Choose Us Section**:
 - Refactored `app/components/WhyChooseUs.tsx`:
-  - Replaced the flex‑row with overflow‑x‑auto container by a responsive grid:
+  - Replaced flex‑row with overflow‑x‑auto container by a responsive grid:
     ```tsx
     <div className="grid gap-6 text-center sm:grid-cols-2 lg:grid-cols-3 place-items-center">
     ```
-  - The six feature icons/labels are now evenly spaced, centered, and fill the available width on all screen sizes, removing the left‑aligned clumping and irregular gaps.
+  - The six feature icons/labels are now evenly spaced, centered, and fill available width on all screen sizes, eliminating left‑aligned clumping and irregular gaps
 
-### Coverage Map (Contact Page)
-- Updated the Google Maps embed in `app/contact/page.tsx` to show the full province of Lleida while centering on Linyola:
-  ```tsx
-  src="https://www.google.com/maps/embed/v1/view?key=AIzaSyD4iE2xVZkLJKLq91nnwt-j4g9iwoiRI6U&center=41.6176,0.6228&zoom=8"
-  ```
-  Using the `view` mode with coordinates for Lleida city (approx. 41.6176° N, 0.6228° E) and zoom level 8 displays the entire province, with Linyola visible within the view.
+## Build & Development Status
 
-> **Corrected on 2026-07-18** — The "Coverage Map" entry above was inaccurate: `center=41.6176,0.6228` centers on Lleida city, not Linyola, and the Google Maps API key was hardcoded in the source (a security issue). Both maps (home "Zona de cobertura" and contact "Ubicación") have been replaced with a keyless `output=embed` iframe centered on Linyola through a new reusable `GoogleMapEmbed` component. See the 2026-07-18 entry below.
+### Verification
+All pages return HTTP 200 status:
+- Home page (`/`) - 200
+- Services page (`/services`) - 200
+- About Us page (`/about-us`) - 200
+- Contact page (`/contact`) - 200
+- Privacy Policy page (`/privacy-policy`) - 200
+- Terms & Conditions page (`/terms-conditions`) - 200
 
-### Additional Page Updates
-- Ensured `app/services/page.tsx`, `app/about-us/page.tsx`, and `app/page.tsx` all use the standardized container pattern:
-  ```tsx
-  <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-  ```
-  (The `max-w-7xl` value is overridden globally to 120 rem as above.)
+### Build Success
+```bash
+npm run build
+# Output: ✓ Generating static pages using 8 workers (7/7)
+```
 
-### Build & Lint Status
-- `npm run lint` passes without errors.
-- `npm run build` succeeds; all routes are prerendered as static.
+### Linting Success
+```bash
+npm run lint
+# No output indicates success
+```
 
-## Recent Updates (2026-07-18)
+## Project Structure
+```
+GruasERP/
+├── backend/                  # Backend directory (to be implemented)
+│   └── .venv/               # Python virtual environment
+├── frontend/                 # Next.js frontend application
+│   ├── app/                 # App router directory
+│   │   ├── about-us/        # About us page
+│   │   ├── contact/         # Contact page with form
+│   │   ├── services/        # Services page
+│   │   ├── privacy-policy/  # Privacy policy page
+│   │   ├── terms-conditions/# Terms and conditions page
+│   │   ├── components/      # Reusable components
+│   │   ├── layout.tsx       # Root layout
+│   │   ├── page.tsx         # Home page
+│   │   └── globals.css      # Global styles
+│   ├── public/              # Static assets
+│   │   ├── images/          # Placeholder images
+│   │   ├── media/           # Media files (videos, placeholder videos
+│   │   ├── models/          # 3D models
+│   │   ├── robots.txt       # SEO file
+│   │   └── sitemap.xml      # SEO file
+│   ├── package.json         # Dependencies and scripts
+│   ├── tsconfig.json        # TypeScript configuration
+│   └── next.config.ts       # Next.js configuration
+├── docs/                    # Documentation
+│   ├── current_state.md     # This file
+│   ├── architecture.md      # System architecture
+│   ├── business.md          # Business context
+│   ├── coding_rules.md      # Development guidelines
+│   └── ...                  # Other documentation files
+├── AGENTS.md                # AI development guidelines
+├── CLAUDE.md                # Project instructions (points to AGENTS.md)
+├── package.json             # Root package.json
+└── README.md                # Project overview
+```
 
-### Google Maps (Home + Contact) — fixed both maps
-Both the "Zona de cobertura" map on the home page and the "Ubicación" map on the contact page were broken and are now working.
+## Real Company Content Integration (2026-08-03)
 
-- **Home (`app/components/CoverageArea.tsx`)**: replaced the gray placeholder with a real Google Map. Also replaced the `aspect-w-16 aspect-h-9` classes (Tailwind v3 plugin, not available in Tailwind v4) with the native `aspect-video` ratio.
-- **Contact (`app/contact/page.tsx`)**: removed the hardcoded Google Maps API key (`AIzaSyD4iE2x…`, a security issue) and fixed the center — it pointed at Lleida city, not Linyola.
-- **New component `app/components/GoogleMapEmbed.tsx`**: a reusable Server Component that renders a Google Maps iframe via `https://maps.google.com/maps?q=…&z=…&output=embed`. No API key, no dependency, no cost. Defaults are centered on Linyola (`q=Linyola, Lleida, Spain`, `z=13`); the home page uses `z=11` to show the surrounding coverage area.
-- No new npm dependencies. `next.config.ts` untouched (no CSP is configured by default, so `maps.google.com` loads without restriction).
+The corporate website previously used placeholder/fictional business data (wrong company name spelling,
+Chilean contact details, an invented founding story and timeline, and services that didn't match the
+real business). This was replaced with the real data supplied by the owner in `docs/company_information.md`.
 
-### Build & Lint Status
-- `npm run lint` passes without errors.
-- `npm run build` succeeds; `/` and `/contact` prerender as static.
+- Added `frontend/app/lib/company.ts` as the single source of truth for company data (name, phone,
+  WhatsApp link, email, address, hours, coverage, payment methods, legal identification) and the real
+  list of 5 services (auxilio en carretera, arranque de batería, cambio de ruedas, transporte de
+  vehículos, baja de vehículos). Components import from here instead of hardcoding contact details.
+- Corrected company identity across the site: "Grúas Sánfer" (was "Gruas Sanfer"), Spain/Lleida contact
+  details (was Chile: `+56`, `es_CL`, Chilean jurisdiction in Terms), and the real domain/coverage
+  (Cataluña, España, Internacional — no distance limit; was a fictional short list of nearby towns).
+  Removed a personal email address that had leaked into the contact page.
+  A general contact form and a specific quote-request form (with vehicle brand/model/weight/length and
+  pickup/delivery address) are both requested by the owner; only the general form exists today.
+  Building the quote-request form is intentionally deferred to a separate task.
+- WhatsApp is now the primary contact CTA (navbar, floating action button, hero/footer/final CTA) per the
+  owner's stated contact priority (WhatsApp > email > web form > phone calls); phone remains available as
+  a secondary option.
+- About Us: removed the invented 2020-2024 founding timeline (the owner explicitly asked not to show a
+  founding year) and replaced it with a single narrative using only real quotes/facts. Replaced the
+  fabricated "Team/Workshop/Community" photo placeholders (this is a 1-truck, 1-driver business) with the
+  truck's actual real features (plataforma de dos pisos, cuchara de remolque).
+  Removed 3 fabricated customer testimonials (fake names/ratings) from the homepage and replaced them
+  with an honest "no reviews yet" placeholder.
+- Legal pages (`privacy-policy`, `terms-conditions`) now include the real fiscal identification (Jorge
+  Sánchez Campo, NIF 43541586-X, domicilio in Linyola) and reference Spanish law/jurisdiction instead of
+  Chile's.
+
+Real photos of the truck/founder, official logo colors, and insurance company names are still pending
+the owner ("Pendiente de confirmar" in `docs/company_information.md`) — placeholders remain clearly
+marked until that content is provided.
 
 ## Pending Tasks
-- Replace placeholder images (`/placeholder-*.jpg`) with real photos of the truck, owner, team, workshop, community, and road.
-- Finalize the textual content (history, values, service descriptions) based on client feedback.
-- Consider adding subtle micro‑interactions (e.g., soft click sounds) if desired, ensuring they do not hinder accessibility.
-- Run Lighthouse audits to verify SEO, performance, and accessibility scores remain high after adding real assets.
-- Document any future changes in this file following the same daily‑entry format.
+
+### Immediate Priorities
+1. **Backend Development**:
+   - Set up FastAPI backend with proper structure
+   - Implement PostgreSQL database with SQLAlchemy ORM
+   - Create Alembic migrations for database schema
+   - Develop RESTful API endpoints for ERP functionality
+   - Implement authentication and authorization systems
+
+2. **Database Design**:
+   - Design database schema for roadside assistance business
+   - Create tables for: customers, vehicles, service requests, invoices, employees, equipment
+   - Implement relationships and constraints
+
+3. **Content Refinement**:
+   - Replace placeholder images (`/placeholder-*.jpg`) with real photos of the truck and founder once provided
+   - Build the dedicated quote-request form (marca, modelo, peso, longitud, direcciones de recogida/entrega)
+   - Add real customer testimonials to ReviewsCarousel once available
+
+### Enhancements & Optimization
+4. **Performance Optimization**:
+   - Run Lighthouse audits to verify SEO, performance, and accessibility scores
+   - Optimize image loading and compression
+   - Implement lazy loading for below-the-fold content
+   - Minimize JavaScript bundle size
+
+5. **Accessibility Improvements**:
+   - Ensure WCAG 2.1 AA compliance
+   - Add ARIA labels where needed
+   - Improve keyboard navigation
+   - Test with screen readers
+
+6. **Feature Enhancements**:
+   - Consider adding subtle micro-interactions (e.g., soft click sounds) if desired, ensuring they don't hinder accessibility
+   - Implement dark/light theme toggle
+   - Add multilingual support (Spanish/Catalan/English)
+
+### Documentation
+7. **Document Updates**:
+   - Document any future changes in this file following the same daily-entry format
+   - Update architecture.md as backend components are implemented
+   - Create API documentation once backend is developed
+   - Update business.md with actual company details as they become available
 
 ---
-*Registro de trabajo realizado - 2026-07-12*
+
+*Last updated: 2026-08-03*

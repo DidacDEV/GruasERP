@@ -43,14 +43,14 @@ export default function Hero() {
 
       <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-white px-6 max-w-7xl mx-auto">
         <div className="mb-6">
-          <Image src="/images/Logo.png" alt="Logo Gruas Sanfer" width={100} height={100} className="h-50 w-50" />
+          <Image src="/images/Logo.png" alt="Logo Grúas Sánfer" width={100} height={100} className="h-50 w-50" />
         </div>
 
         <h1 className="text-4xl font-bold mb-4 drop-shadow-lg">
-          Gruas Sanfer
+          Grúas Sánfer
         </h1>
         <p className="text-lg mb-6 drop-shadow-sm max-w-2xl">
-          Servicio confiable de grúas y asistencia en carretera para emergencias vehiculares en su localidad.
+          Auxilio en carretera y transporte de vehículos en Linyola (Lleida). 24 horas, 365 días al año: dinos cuándo y dónde lo necesitas, y allí estaremos.
         </p>
         <div className="flex flex-wrap gap-4 justify-center">
           <a
@@ -61,7 +61,7 @@ export default function Hero() {
           </a>
           <a
             href="/contact"
-            className="flex-1 md:flex-none px-6 py-3 border border-white rounded-lg rounded-lg hover:border-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-white"
+            className="flex-1 md:flex-none px-6 py-3 border border-white rounded-lg hover:border-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-white"
           >
             Contáctanos
           </a>

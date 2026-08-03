@@ -23,11 +23,9 @@ function Model({ modelPath }: { modelPath: string }) {
   const { scene } = useGLTF(modelPath);
 
   return (
-    <Center>
-      <group position={[0, 0.3, 0]}>
-        <primitive object={scene} />
-      </group>
-    </Center>
+    <group position={[0, -0.1, 0]}>
+      <primitive object={scene} />
+    </group>
   );
 }
 
@@ -134,7 +132,7 @@ export default function ThreeDModelViewer({
 
               maxDistance={2}
 
-              rotateSpeed={0.8}
+              rotateSpeed={0.5}
 
               minPolarAngle={Math.PI / 2.3}
 

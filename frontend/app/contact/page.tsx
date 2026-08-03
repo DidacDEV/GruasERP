@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { FaWhatsapp } from "react-icons/fa";
 import ContactForm from "./ContactForm";
 import GoogleMapEmbed from "../components/GoogleMapEmbed";
+import { company } from "../lib/company";
 
 export const metadata: Metadata = {
-  title: "Contacto - Gruas Sanfer",
-  description: "Contáctanos para servicios de grúa y asistencia en carretera. Estamos disponibles 24/7 para emergencias vehiculares.",
-  keywords: "contacto, teléfono de grúa, solicitud de servicio, emergencia vehicular, asistencia en carretera",
+  title: "Contacto - Grúas Sánfer",
+  description: "Contáctanos por WhatsApp para auxilio en carretera o transporte de vehículos. Disponibles 24/365 en Linyola (Lleida).",
+  keywords: "contacto, teléfono de grúa, whatsapp grúa, solicitud de servicio, auxilio en carretera",
 };
 
 export default function Contact() {
@@ -27,26 +29,15 @@ export default function Contact() {
 
             {/* Contact Info */}
             <div className="space-y-6">
-              {/* Phone */}
-              <div className="flex items-start space-x-4">
-                <div className="h-10 w-10 bg-red-100 text-red-600 rounded-md flex items-center justify-center dark:bg-red-900 dark:text-red-400">
-                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2H5a2 2 0 01-2-2V5z"></path></svg>
-                </div>
-                <div>
-                  <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-1">Teléfono</h3>
-                  <p className="text-3xl font-bold text-gray-900 dark:text-white">697268822</p>
-                </div>
-              </div>
-
-              {/* WhatsApp */}
+              {/* WhatsApp (medio de contacto preferente) */}
               <div className="flex items-start space-x-4">
                 <div className="h-10 w-10 bg-green-100 text-green-600 rounded-md flex items-center justify-center dark:bg-green-900 dark:text-green-400">
-                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-3z"></path></svg>
+                  <FaWhatsapp className="h-5 w-5" />
                 </div>
                 <div>
                   <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-1">WhatsApp</h3>
-                  <a href="https://wa.me/34697268822" target="_blank" rel="noopener noreferrer" className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-200">
-                    +34 697 268 822
+                  <a href={company.whatsappHref} target="_blank" rel="noopener noreferrer" className="text-3xl font-bold text-gray-900 dark:text-white hover:text-red-600 dark:hover:text-red-400">
+                    {company.phoneDisplay}
                   </a>
                 </div>
               </div>
@@ -59,10 +50,23 @@ export default function Contact() {
                 <div>
                   <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-1">Correo electrónico</h3>
                   <p className="break-all text-gray-600 dark:text-gray-300">
-                    <a href="mailto:didacheredia14@gmail.com" className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-200">
-                      didacheredia14@gmail.com
+                    <a href={`mailto:${company.email}`} className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-200">
+                      {company.email}
                     </a>
                   </p>
+                </div>
+              </div>
+
+              {/* Teléfono */}
+              <div className="flex items-start space-x-4">
+                <div className="h-10 w-10 bg-red-100 text-red-600 rounded-md flex items-center justify-center dark:bg-red-900 dark:text-red-400">
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2H5a2 2 0 01-2-2V5z"></path></svg>
+                </div>
+                <div>
+                  <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-1">Teléfono</h3>
+                  <a href={company.phoneHref} className="text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400">
+                    {company.phoneDisplay}
+                  </a>
                 </div>
               </div>
 
@@ -82,7 +86,7 @@ export default function Contact() {
                 <div>
                   <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-1">Horario de atención</h3>
                   <p className="text-gray-600 dark:text-gray-300">
-                    24 horas, 7 días a la semana
+                    {company.hoursLong}
                   </p>
                 </div>
               </div>
@@ -95,7 +99,7 @@ export default function Contact() {
                 <div>
                   <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-1">Cobertura</h3>
                   <p className="text-gray-600 dark:text-gray-300">
-                    Hasta 80 km desde nuestra base
+                    Cataluña, España e internacional — sin límite de distancia
                   </p>
                 </div>
               </div>

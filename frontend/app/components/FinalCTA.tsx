@@ -1,3 +1,5 @@
+import { company } from "../lib/company";
+
 const FinalCTA = () => {
   return (
     <section className="bg-red-600 text-white animate-fade-up delay-1050 py-16">
@@ -6,13 +8,15 @@ const FinalCTA = () => {
           ¿Necesitas ayuda ahora mismo?
         </h2>
         <p className="text-lg mb-8">
-          Estamos disponibles 24/7 para asistirte en cualquier emergencia vial.
+          Estamos disponibles {company.hoursShort} para asistirte en cualquier emergencia vial.
         </p>
         <a
-          href="tel:697268822"
+          href={company.whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
           className="bg-white text-red-600 hover:bg-gray-100 hover:scale-105 font-semibold py-3 px-8 rounded-lg transition-colors duration-300 inline-block"
         >
-          Llámanos ahora
+          Escríbenos por WhatsApp
         </a>
       </div>
     </section>
