@@ -403,6 +403,51 @@ marked until that content is provided.
   text list that sat next to the map: the section now shows only the map, full width, per the
   owner's request.
 
+## Backend and Database: First Real Endpoints (2026-08-03)
+
+The backend went from "planned, empty `.venv`" to a working FastAPI service backed by PostgreSQL.
+Scope was deliberately narrow, per the owner's request: just persist what the public website
+collects (contact form submissions and customer reviews), not the full Phase 3 ERP.
+
+- **Database**: a dedicated `gruasapp` role and `gruaserp` database were created locally (not the
+  `postgres` superuser, to keep the app's permissions scoped to its own database). Two tables via
+  SQLAlchemy + an Alembic migration — see `docs/database.md` for the schema:
+  - `contact_messages` — one row per `/contact` form submission.
+  - `reviews` — one row per customer review; `is_published` defaults to `false` (moderated by hand
+    in the database for now — there's no admin UI yet).
+- **Backend structure** (`backend/app/`): `config.py` (pydantic-settings, reads `.env`),
+  `database.py` (SQLAlchemy engine/session), `models.py`, `schemas.py` (Pydantic, with `Literal`
+  types for `vehicle_type`/`service_type` mirroring the frontend's `<select>` options so bad data
+  can't be inserted), `crud.py`, and two routers (`contact`, `reviews`). CORS is restricted to the
+  frontend's origin via `CORS_ORIGINS` in `.env`. See `backend/README.md` for setup/run
+  instructions.
+- **Frontend wiring**:
+  - `ContactForm.tsx` now POSTs to the backend (`frontend/app/lib/api.ts` holds the `API_URL`,
+    defaulting to `http://localhost:8000`) instead of the old simulated `setTimeout`.
+  - New `ReviewForm.tsx` (star-rating picker + comment) posts to `/reviews`.
+  - `ReviewsCarousel.tsx` became an async Server Component that fetches published reviews from the
+    backend on each request (`cache: 'no-store'`) and falls back to the original "no reviews yet"
+    placeholder when there are none, or if the backend is unreachable. This makes `/` a dynamic
+    route instead of a statically-generated one — an accepted tradeoff for showing live reviews.
+- Full flow verified manually end-to-end (Playwright): submitted a contact message and a review
+  through the real UI, confirmed both rows landed in Postgres via `psql`, published the review by
+  hand, and confirmed it then appeared on the homepage.
+- Follow-up the same day: built exactly that admin UI. `frontend/app/admin/` (`page.tsx` +
+  `AdminContent.tsx`) is a small moderation page — login form, then a table of all contact
+  messages and a list of all reviews with a Publish/Hide toggle per review. It authenticates
+  against three new backend endpoints (`backend/app/routers/admin.py`:
+  `GET /admin/contact-messages`, `GET /admin/reviews`, `PATCH /admin/reviews/{id}`) protected by
+  HTTP Basic Auth (`backend/app/auth.py`, credentials in `.env` as `ADMIN_USERNAME`/
+  `ADMIN_PASSWORD`, compared with `secrets.compare_digest`). The credentials are kept in
+  `sessionStorage` (cleared when the tab closes) and sent as an `Authorization` header on every
+  admin request — this required widening the backend's CORS config to allow the `Authorization`
+  header and the `PATCH` method (`backend/app/main.py`). The page sets `robots: { index: false }`
+  and isn't linked from the navbar; `/admin/` was already disallowed in `robots.txt` from earlier
+  SEO work. Verified end-to-end: wrong password rejected (401), correct login loads real
+  submitted data, and toggling Publish/Hide updates both the UI and the database immediately.
+  The dedicated quote-request form fields (marca/modelo/peso/longitud) are still a separate,
+  not-yet-requested next step.
+
 ---
 
 *Last updated: 2026-08-03*

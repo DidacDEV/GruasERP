@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { API_URL } from '../lib/api';
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -36,9 +37,24 @@ export default function ContactForm() {
     setIsSubmitting(true);
     setSubmitStatus(null);
 
-    // Simulate form submission (in a real app, this would send to a backend)
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      const response = await fetch(`${API_URL}/contact-messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          vehicle_type: formData.vehicle,
+          service_type: formData.issue,
+          location: formData.location,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('La solicitud no se pudo enviar');
+      }
+
       setSubmitStatus('success');
       setFormData({
         name: '',

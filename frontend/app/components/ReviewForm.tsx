@@ -1,0 +1,124 @@
+'use client';
+
+import { useState } from 'react';
+import { FaStar } from 'react-icons/fa';
+import { API_URL } from '../lib/api';
+
+export default function ReviewForm() {
+  const [authorName, setAuthorName] = useState('');
+  const [rating, setRating] = useState(0);
+  const [hoverRating, setHoverRating] = useState(0);
+  const [comment, setComment] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<'success' | 'error' | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (rating === 0) return;
+
+    setIsSubmitting(true);
+    setSubmitStatus(null);
+
+    try {
+      const response = await fetch(`${API_URL}/reviews`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ author_name: authorName, rating, comment }),
+      });
+
+      if (!response.ok) {
+        throw new Error('No se pudo enviar la reseña');
+      }
+
+      setSubmitStatus('success');
+      setAuthorName('');
+      setRating(0);
+      setComment('');
+    } catch {
+      setSubmitStatus('error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (submitStatus === 'success') {
+    return (
+      <div className="max-w-xl mx-auto text-center bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-lg p-6 text-green-800 dark:text-green-300">
+        ¡Gracias por tu reseña! Se publicará en cuanto la revisemos.
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="max-w-xl mx-auto space-y-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
+      <div>
+        <label htmlFor="authorName" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          Tu nombre
+        </label>
+        <input
+          type="text"
+          id="authorName"
+          value={authorName}
+          onChange={(e) => setAuthorName(e.target.value)}
+          required
+          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-red-400"
+          placeholder="Nombre y apellido"
+        />
+      </div>
+
+      <div>
+        <span className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Valoración</span>
+        <div className="flex gap-1" role="radiogroup" aria-label="Valoración de 1 a 5 estrellas">
+          {[1, 2, 3, 4, 5].map((star) => (
+            <button
+              key={star}
+              type="button"
+              role="radio"
+              aria-checked={rating === star}
+              aria-label={`${star} estrella${star > 1 ? 's' : ''}`}
+              onClick={() => setRating(star)}
+              onMouseEnter={() => setHoverRating(star)}
+              onMouseLeave={() => setHoverRating(0)}
+              className="p-1"
+            >
+              <FaStar
+                className={`h-6 w-6 ${
+                  star <= (hoverRating || rating) ? 'text-yellow-400' : 'text-gray-300 dark:text-gray-600'
+                }`}
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="comment" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          Tu experiencia
+        </label>
+        <textarea
+          id="comment"
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+          required
+          rows={3}
+          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-red-400"
+          placeholder="Cuéntanos cómo fue el servicio"
+        />
+      </div>
+
+      <button
+        type="submit"
+        disabled={isSubmitting || rating === 0}
+        className="w-full rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {isSubmitting ? 'Enviando...' : 'Enviar reseña'}
+      </button>
+
+      {submitStatus === 'error' && (
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-md p-3 text-sm text-red-800 dark:text-red-300">
+          No se pudo enviar la reseña. Inténtalo de nuevo.
+        </div>
+      )}
+    </form>
+  );
+}
