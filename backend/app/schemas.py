@@ -20,7 +20,7 @@ class ContactMessageCreate(BaseModel):
     phone: str = Field(min_length=1, max_length=30)
     vehicle_type: VehicleType
     service_type: ServiceType
-    location: str = Field(min_length=1, max_length=2000)
+    location: str = Field(min_length=1, max_length=500)
 
 
 class ContactMessageOut(ContactMessageCreate):
@@ -33,7 +33,7 @@ class ContactMessageOut(ContactMessageCreate):
 class ReviewCreate(BaseModel):
     author_name: str = Field(min_length=1, max_length=120)
     rating: int = Field(ge=1, le=5)
-    comment: str = Field(min_length=1, max_length=2000)
+    comment: str = Field(min_length=1, max_length=500)
 
 
 class ReviewOut(BaseModel):

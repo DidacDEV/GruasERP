@@ -4,6 +4,10 @@ import { useState } from 'react';
 import { FaStar } from 'react-icons/fa';
 import { API_URL } from '../lib/api';
 
+// Deben coincidir con Field(max_length=...) en backend/app/schemas.py (ReviewCreate).
+const AUTHOR_NAME_MAX_LENGTH = 120;
+const COMMENT_MAX_LENGTH = 500;
+
 export default function ReviewForm() {
   const [authorName, setAuthorName] = useState('');
   const [rating, setRating] = useState(0);
@@ -61,6 +65,7 @@ export default function ReviewForm() {
           value={authorName}
           onChange={(e) => setAuthorName(e.target.value)}
           required
+          maxLength={AUTHOR_NAME_MAX_LENGTH}
           className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-red-400"
           placeholder="Nombre y apellido"
         />
@@ -101,9 +106,13 @@ export default function ReviewForm() {
           onChange={(e) => setComment(e.target.value)}
           required
           rows={3}
+          maxLength={COMMENT_MAX_LENGTH}
           className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-red-400"
           placeholder="Cuéntanos cómo fue el servicio"
         />
+        <p className="mt-1 text-xs text-gray-400 dark:text-gray-500 text-right">
+          {comment.length}/{COMMENT_MAX_LENGTH}
+        </p>
       </div>
 
       <button

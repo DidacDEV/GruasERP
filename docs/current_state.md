@@ -448,6 +448,101 @@ collects (contact form submissions and customer reviews), not the full Phase 3 E
   The dedicated quote-request form fields (marca/modelo/peso/longitud) are still a separate,
   not-yet-requested next step.
 
+## Review Deletion Bug Fix, Character Limits and Reviews Carousel (2026-08-04)
+
+- **Fixed "Failed to fetch" on delete**: the previous session added `DELETE /admin/reviews/{id}`
+  and `DELETE /admin/contact-messages/{id}` endpoints and wired up delete buttons in
+  `AdminContent.tsx`, but forgot that `backend/app/main.py`'s CORS middleware only allowed
+  `GET`, `POST`, `PATCH` in `allow_methods`. The browser's CORS preflight for the `DELETE`
+  request was rejected before it ever reached FastAPI, surfacing as a generic `TypeError: Failed
+  to fetch` in the browser — not a backend error, so nothing showed up in the server logs. Fixed
+  by adding `"DELETE"` to `allow_methods`. Verified end-to-end with Playwright: logged into
+  `/admin`, deleted a test review, confirmed it disappeared from both the UI and the database.
+- **Character limits**: `ContactMessageCreate.location` and `ReviewCreate.comment` in
+  `backend/app/schemas.py` were validated server-side but capped at an unreasonably high 2000
+  characters, and the frontend enforced nothing client-side. Lowered both to 500 (still generous
+  for a location description or a testimonial) and added matching `maxLength` attributes plus a
+  live character counter (`123/500`) to the corresponding textareas in `ContactForm.tsx` and
+  `ReviewForm.tsx`.
+- **Reviews carousel**: `ReviewsCarousel.tsx` (Server Component, fetches published reviews) now
+  renders them through a new `ReviewsCarouselClient.tsx` (Client Component) instead of a static
+  grid — one review visible at a time, with prev/next arrow buttons, dot indicators, and
+  auto-advance every 6 seconds that pauses on hover/focus. Built with plain React state and CSS
+  transforms (no new dependency — the project already avoids adding libraries like `swiper` or
+  `embla-carousel` for something this simple).
+
+## Address Autocomplete Fix and Reuse in Contact Form (2026-08-04)
+
+`/api/address-suggestions` (used by `AddressAutocomplete.tsx` on the Presupuestos page) called
+Nominatim with no locality bias and no filtering, which caused two distinct real failures:
+
+- **Wrong or missing results for short/ambiguous queries.** A query like `Carrer Balmes 20`
+  (no town) could return a street with that exact name in an unrelated town (e.g. Tarragona
+  instead of Barcelona), and very short queries (3–4 letters) sometimes matched place names in
+  Switzerland or Germany before any Spanish street. Fixed by adding a soft geographic bias
+  (`viewbox` covering peninsular Spain + Baleares, `bounded=0` so it only *prioritizes* rather
+  than excludes — international pickup/delivery addresses still need to resolve) and
+  `accept-language=es`.
+- **Misleading labels.** Nominatim's free-text search often matches a business or POI at the
+  address rather than the address itself (e.g. searching a street returns "Adpone, 200, Carrer
+  de Balmes..." — a company name glued to the front). The suggestion label is now rebuilt from
+  the structured `address` fields (`road` + `house_number` + `city/town/village`) into something
+  short and recognizable, but *only* when the match is actually address-like
+  (`addresstype === 'road'` or it has a `house_number`) — otherwise the raw `display_name` is
+  kept. This distinction matters: searching "Balmes" alone can match the Barcelona metro station
+  of that name, whose reverse-geocoded `road` is "Avinguda Diagonal" (the nearest street, not
+  what was searched) — rebuilding blindly would have silently mislabeled it. Also added: request
+  more raw results from Nominatim (8) and de-duplicate identical rebuilt labels (multiple
+  businesses at the same street number no longer show up as repeated near-identical rows), and a
+  one-time fallback retry without the trailing house number when the exact number has zero
+  matches (a missing number in OSM shouldn't mean "street not found").
+- **Reused in the contact form.** `AddressAutocomplete.tsx` moved from `app/presupuestos/` to
+  `app/components/` (now shared by two forms) and gained an optional `maxLength` prop (with the
+  same character-counter treatment as the other form fields). `ContactForm.tsx`'s "Ubicación
+  actual" field is now this autocomplete instead of a free `<textarea>`, so a customer can pick
+  a precise geocoded address — while still allowing plain free text (a nearby landmark
+  description) for the common case of breaking down somewhere without a clean street address,
+  since the field only requires *some* text, not a selected suggestion.
+
+Known limitation from that fix, since resolved (see next section): for a 3-letter query with no
+locality context, an unrelated place elsewhere in Europe could still outrank a Spanish street on
+raw name-match relevance.
+
+## Address Autocomplete: Switched from Nominatim to Photon (2026-08-04)
+
+The Nominatim-based fix above reduced the wrong-region problem but didn't close it: testing
+confirmed `Carrer Balmes 20` (no town) still resolved to a street in Tarragona instead of the
+Lleida/Barcelona area the business actually operates in, because Nominatim's `viewbox` is only a
+weak ranking hint that free-text relevance easily overrides. There's also a policy problem:
+Nominatim's usage policy explicitly disallows autocomplete-style querying (one request per
+keystroke) — this app was already doing exactly that, risking throttling on the public instance.
+
+`/api/address-suggestions/route.ts` now calls [Photon](https://photon.komoot.io) (by Komoot)
+instead — a geocoder built on the same OpenStreetMap data as Nominatim, but designed specifically
+for autocomplete-as-you-type, free and keyless like every other mapping service already used in
+this project (`GoogleMapEmbed.tsx`, `/api/route-distance`). Key differences:
+
+- **Real location bias instead of a weak viewbox hint.** Photon's `lat`/`lon`/`zoom` params soften
+  the ranking toward Linyola (the company's base) without excluding distant results — verified
+  that `Carrer Balmes 20` now returns only nearby Lleida towns, while explicit distant queries
+  (`Gran Via, Madrid`) still resolve correctly.
+- **Structured fields instead of a parsed `display_name`.** Photon returns `street` /
+  `housenumber` / `city` directly, so `buildLabel()` no longer needs the fragile
+  "is this actually an address or did a business name get glued to the front" heuristic that the
+  Nominatim version required.
+- The one-time fallback retry without a trailing house number, and de-duplication of identical
+  labels, both carried over from the previous implementation.
+- The response shape (`{ suggestions: [{ label, lat, lon }] }`) is unchanged, so
+  `AddressAutocomplete.tsx` and its two callers (`TransportQuoteForm.tsx`, `ContactForm.tsx`)
+  needed no changes.
+- `/api/route-distance`'s Nominatim geocode fallback (used only when a customer submits free text
+  without picking a suggestion) got the same viewbox bias for consistency, but was kept on
+  Nominatim: it's a single one-shot lookup per form submission, not a per-keystroke query, so it
+  doesn't hit the autocomplete policy problem above.
+
+Verified end-to-end in the browser (Playwright): typed an ambiguous street on the Presupuestos
+page, got six correct nearby suggestions, selected one, and got a correct calculated distance.
+
 ---
 
-*Last updated: 2026-08-03*
+*Last updated: 2026-08-04*

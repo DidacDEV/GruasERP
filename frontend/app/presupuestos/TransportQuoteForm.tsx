@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { FaRoute, FaWhatsapp } from 'react-icons/fa';
 import { company, pricing } from '../lib/company';
-import AddressAutocomplete, { type SelectedAddress } from './AddressAutocomplete';
+import AddressAutocomplete, { type SelectedAddress } from '../components/AddressAutocomplete';
 
 type QuoteResult = {
   distanceKm: number;

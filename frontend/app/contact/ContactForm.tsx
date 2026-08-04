@@ -3,6 +3,11 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { API_URL } from '../lib/api';
+import AddressAutocomplete, { type SelectedAddress } from '../components/AddressAutocomplete';
+
+// Debe coincidir con Field(max_length=...) en backend/app/schemas.py (ContactMessageCreate.location).
+const LOCATION_MAX_LENGTH = 500;
+const EMPTY_LOCATION: SelectedAddress = { label: '' };
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -11,8 +16,10 @@ export default function ContactForm() {
     phone: '',
     vehicle: '',
     issue: '',
-    location: ''
   });
+  const [location, setLocation] = useState<SelectedAddress>(EMPTY_LOCATION);
+  const [destination, setDestination] = useState<SelectedAddress>(EMPTY_LOCATION);
+  const isTransport = formData.issue === 'transporte-de-vehiculos';
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
@@ -47,7 +54,9 @@ export default function ContactForm() {
           phone: formData.phone,
           vehicle_type: formData.vehicle,
           service_type: formData.issue,
-          location: formData.location,
+          location: isTransport && destination.label
+            ? `Recogida: ${location.label} | Entrega: ${destination.label}`
+            : location.label,
         }),
       });
 
@@ -62,8 +71,9 @@ export default function ContactForm() {
         phone: '',
         vehicle: '',
         issue: '',
-        location: ''
       });
+      setLocation(EMPTY_LOCATION);
+      setDestination(EMPTY_LOCATION);
     } catch {
       setSubmitStatus('error');
     } finally {
@@ -87,6 +97,7 @@ export default function ContactForm() {
                 value={formData.name}
                 onChange={handleChange}
                 required
+                maxLength={120}
                 className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-red-400"
                 placeholder="Ingrese su nombre completo"
               />
@@ -120,6 +131,7 @@ export default function ContactForm() {
               value={formData.phone}
               onChange={handleChange}
               required
+              maxLength={30}
               className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-red-400"
               placeholder="+34 6XX XXX XXX"
             />
@@ -171,20 +183,25 @@ export default function ContactForm() {
             </div>
           </div>
 
-          <div>
-            <label htmlFor="location" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Ubicación actual
-            </label>
-            <textarea
+          <div className={isTransport ? 'grid gap-4 sm:grid-cols-2' : undefined}>
+            <AddressAutocomplete
               id="location"
-              name="location"
-              value={formData.location}
-              onChange={handleChange}
-              required
-              rows={3}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-red-400"
-              placeholder="Describa su ubicación actual o punto de referencia cercano"
+              label={isTransport ? 'Dirección de recogida' : 'Ubicación actual'}
+              placeholder="Ej: Carrer Major 5, Linyola (o una referencia cercana si no tienes la dirección)"
+              value={location}
+              onChange={setLocation}
+              maxLength={LOCATION_MAX_LENGTH}
             />
+            {isTransport && (
+              <AddressAutocomplete
+                id="destination"
+                label="Dirección de entrega"
+                placeholder="Ej: Carrer de Balmes 200, Barcelona"
+                value={destination}
+                onChange={setDestination}
+                maxLength={LOCATION_MAX_LENGTH}
+              />
+            )}
           </div>
 
           <button

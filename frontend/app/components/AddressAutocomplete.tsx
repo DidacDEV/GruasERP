@@ -21,12 +21,13 @@ type Props = {
   placeholder: string;
   value: SelectedAddress;
   onChange: (value: SelectedAddress) => void;
+  maxLength?: number;
 };
 
 const DEBOUNCE_MS = 350;
 const MIN_QUERY_LENGTH = 3;
 
-export default function AddressAutocomplete({ id, label, placeholder, value, onChange }: Props) {
+export default function AddressAutocomplete({ id, label, placeholder, value, onChange, maxLength }: Props) {
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -118,6 +119,7 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
         onFocus={() => value.label.length >= MIN_QUERY_LENGTH && setIsOpen(true)}
         onKeyDown={handleKeyDown}
         required
+        maxLength={maxLength}
         autoComplete="off"
         role="combobox"
         aria-expanded={isOpen}
@@ -126,6 +128,11 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
         className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-red-400"
         placeholder={placeholder}
       />
+      {maxLength && (
+        <p className="mt-1 text-xs text-gray-400 dark:text-gray-500 text-right">
+          {value.label.length}/{maxLength}
+        </p>
+      )}
 
       {isOpen && (isLoading || suggestions.length > 0) && (
         <ul
