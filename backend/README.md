@@ -8,9 +8,40 @@ respaldada por PostgreSQL a través de SQLAlchemy y Alembic.
 - Python 3.11+ (el entorno virtual incluido usa 3.14)
 - PostgreSQL en ejecución localmente
 
-## Primer arranque
+## Cada vez que quieras probarlo
 
-1. Crea un usuario y una base de datos dedicados (una sola vez):
+PostgreSQL está instalado como servicio de Windows (`postgresql-x64-18`) y arranca solo con el
+sistema, así que normalmente no necesitas tocarlo. Solo hacen falta 2 pasos:
+
+1. Abre una terminal en `backend/` y activa el entorno virtual:
+
+   ```
+   .venv\Scripts\activate
+   ```
+
+2. Arranca el servidor:
+
+   ```
+   uvicorn app.main:app --reload --port 8000
+   ```
+
+   Alternativa: haz doble clic en `backend/start-server.bat`, que activa el entorno virtual
+   y arranca uvicorn automáticamente en su propia ventana.
+
+La API queda disponible en `http://localhost:8000` (docs interactivas en `/docs`,
+comprobación rápida de que todo va bien en `/health`). Para parar el servidor, `Ctrl+C`.
+
+Si por lo que sea el servicio de PostgreSQL estuviera parado, arráncalo con:
+
+```
+net start postgresql-x64-18
+```
+
+(requiere terminal como administrador).
+
+## Primer arranque (solo una vez, al clonar el repo)
+
+1. Crea un usuario y una base de datos dedicados:
 
    ```
    psql -U postgres
@@ -20,8 +51,7 @@ respaldada por PostgreSQL a través de SQLAlchemy y Alembic.
 
 2. Copia `.env.example` a `.env` y rellena `DATABASE_URL` con esa contraseña.
 
-3. Activa el entorno virtual e instala dependencias (ya están instaladas en `.venv`, pero tras
-   clonar el repo en otra máquina haría falta):
+3. Instala las dependencias dentro del entorno virtual:
 
    ```
    .venv\Scripts\activate
@@ -34,13 +64,7 @@ respaldada por PostgreSQL a través de SQLAlchemy y Alembic.
    alembic upgrade head
    ```
 
-5. Arranca el servidor:
-
-   ```
-   uvicorn app.main:app --reload --port 8000
-   ```
-
-La API queda disponible en `http://localhost:8000` (docs interactivas en `/docs`).
+5. Arranca el servidor como se indica arriba.
 
 ## Estructura
 
@@ -58,14 +82,20 @@ app/
 alembic/              # migraciones de base de datos
 ```
 
-## Moderación de reseñas
+## Moderación de reseñas y formularios
 
-Las reseñas se guardan con `is_published = false`. Publícalas o ocúltalas desde la página
-`/admin` del frontend (usuario/contraseña definidos en `ADMIN_USERNAME`/`ADMIN_PASSWORD` en
-`.env`), o directamente en la base de datos si lo prefieres:
+Desde la página `/admin` del frontend (usuario/contraseña definidos en
+`ADMIN_USERNAME`/`ADMIN_PASSWORD` en `.env`) puedes:
+
+- Publicar u ocultar reseñas (se guardan con `is_published = false` por defecto).
+- Eliminar reseñas y formularios de contacto (acción irreversible, pide confirmación).
+
+También puedes hacerlo directamente en la base de datos si lo prefieres:
 
 ```sql
 UPDATE reviews SET is_published = true WHERE id = <id>;
+DELETE FROM reviews WHERE id = <id>;
+DELETE FROM contact_messages WHERE id = <id>;
 ```
 
 ## Nuevos cambios en el modelo de datos

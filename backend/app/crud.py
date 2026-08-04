@@ -47,3 +47,21 @@ def set_review_published(db: Session, review_id: int, is_published: bool) -> mod
     db.commit()
     db.refresh(review)
     return review
+
+
+def delete_review(db: Session, review_id: int) -> bool:
+    review = db.get(models.Review, review_id)
+    if review is None:
+        return False
+    db.delete(review)
+    db.commit()
+    return True
+
+
+def delete_contact_message(db: Session, message_id: int) -> bool:
+    message = db.get(models.ContactMessage, message_id)
+    if message is None:
+        return False
+    db.delete(message)
+    db.commit()
+    return True

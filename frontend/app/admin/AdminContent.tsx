@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { FaStar, FaSignOutAlt } from 'react-icons/fa';
+import { FaStar, FaSignOutAlt, FaTrash, FaRedo } from 'react-icons/fa';
 import { API_URL } from '../lib/api';
 import { services } from '../lib/company';
 
@@ -56,6 +56,7 @@ export default function AdminContent() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [backendDown, setBackendDown] = useState(false);
 
   const loadData = async (header: string) => {
     setIsLoadingData(true);
@@ -73,10 +74,12 @@ export default function AdminContent() {
         return;
       }
 
+      setBackendDown(false);
       setMessages(await messagesRes.json());
       setReviews(await reviewsRes.json());
     } catch {
-      setLoadError('No se pudieron cargar los datos. ¿Está el backend en marcha?');
+      setBackendDown(true);
+      setLoadError('No se pudieron cargar los datos. El backend parece estar apagado.');
     } finally {
       setIsLoadingData(false);
     }
@@ -139,6 +142,30 @@ export default function AdminContent() {
     }
   };
 
+  const deleteReview = async (review: Review) => {
+    if (!authHeader) return;
+    if (!confirm(`¿Eliminar la reseña de ${review.author_name}? Esta acción no se puede deshacer.`)) return;
+    const res = await fetch(`${API_URL}/admin/reviews/${review.id}`, {
+      method: 'DELETE',
+      headers: { Authorization: authHeader },
+    });
+    if (res.ok) {
+      setReviews((prev) => prev.filter((r) => r.id !== review.id));
+    }
+  };
+
+  const deleteMessage = async (message: ContactMessage) => {
+    if (!authHeader) return;
+    if (!confirm(`¿Eliminar el formulario de ${message.name}? Esta acción no se puede deshacer.`)) return;
+    const res = await fetch(`${API_URL}/admin/contact-messages/${message.id}`, {
+      method: 'DELETE',
+      headers: { Authorization: authHeader },
+    });
+    if (res.ok) {
+      setMessages((prev) => prev.filter((m) => m.id !== message.id));
+    }
+  };
+
   if (!authHeader) {
     return (
       <div className="content-constrained py-24 max-w-sm mx-auto">
@@ -196,7 +223,20 @@ export default function AdminContent() {
       </div>
 
       {isLoadingData && <p className="text-gray-500 dark:text-gray-400">Cargando...</p>}
-      {loadError && <p className="text-red-600 dark:text-red-400">{loadError}</p>}
+      {loadError && (
+        <div className="flex items-center justify-between gap-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-4 py-3">
+          <p className="text-red-600 dark:text-red-400 text-sm">{loadError}</p>
+          {backendDown && (
+            <button
+              onClick={() => authHeader && loadData(authHeader)}
+              disabled={isLoadingData}
+              className="inline-flex items-center gap-2 shrink-0 text-sm font-medium text-red-700 dark:text-red-300 hover:underline disabled:opacity-50"
+            >
+              <FaRedo className="h-3.5 w-3.5" /> Reintentar conexión
+            </button>
+          )}
+        </div>
+      )}
 
       <section>
         <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
@@ -215,6 +255,7 @@ export default function AdminContent() {
                   <th className="px-4 py-3">Vehículo</th>
                   <th className="px-4 py-3">Servicio</th>
                   <th className="px-4 py-3">Ubicación / mensaje</th>
+                  <th className="px-4 py-3" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-900">
@@ -229,6 +270,15 @@ export default function AdminContent() {
                     <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{VEHICLE_LABELS[m.vehicle_type] ?? m.vehicle_type}</td>
                     <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{SERVICE_LABELS[m.service_type] ?? m.service_type}</td>
                     <td className="px-4 py-3 text-gray-600 dark:text-gray-300 max-w-xs">{m.location}</td>
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        onClick={() => deleteMessage(m)}
+                        title="Eliminar formulario"
+                        className="text-gray-400 hover:text-red-600 dark:hover:text-red-400"
+                      >
+                        <FaTrash className="h-4 w-4" />
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -278,6 +328,13 @@ export default function AdminContent() {
                     className="text-sm font-medium text-red-600 dark:text-red-400 hover:underline"
                   >
                     {review.is_published ? 'Ocultar' : 'Publicar'}
+                  </button>
+                  <button
+                    onClick={() => deleteReview(review)}
+                    title="Eliminar reseña"
+                    className="text-gray-400 hover:text-red-600 dark:hover:text-red-400"
+                  >
+                    <FaTrash className="h-4 w-4" />
                   </button>
                 </div>
               </div>
