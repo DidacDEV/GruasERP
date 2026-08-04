@@ -41,9 +41,9 @@ export default function Hero() {
       {/* Dark overlay */}
       <div className="absolute inset-0 bg-black/50"></div>
 
-      <div className="relative z-10 flex min-h-[520px] sm:min-h-[580px] md:min-h-[650px] lg:min-h-[700px] flex-col items-center justify-center text-center text-white px-4 sm:px-6 lg:px-8 py-12 max-w-7xl mx-auto">
+      <div className="relative z-10 flex min-h-[520px] sm:min-h-[580px] md:min-h-[650px] lg:min-h-[700px] flex-col items-center justify-center text-center text-white px-4 sm:px-6 lg:px-8 py-12 max-w-7xl mx-auto -translate-y-[0.5cm]">
         <div className="mb-4 sm:mb-6">
-          <Image src="/images/Logo.png" alt="Logo Grúas Sánfer" width={100} height={100} className="h-20 w-20 sm:h-28 sm:w-28 md:h-32 md:w-32" />
+          <Image src="/images/Logo.png" alt="Logo Grúas Sánfer" width={100} height={100} className="h-28 w-28 sm:h-36 sm:w-36 md:h-40 md:w-40 brightness-0 invert" />
         </div>
 
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4 drop-shadow-lg">
