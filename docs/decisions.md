@@ -67,3 +67,61 @@ Future support
 Claude Code
 
 Compatible without changing the project architecture.
+
+---
+
+## Mobile Access (2026-08-04)
+
+Selected
+
+A Progressive Web App (PWA) built on top of the same ERP web application.
+
+Rejected alternative
+
+A separate native Android application.
+
+Reason
+
+Both the administrator and the driver will use the same ERP web app — there is no admin app and a
+different driver app. The PWA is only a way to install and run that single app on a phone (with
+offline support and notifications), not a second product. A native app would mean a second
+codebase duplicating the same business logic and UI for a one-truck, one-driver business, which
+contradicts `docs/project_rules.md` (Rule 1 — Simplicity First, Rule 4 — Do Not Over Engineer).
+
+Status
+
+Definitive. This is not to be revisited unless the business itself changes significantly (e.g.
+multiple trucks/drivers making a dedicated mobile app team viable).
+
+See `docs/roadmap.md` (Phase 4) for where this fits in the project timeline.
+
+---
+
+## Panel único (2026-08-04)
+
+Selected
+
+One panel (`/admin`), one login. No separate driver authentication.
+
+Reason
+
+The first version of the driver panel (`/driver`) gave each driver their own username/password,
+designed for a business where the driver and the administrator could be different people. In
+practice, for this company Jorge is both: the owner/administrator and the only driver. A second
+login for the same person to do the same job from a different URL was pure friction, not a real
+separation of concerns.
+
+`/driver` now redirects to `/admin`, which gained a "Mis servicios" tab with the field-oriented
+actions (accept, upload photos, capture the customer's signature, get a navigation link) that used
+to live on the separate panel. The `drivers` table lost its login fields (`username`,
+`password_hash`, `password_salt`) — it's now just a record used for assignment, not authentication.
+
+New services (created directly or converted from a contact message) are now auto-assigned to the
+sole active driver, removing a manual step that made no sense when there is only one person to
+assign to.
+
+Status
+
+Definitive for the current business reality (one truck, one driver who is also the owner). If a
+second driver who is genuinely a different person from the administrator is ever hired, per-driver
+login should be reconsidered then — not built ahead of that need (`docs/project_rules.md`, Rule 5).

@@ -3,6 +3,45 @@
 ## Overview
 This document summarizes the work completed on the GruasERP project. The project includes a corporate website (frontend) with plans for an internal ERP, backend API, PostgreSQL database, and future mobile features. The current focus has been on completing the corporate website with proper Next.js App Router architecture, SEO optimization, and responsive design.
 
+## Executive Summary (2026-08-04)
+
+- **Public website: practically finished.** All planned pages exist (Home, Services, About Us,
+  Contact, Presupuestos, Privacy Policy, Terms & Conditions), populated with the real company data
+  from `docs/company_information.md`, with working forms, SEO metadata, and a working quote
+  calculator. Remaining work here is incremental polish (real photos, insurer names, real customer
+  reviews), not new pages or structure — see "What's Left" below.
+- **Backend: FastAPI + PostgreSQL, now covering both the website and the ERP core.** Originally
+  scoped to just what the public site collects (contact messages, reviews); as of 2026-08-04 it
+  also implements the Phase 2 ERP entities (customers, vehicles, drivers, services, documents,
+  invoices) and a Phase 3 driver-facing API. See `docs/database.md` for the schema and the repo
+  root `README.md` for how it fits together.
+- **`/admin` is one panel with everything, including the driver's field work.** Still protected by
+  HTTP Basic Auth (the single admin login), it's a tabbed shell: `Mis servicios`, `Resumen`,
+  `Servicios`, `Clientes`, `Vehículos`, `Conductores`, `Facturas`, `Formularios`, `Reseñas`. There
+  is no separate driver login — Jorge is both the administrator and the only driver, so `/driver`
+  (which briefly existed as its own login) now just redirects to `/admin`. See "Panel único" in
+  `docs/decisions.md`. `Mis servicios` has the field-oriented actions: accept a service, upload
+  photos, capture the customer's signature on a canvas, get a Google Maps navigation link.
+- **New services are assigned automatically.** When there's exactly one active driver (the normal
+  case for this company), a new service — created directly or converted from a contact message —
+  is assigned to them immediately instead of needing a manual assignment step.
+- **A popup appears when a new contact-form submission arrives** while the panel is open (in-app
+  toast, plus a native browser notification if permission is granted). This is polling-based, not
+  a true push notification that would also arrive with the tab closed — that needs a service
+  worker and is part of Phase 4 (PWA), not built yet.
+- **The public contact form feeds the ERP.** A "Crear servicio" button on each contact message in
+  `/admin → Formularios` converts it into a real `Customer` + `Service` (matched/created by phone
+  number, auto-assigned per above), keeping a link back to the original message
+  (`contact_message_id`) — this was an explicit requirement, not to make the customer re-enter
+  data the website already collected.
+- **What's complete:** corporate website, backend + database for website data, ERP core (Phase 2),
+  driver workflow consolidated into `/admin` (Phase 3), SEO basics, real company content
+  integration.
+- **What's left (in priority order, per `docs/roadmap.md`):** refinement of Phase 2/3 (PDF
+  invoices, richer document handling), and turning the ERP into an installable PWA (Phase 4,
+  which would also enable true push notifications). No native mobile app will be built — see
+  `docs/decisions.md` ("Mobile Access").
+
 ## Technology Stack Implemented
 
 ### Frontend
@@ -14,11 +53,14 @@ This document summarizes the work completed on the GruasERP project. The project
 - **Images**: Next.js Image component for optimization
 - **Maps**: Custom GoogleMapEmbed component using embed URLs (no API key required)
 
-### Backend (Planned/Not Yet Implemented)
-- **Framework**: FastAPI (planned)
-- **Language**: Python (planned)
-- **Database**: PostgreSQL with SQLAlchemy and Alembic (planned)
-- **API**: RESTful endpoints (planned)
+### Backend (Implemented — website data + ERP core)
+- **Framework**: FastAPI
+- **Language**: Python
+- **Database**: PostgreSQL with SQLAlchemy and Alembic migrations
+- **API**: RESTful endpoints for contact messages, reviews, `/admin` moderation, the ERP
+  (customers, vehicles, drivers, services, documents, invoices, stats), and a driver-facing API
+  under `/driver` (see `docs/database.md` and the repo root `README.md`)
+- Not yet built: PDF invoice generation, an `expenses` table (see `docs/roadmap.md`).
 
 ## Work Completed
 
@@ -321,50 +363,40 @@ Real photos of the truck/founder, official logo colors, and insurance company na
 the owner ("Pendiente de confirmar" in `docs/company_information.md`) — placeholders remain clearly
 marked until that content is provided.
 
-## Pending Tasks
+## What's Left
 
-### Immediate Priorities
-1. **Backend Development**:
-   - Set up FastAPI backend with proper structure
-   - Implement PostgreSQL database with SQLAlchemy ORM
-   - Create Alembic migrations for database schema
-   - Develop RESTful API endpoints for ERP functionality
-   - Implement authentication and authorization systems
+The full breakdown and phase order live in `docs/roadmap.md`; this section only lists what's
+pending in terms of this file's day-to-day tracking.
 
-2. **Database Design**:
-   - Design database schema for roadside assistance business
-   - Create tables for: customers, vehicles, service requests, invoices, employees, equipment
-   - Implement relationships and constraints
+### Done: ERP core (Phase 2) and first driver panel (Phase 3)
+As of 2026-08-04, customer/vehicle/driver/service management, document uploads, basic invoicing,
+stats, and the `/driver` panel (accept, status, photos, signature, navigation link) all exist —
+see the "ERP and Driver Panel" entry below and the repo root `README.md`.
 
-3. **Content Refinement**:
-   - Replace placeholder images (`/placeholder-*.jpg`) with real photos of the truck and founder once provided
-   - Build the dedicated quote-request form (marca, modelo, peso, longitud, direcciones de recogida/entrega)
-   - Add real customer testimonials to ReviewsCarousel once available
+### Next priority: PWA (Phase 4)
+See `docs/roadmap.md` for scope. Note the definitive decision in `docs/decisions.md`: no native
+Android app will be built — the driver panel is part of the same ERP web app, to be made
+installable as a PWA.
 
-### Enhancements & Optimization
-4. **Performance Optimization**:
-   - Run Lighthouse audits to verify SEO, performance, and accessibility scores
-   - Optimize image loading and compression
-   - Implement lazy loading for below-the-fold content
-   - Minimize JavaScript bundle size
+### Refinement still pending within Phase 2/3
+- PDF invoice generation (currently a plain record: number/amount/paid state)
+- An `expenses` table (not built yet)
+- Richer document/photo handling if the current plain file upload proves limiting in practice
 
-5. **Accessibility Improvements**:
-   - Ensure WCAG 2.1 AA compliance
-   - Add ARIA labels where needed
-   - Improve keyboard navigation
-   - Test with screen readers
+### Website content still pending from the owner
+- Replace placeholder images (`/placeholder-*.jpg`) with real photos of the truck and founder once provided
+- Name the insurance companies once confirmed (`docs/company_information.md` — "Pendiente de confirmar")
+- Add real customer testimonials to ReviewsCarousel once available
 
-6. **Feature Enhancements**:
-   - Consider adding subtle micro-interactions (e.g., soft click sounds) if desired, ensuring they don't hinder accessibility
-   - Implement dark/light theme toggle
-   - Add multilingual support (Spanish/Catalan/English)
+### Ongoing, not a separate phase
+Per the roadmap, visual polish, SEO refinement, accessibility (WCAG/ARIA/keyboard nav), and
+performance/Lighthouse passes happen continuously as part of whichever phase is active — they are
+not tracked as their own milestone.
 
 ### Documentation
-7. **Document Updates**:
-   - Document any future changes in this file following the same daily-entry format
-   - Update architecture.md as backend components are implemented
-   - Create API documentation once backend is developed
-   - Update business.md with actual company details as they become available
+- Document future changes in this file following the same daily-entry format
+- Update `docs/architecture.md` and `docs/database.md` once ERP tables/endpoints are designed
+- Update `docs/business.md` with actual company details as they become available
 
 ## Presupuestos Page and Coverage Map Simplification (2026-08-03)
 
@@ -542,6 +574,107 @@ this project (`GoogleMapEmbed.tsx`, `/api/route-distance`). Key differences:
 
 Verified end-to-end in the browser (Playwright): typed an ambiguous street on the Presupuestos
 page, got six correct nearby suggestions, selected one, and got a correct calculated distance.
+
+## Small Follow-Up UI Fixes (2026-08-04)
+
+- **Footer navigation**: the footer's "Enlaces rápidos" list was missing a link to `/presupuestos`
+  even though the navbar already had one; added for consistency.
+- **Contact form, transport service**: when "Transporte de vehículos" is selected as the service
+  type, `ContactForm.tsx` now shows a second address field ("Dirección de entrega") next to the
+  existing pickup one. Both use the same `AddressAutocomplete` component. Since the backend's
+  `ContactMessageCreate.location` is a single text field (see `docs/database.md`) and adding a
+  dedicated column for one service type isn't justified yet, both addresses are combined into that
+  same field on submit (`Recogida: … | Entrega: …`) instead of migrating the schema.
+- **Hero section**: the logo now renders in white (via a `brightness-0 invert` CSS filter, since
+  the source PNG itself is black) instead of adding a second logo asset, is slightly larger, and
+  the whole hero content block (logo, heading, text, buttons) was nudged up slightly relative to
+  the background video per the owner's visual request.
+
+## ERP Core (Phase 2) and Driver Panel (Phase 3) — First Version (2026-08-04)
+
+Per the owner's request to start building the ERP now, this took the project from "website +
+form storage" to an actually usable internal tool. Scope was kept deliberately plain — functional
+over polished, per the request — reusing the same stack, auth pattern, and page-shape conventions
+already established for `/admin`.
+
+- **Database**: six new tables via one Alembic migration — `customers`, `vehicles` (a customer's
+  vehicle, not the company's own truck), `drivers`, `services` (the central entity: one job, with
+  a `pending → assigned → in_progress → completed`/`cancelled` status), `documents` (files
+  attached to a service — from `/admin` or as driver-uploaded photos), and `invoices` (a simple
+  number/amount/paid record, no PDF generation). Full schema in `docs/database.md`.
+- **Driver accounts and auth**: drivers are a separate login from the single shared admin
+  credential — each has their own username/password, hashed with PBKDF2-SHA256 (stdlib
+  `hashlib`, no new dependency) in `app/auth.py`'s new `require_driver` dependency, mirroring the
+  existing `require_admin` HTTP Basic pattern. Admin creates/deactivates driver accounts from
+  `/admin → Conductores`.
+- **File uploads**: a new `app/storage.py` saves documents/photos to `backend/uploads/` (not
+  versioned in git) under a random UUID filename, served back as static files under `/uploads/`.
+  Known, accepted tradeoff: that static route isn't authenticated — the random filename is the
+  only protection. Fine at this scale; documented in the root `README.md` as a limitation to
+  revisit if it ever matters.
+- **Admin panel restructured into a tabbed shell**: `AdminContent.tsx` was split from one
+  347-line file (messages + reviews inline) into a thin shell (login, tab state) plus one section
+  component per entity (`ContactMessagesSection`, `ReviewsSection`, `CustomersSection`,
+  `VehiclesSection`, `DriversSection`, `ServicesSection`, `InvoicesSection`, `StatsSection`), all
+  sharing a new `useAdminApi` hook that wraps `fetch` with the auth header and common 401 handling
+  — avoids repeating that logic eight times. `ServicesSection` is the main screen: create a
+  service, expand a row to reassign driver/vehicle, change status, edit price, upload/view
+  documents, and see the driver's signature once completed.
+- **The public contact form is now connected to the ERP** (explicit requirement, not to make
+  customers re-enter data the website already collected): each row in `/admin → Formularios` has
+  a "Crear servicio" button that finds-or-creates a `Customer` by phone number and creates a
+  `Service` from the message's service type and location, keeping `contact_message_id` for
+  traceability. `POST /admin/services/from-contact-message/{id}`.
+- **Driver panel** (`frontend/app/driver/`, new): its own login, a list of the driver's assigned
+  services with customer/vehicle info, an "Aceptar servicio" action, a "Ver ruta" link that opens
+  Google Maps directions (`/maps/dir/?destination=...` — not turn-by-turn navigation built into
+  the app, deliberately simple), a photo upload, and a `SignaturePad.tsx` component (plain HTML
+  canvas, pointer events, no library) to capture the customer's signature when completing a
+  service. Not linked from any public menu and disallowed in `robots.txt`, same treatment as
+  `/admin`.
+- **Verified end-to-end**: backend tested directly (customer → vehicle → driver → service →
+  assign → driver accepts → completes with signature → invoice → stats, plus the cascade-delete
+  behavior for customers/services/documents/invoices) and the admin UI tested in the browser
+  (tab navigation, creating a customer and a service through the real forms). One real bug caught
+  and fixed during this verification: `Session` has no `.unique()` method in SQLAlchemy — needed
+  to be called on the `scalars()` result instead (`get_all_services`/`get_services_for_driver`).
+  Another: deleting a `Customer` failed with a `NOT NULL` violation because the ORM tried to null
+  out `services.customer_id` before delete — fixed with `passive_deletes=True` so the database's
+  own `ON DELETE CASCADE` handles it instead.
+- **Not built in this pass** (see `docs/roadmap.md`): PDF invoice generation, an `expenses` table,
+  and Phase 4 (PWA installability, push notifications, offline support).
+
+## Consolidated the Driver Panel into `/admin` + Auto-Assignment + Notifications (2026-08-04)
+
+Follow-up the same day: the owner clarified that for this business, the driver (Jorge) and the
+administrator are the same person. The separate `/driver` login built earlier that day was
+unnecessary friction — two credentials for one person doing one job. See "Panel único" in
+`docs/decisions.md` for the full reasoning.
+
+- **One panel, one login.** The driver-specific actions (accept a service, upload photos, capture
+  the signature, get a navigation link) now live in `/admin` as a new "Mis servicios" tab —
+  built from the same UI that used to live on `/driver`, just wired to the admin API instead of a
+  separate driver API. `/driver` now redirects to `/admin`.
+- **Removed the dead auth path.** `require_driver`, PBKDF2 password hashing, and the `/driver/*`
+  router are gone. The `drivers` table dropped its `username`/`password_hash`/`password_salt`
+  columns via a new migration — it's now just a record (name, phone, active) used for assignment,
+  not login.
+- **Auto-assignment.** `crud.py`'s new `_sole_active_driver_id()` checks whether there's exactly
+  one active driver; if so, every new service (direct or converted from a contact message) is
+  assigned to them immediately and starts at `assigned` instead of `pending` — removing a manual
+  step that made no sense with one driver. With zero or multiple active drivers, assignment stays
+  manual (this doesn't hard-code "always exactly one driver" into the system, just makes the
+  common case require zero clicks).
+- **New-message popup.** `AdminContent.tsx` polls `/admin/contact-messages` every 45 seconds while
+  the panel is open and shows an in-app toast (plus a native `Notification` if the browser granted
+  permission) when a new submission arrives, comparing against the highest message ID seen so far
+  this session. This is deliberately not a real push notification — that requires a service worker
+  and works even with the tab closed, which is Phase 4 (PWA) scope, not built yet.
+- **Verified end-to-end**: backend tested directly (auto-assign on both service-creation paths,
+  accept → complete-with-signature using the now-unified `/admin/services` endpoints) and in the
+  browser (`/driver` redirects to `/admin`, "Mis servicios" loads as the default tab and shows a
+  real in-progress service, the notification toast appears after a genuinely new contact message
+  and a poll cycle).
 
 ---
 

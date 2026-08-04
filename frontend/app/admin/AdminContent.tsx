@@ -1,49 +1,34 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { FaStar, FaSignOutAlt, FaTrash, FaRedo } from 'react-icons/fa';
+import { useEffect, useRef, useState } from 'react';
+import { FaBell, FaSignOutAlt } from 'react-icons/fa';
 import { API_URL } from '../lib/api';
-import { services } from '../lib/company';
-
-type ContactMessage = {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  vehicle_type: string;
-  service_type: string;
-  location: string;
-  created_at: string;
-};
-
-type Review = {
-  id: number;
-  author_name: string;
-  rating: number;
-  comment: string;
-  is_published: boolean;
-  created_at: string;
-};
-
-const VEHICLE_LABELS: Record<string, string> = {
-  automovil: 'Automóvil',
-  '4x4': '4x4',
-  moto: 'Motocicleta',
-  quad: 'Quad',
-  furgoneta: 'Furgoneta / Furgón',
-  maquinaria: 'Maquinaria',
-  otros: 'Otros',
-};
-
-const SERVICE_LABELS: Record<string, string> = Object.fromEntries(
-  services.map((s) => [s.slug, s.title])
-);
+import ContactMessagesSection from './ContactMessagesSection';
+import CustomersSection from './CustomersSection';
+import DriversSection from './DriversSection';
+import InvoicesSection from './InvoicesSection';
+import MyServicesSection from './MyServicesSection';
+import ReviewsSection from './ReviewsSection';
+import ServicesSection from './ServicesSection';
+import StatsSection from './StatsSection';
+import VehiclesSection from './VehiclesSection';
 
 const AUTH_STORAGE_KEY = 'admin_auth';
+const NEW_MESSAGE_CHECK_INTERVAL_MS = 45_000;
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
-}
+const TABS = [
+  { id: 'my-services', label: 'Mis servicios' },
+  { id: 'stats', label: 'Resumen' },
+  { id: 'services', label: 'Servicios' },
+  { id: 'customers', label: 'Clientes' },
+  { id: 'vehicles', label: 'Vehículos' },
+  { id: 'drivers', label: 'Conductores' },
+  { id: 'invoices', label: 'Facturas' },
+  { id: 'messages', label: 'Formularios' },
+  { id: 'reviews', label: 'Reseñas' },
+] as const;
+
+type TabId = (typeof TABS)[number]['id'];
 
 export default function AdminContent() {
   const [authHeader, setAuthHeader] = useState<string | null>(null);
@@ -51,39 +36,9 @@ export default function AdminContent() {
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
-
-  const [messages, setMessages] = useState<ContactMessage[]>([]);
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [isLoadingData, setIsLoadingData] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [backendDown, setBackendDown] = useState(false);
-
-  const loadData = async (header: string) => {
-    setIsLoadingData(true);
-    setLoadError(null);
-    try {
-      const [messagesRes, reviewsRes] = await Promise.all([
-        fetch(`${API_URL}/admin/contact-messages`, { headers: { Authorization: header } }),
-        fetch(`${API_URL}/admin/reviews`, { headers: { Authorization: header } }),
-      ]);
-
-      if (messagesRes.status === 401 || reviewsRes.status === 401) {
-        sessionStorage.removeItem(AUTH_STORAGE_KEY);
-        setAuthHeader(null);
-        setLoginError('Sesión caducada, vuelve a iniciar sesión.');
-        return;
-      }
-
-      setBackendDown(false);
-      setMessages(await messagesRes.json());
-      setReviews(await reviewsRes.json());
-    } catch {
-      setBackendDown(true);
-      setLoadError('No se pudieron cargar los datos. El backend parece estar apagado.');
-    } finally {
-      setIsLoadingData(false);
-    }
-  };
+  const [activeTab, setActiveTab] = useState<TabId>('my-services');
+  const [toast, setToast] = useState<string | null>(null);
+  const lastMessageIdRef = useRef<number | null>(null);
 
   // Si ya había una sesión guardada en este navegador, la reutilizamos.
   useEffect(() => {
@@ -91,9 +46,55 @@ export default function AdminContent() {
     if (stored) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setAuthHeader(stored);
-      loadData(stored);
     }
   }, []);
+
+  // Avisa con un aviso en pantalla (y una notificación del navegador si hay permiso) cuando
+  // llega un formulario de contacto nuevo, comprobando periódicamente mientras el panel está
+  // abierto. Esto no es lo mismo que una notificación push real (que llega aunque la pestaña
+  // esté cerrada): eso es trabajo de Fase 4 (PWA), ver docs/roadmap.md.
+  useEffect(() => {
+    if (!authHeader) return;
+
+    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+
+    const checkForNewMessages = async () => {
+      try {
+        const res = await fetch(`${API_URL}/admin/contact-messages`, { headers: { Authorization: authHeader } });
+        if (!res.ok) return;
+        const messages: { id: number; name: string; service_type: string }[] = await res.json();
+        const newest = messages[0];
+
+        if (lastMessageIdRef.current === null) {
+          // Primera comprobación de la sesión: solo establece la referencia, no avisa de mensajes
+          // que ya existían antes de abrir el panel.
+          lastMessageIdRef.current = newest?.id ?? 0;
+          return;
+        }
+        if (newest && newest.id > lastMessageIdRef.current) {
+          lastMessageIdRef.current = newest.id;
+          setToast(`Nuevo formulario de contacto: ${newest.name}`);
+          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            new Notification('Nuevo formulario de contacto', { body: newest.name });
+          }
+        }
+      } catch {
+        // Aviso en segundo plano: si falla, simplemente no se notifica, no bloquea el panel.
+      }
+    };
+
+    checkForNewMessages();
+    const interval = setInterval(checkForNewMessages, NEW_MESSAGE_CHECK_INTERVAL_MS);
+    return () => clearInterval(interval);
+  }, [authHeader]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timeout = setTimeout(() => setToast(null), 8000);
+    return () => clearTimeout(timeout);
+  }, [toast]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -114,7 +115,6 @@ export default function AdminContent() {
       }
       sessionStorage.setItem(AUTH_STORAGE_KEY, header);
       setAuthHeader(header);
-      await loadData(header);
     } catch {
       setLoginError('No se pudo conectar con el backend.');
     } finally {
@@ -125,51 +125,19 @@ export default function AdminContent() {
   const handleLogout = () => {
     sessionStorage.removeItem(AUTH_STORAGE_KEY);
     setAuthHeader(null);
-    setMessages([]);
-    setReviews([]);
   };
 
-  const togglePublished = async (review: Review) => {
-    if (!authHeader) return;
-    const res = await fetch(`${API_URL}/admin/reviews/${review.id}`, {
-      method: 'PATCH',
-      headers: { Authorization: authHeader, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ is_published: !review.is_published }),
-    });
-    if (res.ok) {
-      const updated = await res.json();
-      setReviews((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
-    }
-  };
-
-  const deleteReview = async (review: Review) => {
-    if (!authHeader) return;
-    if (!confirm(`¿Eliminar la reseña de ${review.author_name}? Esta acción no se puede deshacer.`)) return;
-    const res = await fetch(`${API_URL}/admin/reviews/${review.id}`, {
-      method: 'DELETE',
-      headers: { Authorization: authHeader },
-    });
-    if (res.ok) {
-      setReviews((prev) => prev.filter((r) => r.id !== review.id));
-    }
-  };
-
-  const deleteMessage = async (message: ContactMessage) => {
-    if (!authHeader) return;
-    if (!confirm(`¿Eliminar el formulario de ${message.name}? Esta acción no se puede deshacer.`)) return;
-    const res = await fetch(`${API_URL}/admin/contact-messages/${message.id}`, {
-      method: 'DELETE',
-      headers: { Authorization: authHeader },
-    });
-    if (res.ok) {
-      setMessages((prev) => prev.filter((m) => m.id !== message.id));
-    }
+  // Se pasa a cada sección: si el backend responde 401 (p. ej. la sesión ha caducado), volvemos al login.
+  const handleUnauthorized = () => {
+    sessionStorage.removeItem(AUTH_STORAGE_KEY);
+    setAuthHeader(null);
+    setLoginError('Sesión caducada, vuelve a iniciar sesión.');
   };
 
   if (!authHeader) {
     return (
       <div className="content-constrained py-24 max-w-sm mx-auto">
-        <h1 className="text-2xl font-bold text-center mb-6 text-gray-900 dark:text-white">Moderación</h1>
+        <h1 className="text-2xl font-bold text-center mb-6 text-gray-900 dark:text-white">Panel de administración</h1>
         <form onSubmit={handleLogin} className="space-y-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
           <div>
             <label htmlFor="username" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -211,9 +179,19 @@ export default function AdminContent() {
   }
 
   return (
-    <div className="content-constrained py-16 space-y-12">
+    <div className="content-constrained py-16 space-y-8">
+      {toast && (
+        <div className="fixed top-20 right-4 z-50 flex items-center gap-3 rounded-lg bg-gray-900 dark:bg-gray-700 text-white shadow-lg px-4 py-3 max-w-xs">
+          <FaBell className="h-4 w-4 text-red-400 shrink-0" />
+          <span className="text-sm">{toast}</span>
+          <button onClick={() => setToast(null)} className="text-gray-400 hover:text-white shrink-0">
+            ✕
+          </button>
+        </div>
+      )}
+
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Moderación</h1>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Panel de administración</h1>
         <button
           onClick={handleLogout}
           className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
@@ -222,126 +200,31 @@ export default function AdminContent() {
         </button>
       </div>
 
-      {isLoadingData && <p className="text-gray-500 dark:text-gray-400">Cargando...</p>}
-      {loadError && (
-        <div className="flex items-center justify-between gap-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-4 py-3">
-          <p className="text-red-600 dark:text-red-400 text-sm">{loadError}</p>
-          {backendDown && (
-            <button
-              onClick={() => authHeader && loadData(authHeader)}
-              disabled={isLoadingData}
-              className="inline-flex items-center gap-2 shrink-0 text-sm font-medium text-red-700 dark:text-red-300 hover:underline disabled:opacity-50"
-            >
-              <FaRedo className="h-3.5 w-3.5" /> Reintentar conexión
-            </button>
-          )}
-        </div>
-      )}
+      <nav className="flex flex-wrap gap-x-4 gap-y-2 border-b border-gray-200 dark:border-gray-700 pb-3">
+        {TABS.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`text-sm font-medium pb-1 border-b-2 transition-colors ${
+              activeTab === tab.id
+                ? 'border-red-600 text-red-600 dark:text-red-400'
+                : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </nav>
 
-      <section>
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-          Formularios de contacto ({messages.length})
-        </h2>
-        {messages.length === 0 ? (
-          <p className="text-gray-500 dark:text-gray-400">Todavía no hay ningún envío.</p>
-        ) : (
-          <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
-            <table className="min-w-full text-sm text-left">
-              <thead className="bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
-                <tr>
-                  <th className="px-4 py-3">Fecha</th>
-                  <th className="px-4 py-3">Nombre</th>
-                  <th className="px-4 py-3">Contacto</th>
-                  <th className="px-4 py-3">Vehículo</th>
-                  <th className="px-4 py-3">Servicio</th>
-                  <th className="px-4 py-3">Ubicación / mensaje</th>
-                  <th className="px-4 py-3" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-900">
-                {messages.map((m) => (
-                  <tr key={m.id}>
-                    <td className="px-4 py-3 whitespace-nowrap text-gray-500 dark:text-gray-400">{formatDate(m.created_at)}</td>
-                    <td className="px-4 py-3 text-gray-900 dark:text-white">{m.name}</td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
-                      <div>{m.email}</div>
-                      <div>{m.phone}</div>
-                    </td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{VEHICLE_LABELS[m.vehicle_type] ?? m.vehicle_type}</td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{SERVICE_LABELS[m.service_type] ?? m.service_type}</td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300 max-w-xs">{m.location}</td>
-                    <td className="px-4 py-3 text-right">
-                      <button
-                        onClick={() => deleteMessage(m)}
-                        title="Eliminar formulario"
-                        className="text-gray-400 hover:text-red-600 dark:hover:text-red-400"
-                      >
-                        <FaTrash className="h-4 w-4" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      <section>
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-          Reseñas ({reviews.length})
-        </h2>
-        {reviews.length === 0 ? (
-          <p className="text-gray-500 dark:text-gray-400">Todavía no hay ninguna reseña.</p>
-        ) : (
-          <div className="space-y-4">
-            {reviews.map((review) => (
-              <div
-                key={review.id}
-                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-4"
-              >
-                <div>
-                  <div className="flex gap-1 mb-1">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <FaStar
-                        key={star}
-                        className={`h-4 w-4 ${star <= review.rating ? 'text-yellow-400' : 'text-gray-300 dark:text-gray-600'}`}
-                      />
-                    ))}
-                  </div>
-                  <p className="text-gray-900 dark:text-white font-medium">{review.author_name}</p>
-                  <p className="text-gray-600 dark:text-gray-300 text-sm">{review.comment}</p>
-                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{formatDate(review.created_at)}</p>
-                </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <span
-                    className={`text-xs font-medium px-2 py-1 rounded-full ${
-                      review.is_published
-                        ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-                        : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                    }`}
-                  >
-                    {review.is_published ? 'Publicada' : 'Sin publicar'}
-                  </span>
-                  <button
-                    onClick={() => togglePublished(review)}
-                    className="text-sm font-medium text-red-600 dark:text-red-400 hover:underline"
-                  >
-                    {review.is_published ? 'Ocultar' : 'Publicar'}
-                  </button>
-                  <button
-                    onClick={() => deleteReview(review)}
-                    title="Eliminar reseña"
-                    className="text-gray-400 hover:text-red-600 dark:hover:text-red-400"
-                  >
-                    <FaTrash className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      {activeTab === 'my-services' && <MyServicesSection authHeader={authHeader} onUnauthorized={handleUnauthorized} />}
+      {activeTab === 'stats' && <StatsSection authHeader={authHeader} onUnauthorized={handleUnauthorized} />}
+      {activeTab === 'services' && <ServicesSection authHeader={authHeader} onUnauthorized={handleUnauthorized} />}
+      {activeTab === 'customers' && <CustomersSection authHeader={authHeader} onUnauthorized={handleUnauthorized} />}
+      {activeTab === 'vehicles' && <VehiclesSection authHeader={authHeader} onUnauthorized={handleUnauthorized} />}
+      {activeTab === 'drivers' && <DriversSection authHeader={authHeader} onUnauthorized={handleUnauthorized} />}
+      {activeTab === 'invoices' && <InvoicesSection authHeader={authHeader} onUnauthorized={handleUnauthorized} />}
+      {activeTab === 'messages' && <ContactMessagesSection authHeader={authHeader} onUnauthorized={handleUnauthorized} />}
+      {activeTab === 'reviews' && <ReviewsSection authHeader={authHeader} onUnauthorized={handleUnauthorized} />}
     </div>
   );
 }

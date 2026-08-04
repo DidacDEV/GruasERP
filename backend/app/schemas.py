@@ -13,6 +13,10 @@ ServiceType = Literal[
     "baja-de-vehiculos",
 ]
 
+# Ciclo de vida de un Service: pending (recién creado) -> assigned (con conductor asignado)
+# -> in_progress (el conductor lo ha aceptado) -> completed. cancelled desde cualquier estado.
+ServiceStatus = Literal["pending", "assigned", "in_progress", "completed", "cancelled"]
+
 
 class ContactMessageCreate(BaseModel):
     name: str = Field(min_length=1, max_length=120)
@@ -54,3 +58,170 @@ class ReviewAdminOut(ReviewOut):
 
 class ReviewPublishUpdate(BaseModel):
     is_published: bool
+
+
+# --- ERP (Fase 2 y 3 de docs/roadmap.md) ---
+
+
+class CustomerCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    phone: str = Field(min_length=1, max_length=30)
+    email: EmailStr | None = None
+    notes: str | None = Field(default=None, max_length=1000)
+
+
+class CustomerOut(CustomerCreate):
+    id: int
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class VehicleCreate(BaseModel):
+    customer_id: int
+    vehicle_type: VehicleType
+    brand: str | None = Field(default=None, max_length=80)
+    model: str | None = Field(default=None, max_length=80)
+    plate: str | None = Field(default=None, max_length=20)
+    weight_kg: int | None = Field(default=None, gt=0)
+    length_m: float | None = Field(default=None, gt=0)
+
+
+class VehicleOut(VehicleCreate):
+    id: int
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class DriverCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    phone: str = Field(min_length=1, max_length=30)
+
+
+class DriverOut(BaseModel):
+    id: int
+    name: str
+    phone: str
+    is_active: bool
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class DriverActiveUpdate(BaseModel):
+    is_active: bool
+
+
+class CustomerBrief(BaseModel):
+    id: int
+    name: str
+    phone: str
+
+    model_config = {"from_attributes": True}
+
+
+class VehicleBrief(BaseModel):
+    id: int
+    vehicle_type: str
+    brand: str | None
+    model: str | None
+    plate: str | None
+
+    model_config = {"from_attributes": True}
+
+
+class DriverBrief(BaseModel):
+    id: int
+    name: str
+    phone: str
+
+    model_config = {"from_attributes": True}
+
+
+class ServiceCreate(BaseModel):
+    customer_id: int
+    vehicle_id: int | None = None
+    service_type: ServiceType
+    pickup_location: str = Field(min_length=1, max_length=500)
+    delivery_location: str | None = Field(default=None, max_length=500)
+    price: float | None = Field(default=None, ge=0)
+    notes: str | None = Field(default=None, max_length=1000)
+
+
+class ServiceUpdate(BaseModel):
+    """Edición desde /admin: reasignar conductor/vehículo, cambiar estado, precio, notas,
+    o guardar la firma del cliente al completar el servicio desde la pestaña "Mis servicios"."""
+
+    vehicle_id: int | None = None
+    driver_id: int | None = None
+    status: ServiceStatus | None = None
+    delivery_location: str | None = Field(default=None, max_length=500)
+    price: float | None = Field(default=None, ge=0)
+    notes: str | None = Field(default=None, max_length=1000)
+    signature: str | None = None
+
+
+class ServiceOut(BaseModel):
+    id: int
+    service_type: str
+    status: ServiceStatus
+    pickup_location: str
+    delivery_location: str | None
+    price: float | None
+    notes: str | None
+    signature: str | None
+    contact_message_id: int | None
+    created_at: datetime
+    updated_at: datetime
+    customer: CustomerBrief
+    vehicle: VehicleBrief | None
+    driver: DriverBrief | None
+
+    model_config = {"from_attributes": True}
+
+
+class ServiceFromContactMessage(BaseModel):
+    """Datos que faltan para convertir un ContactMessage en un Service (el resto ya está en el mensaje)."""
+
+    price: float | None = Field(default=None, ge=0)
+
+
+class DocumentOut(BaseModel):
+    id: int
+    service_id: int
+    doc_type: Literal["document", "photo"]
+    original_filename: str
+    stored_filename: str
+    uploaded_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class InvoiceCreate(BaseModel):
+    service_id: int
+    amount: float = Field(gt=0)
+
+
+class InvoiceOut(BaseModel):
+    id: int
+    service_id: int
+    invoice_number: str
+    amount: float
+    is_paid: bool
+    issued_at: datetime
+    paid_at: datetime | None
+
+    model_config = {"from_attributes": True}
+
+
+class InvoicePaidUpdate(BaseModel):
+    is_paid: bool
+
+
+class StatsOut(BaseModel):
+    customers_total: int
+    drivers_total: int
+    services_by_status: dict[str, int]
+    revenue_paid: float
+    revenue_pending: float

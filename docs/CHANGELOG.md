@@ -1,5 +1,39 @@
 # Changelog
 
+## Panel único: se fusiona el conductor en /admin, auto-asignación y aviso de formularios nuevos
+
+- Jorge es el administrador y el único conductor, así que un login aparte para "el conductor" no
+  tenía sentido. `/driver` ahora redirige a `/admin`, que gana una pestaña **"Mis servicios"** con
+  las acciones de campo (aceptar, subir fotos, firmar, navegar).
+- Eliminado el login de conductor: `require_driver`, el hash de contraseñas y el router
+  `/driver/*` han desaparecido. La tabla `drivers` perdió `username`/`password_hash`/
+  `password_salt` (nueva migración) — ahora es solo un registro (nombre, teléfono) para asignar
+  servicios.
+- **Auto-asignación**: si hay exactamente un conductor activo, los servicios nuevos (directos o
+  convertidos desde un formulario de contacto) se le asignan solos y arrancan en estado
+  "assigned", sin paso manual.
+- **Aviso de formularios nuevos**: con el panel abierto, al llegar un mensaje de contacto nuevo
+  aparece un aviso en pantalla (y una notificación del navegador si hay permiso). Es un aviso
+  mientras la pestaña está abierta, no una notificación push real (eso requiere Fase 4 / PWA).
+
+Detalle completo en `docs/current_state.md` y `docs/decisions.md` ("Panel único").
+
+## ERP (Fase 2) y panel del conductor (Fase 3): primera versión
+
+- Nuevas tablas: `customers`, `vehicles`, `drivers`, `services`, `documents`, `invoices`.
+- Nuevo panel `/admin` con pestañas: Resumen, Servicios, Clientes, Vehículos, Conductores,
+  Facturas (además de los Formularios/Reseñas que ya existían). `AdminContent.tsx` se dividió en
+  una "shell" más una sección por entidad.
+- Nuevo panel `/driver`: login propio por conductor, servicios asignados, aceptar servicio, subir
+  fotos, firmar en pantalla al completar, enlace a Google Maps para navegar.
+- El formulario de contacto ya está conectado: botón "Crear servicio" en cada mensaje de
+  `/admin → Formularios` que crea (o reutiliza) el cliente y el servicio automáticamente.
+- Subida de documentos/fotos a `backend/uploads/` (no versionado en git), servidos como estáticos
+  bajo `/uploads/`.
+- Sin app nativa: el panel del conductor es la misma web ERP (ver `docs/decisions.md`).
+
+Detalle completo en `docs/current_state.md`, `docs/database.md` y en el `README.md` de la raíz.
+
 ## Cambio de motor de autocompletado de direcciones: Nominatim → Photon
 
 - El autocompletado de direcciones seguía fallando en calles ambiguas (p. ej. "Carrer Balmes 20"

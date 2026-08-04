@@ -1,5 +1,7 @@
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from datetime import datetime, timezone
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, joinedload
 
 from app import models, schemas
 
@@ -65,3 +67,287 @@ def delete_contact_message(db: Session, message_id: int) -> bool:
     db.delete(message)
     db.commit()
     return True
+
+
+# --- ERP (Fase 2 y 3 de docs/roadmap.md) ---
+
+
+# Customers
+
+def create_customer(db: Session, data: schemas.CustomerCreate) -> models.Customer:
+    customer = models.Customer(**data.model_dump())
+    db.add(customer)
+    db.commit()
+    db.refresh(customer)
+    return customer
+
+
+def get_all_customers(db: Session) -> list[models.Customer]:
+    stmt = select(models.Customer).order_by(models.Customer.name)
+    return list(db.scalars(stmt))
+
+
+def delete_customer(db: Session, customer_id: int) -> bool:
+    customer = db.get(models.Customer, customer_id)
+    if customer is None:
+        return False
+    db.delete(customer)
+    db.commit()
+    return True
+
+
+# Vehicles
+
+def create_vehicle(db: Session, data: schemas.VehicleCreate) -> models.Vehicle:
+    vehicle = models.Vehicle(**data.model_dump())
+    db.add(vehicle)
+    db.commit()
+    db.refresh(vehicle)
+    return vehicle
+
+
+def get_all_vehicles(db: Session) -> list[models.Vehicle]:
+    stmt = select(models.Vehicle).order_by(models.Vehicle.created_at.desc())
+    return list(db.scalars(stmt))
+
+
+def delete_vehicle(db: Session, vehicle_id: int) -> bool:
+    vehicle = db.get(models.Vehicle, vehicle_id)
+    if vehicle is None:
+        return False
+    db.delete(vehicle)
+    db.commit()
+    return True
+
+
+# Drivers
+
+def create_driver(db: Session, data: schemas.DriverCreate) -> models.Driver:
+    driver = models.Driver(name=data.name, phone=data.phone)
+    db.add(driver)
+    db.commit()
+    db.refresh(driver)
+    return driver
+
+
+def get_all_drivers(db: Session) -> list[models.Driver]:
+    stmt = select(models.Driver).order_by(models.Driver.name)
+    return list(db.scalars(stmt))
+
+
+def set_driver_active(db: Session, driver_id: int, is_active: bool) -> models.Driver | None:
+    driver = db.get(models.Driver, driver_id)
+    if driver is None:
+        return None
+    driver.is_active = is_active
+    db.commit()
+    db.refresh(driver)
+    return driver
+
+
+def delete_driver(db: Session, driver_id: int) -> bool:
+    driver = db.get(models.Driver, driver_id)
+    if driver is None:
+        return False
+    db.delete(driver)
+    db.commit()
+    return True
+
+
+# Services
+
+def _service_query():
+    return select(models.Service).options(
+        joinedload(models.Service.customer),
+        joinedload(models.Service.vehicle),
+        joinedload(models.Service.driver),
+    )
+
+
+def _sole_active_driver_id(db: Session) -> int | None:
+    """Si hay exactamente un conductor activo (el caso normal de esta empresa: 1 camión, 1
+    conductor), los servicios nuevos se le asignan solos en vez de obligar a elegirlo a mano."""
+    drivers = list(db.scalars(select(models.Driver).where(models.Driver.is_active.is_(True))))
+    return drivers[0].id if len(drivers) == 1 else None
+
+
+def create_service(db: Session, data: schemas.ServiceCreate) -> models.Service:
+    service = models.Service(**data.model_dump())
+    auto_driver_id = _sole_active_driver_id(db)
+    if auto_driver_id is not None:
+        service.driver_id = auto_driver_id
+        service.status = "assigned"
+    db.add(service)
+    db.commit()
+    return db.scalar(_service_query().where(models.Service.id == service.id))
+
+
+def create_service_from_contact_message(
+    db: Session, message_id: int, data: schemas.ServiceFromContactMessage
+) -> models.Service | None:
+    """Convierte un ContactMessage ya recibido en un Customer + Service reales, sin volver a
+    teclear lo que el cliente ya escribió en la web (docs/current_state.md, "conectar formularios")."""
+    message = db.get(models.ContactMessage, message_id)
+    if message is None:
+        return None
+
+    customer = db.scalar(select(models.Customer).where(models.Customer.phone == message.phone))
+    if customer is None:
+        customer = models.Customer(name=message.name, phone=message.phone, email=message.email)
+        db.add(customer)
+        db.flush()  # asigna customer.id sin cerrar la transacción, para poder usarlo abajo
+
+    service = models.Service(
+        customer_id=customer.id,
+        contact_message_id=message.id,
+        service_type=message.service_type,
+        pickup_location=message.location,
+        price=data.price,
+    )
+    auto_driver_id = _sole_active_driver_id(db)
+    if auto_driver_id is not None:
+        service.driver_id = auto_driver_id
+        service.status = "assigned"
+    db.add(service)
+    db.commit()
+    db.refresh(service)
+    return db.scalar(_service_query().where(models.Service.id == service.id))
+
+
+def get_all_services(db: Session) -> list[models.Service]:
+    stmt = _service_query().order_by(models.Service.created_at.desc())
+    return list(db.scalars(stmt).unique())
+
+
+def update_service(db: Session, service_id: int, data: schemas.ServiceUpdate) -> models.Service | None:
+    service = db.get(models.Service, service_id)
+    if service is None:
+        return None
+
+    updates = data.model_dump(exclude_unset=True)
+    # Asignar un conductor a un servicio pendiente lo pasa automáticamente a "assigned",
+    # salvo que el propio PATCH ya indique otro estado explícitamente.
+    if updates.get("driver_id") is not None and service.status == "pending" and "status" not in updates:
+        service.status = "assigned"
+    for field, value in updates.items():
+        setattr(service, field, value)
+
+    db.commit()
+    db.refresh(service)
+    return db.scalar(_service_query().where(models.Service.id == service.id))
+
+
+def delete_service(db: Session, service_id: int) -> bool:
+    service = db.get(models.Service, service_id)
+    if service is None:
+        return False
+    db.delete(service)
+    db.commit()
+    return True
+
+
+# Documents
+
+def create_document(
+    db: Session, service_id: int, doc_type: str, original_filename: str, stored_filename: str
+) -> models.Document:
+    document = models.Document(
+        service_id=service_id,
+        doc_type=doc_type,
+        original_filename=original_filename,
+        stored_filename=stored_filename,
+    )
+    db.add(document)
+    db.commit()
+    db.refresh(document)
+    return document
+
+
+def get_documents_for_service(db: Session, service_id: int) -> list[models.Document]:
+    stmt = select(models.Document).where(models.Document.service_id == service_id).order_by(
+        models.Document.uploaded_at.desc()
+    )
+    return list(db.scalars(stmt))
+
+
+def delete_document(db: Session, document_id: int) -> str | None:
+    """Borra la fila y devuelve el nombre de archivo en disco, para que el router borre también el fichero."""
+    document = db.get(models.Document, document_id)
+    if document is None:
+        return None
+    stored_filename = document.stored_filename
+    db.delete(document)
+    db.commit()
+    return stored_filename
+
+
+# Invoices
+
+def create_invoice(db: Session, data: schemas.InvoiceCreate) -> models.Invoice | None:
+    service = db.get(models.Service, data.service_id)
+    if service is None or service.invoice is not None:
+        return None
+
+    year = datetime.now(timezone.utc).year
+    invoices_this_year = db.scalar(
+        select(func.count())
+        .select_from(models.Invoice)
+        .where(models.Invoice.invoice_number.like(f"{year}-%"))
+    ) or 0
+    invoice_number = f"{year}-{invoices_this_year + 1:04d}"
+
+    invoice = models.Invoice(service_id=data.service_id, invoice_number=invoice_number, amount=data.amount)
+    db.add(invoice)
+    db.commit()
+    db.refresh(invoice)
+    return invoice
+
+
+def get_all_invoices(db: Session) -> list[models.Invoice]:
+    stmt = select(models.Invoice).order_by(models.Invoice.issued_at.desc())
+    return list(db.scalars(stmt))
+
+
+def set_invoice_paid(db: Session, invoice_id: int, is_paid: bool) -> models.Invoice | None:
+    invoice = db.get(models.Invoice, invoice_id)
+    if invoice is None:
+        return None
+    invoice.is_paid = is_paid
+    invoice.paid_at = datetime.now(timezone.utc) if is_paid else None
+    db.commit()
+    db.refresh(invoice)
+    return invoice
+
+
+def delete_invoice(db: Session, invoice_id: int) -> bool:
+    invoice = db.get(models.Invoice, invoice_id)
+    if invoice is None:
+        return False
+    db.delete(invoice)
+    db.commit()
+    return True
+
+
+# Stats
+
+def get_stats(db: Session) -> schemas.StatsOut:
+    customers_total = db.scalar(select(func.count()).select_from(models.Customer)) or 0
+    drivers_total = db.scalar(select(func.count()).select_from(models.Driver)) or 0
+
+    status_rows = db.execute(select(models.Service.status, func.count()).group_by(models.Service.status)).all()
+    services_by_status = {status_value: count for status_value, count in status_rows}
+
+    revenue_paid = db.scalar(
+        select(func.coalesce(func.sum(models.Invoice.amount), 0)).where(models.Invoice.is_paid.is_(True))
+    ) or 0
+    revenue_pending = db.scalar(
+        select(func.coalesce(func.sum(models.Invoice.amount), 0)).where(models.Invoice.is_paid.is_(False))
+    ) or 0
+
+    return schemas.StatsOut(
+        customers_total=customers_total,
+        drivers_total=drivers_total,
+        services_by_status=services_by_status,
+        revenue_paid=float(revenue_paid),
+        revenue_pending=float(revenue_pending),
+    )

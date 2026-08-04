@@ -3,6 +3,7 @@ Allow: /
 
 # Disallow admin and private routes
 Disallow: /admin/
+Disallow: /driver/
 Disallow: /api/
 
 # Sitemap location

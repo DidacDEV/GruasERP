@@ -1,7 +1,8 @@
 # Backend — Grúas Sánfer
 
-API en FastAPI que da soporte a los formularios de la web (contacto y reseñas de clientes),
-respaldada por PostgreSQL a través de SQLAlchemy y Alembic.
+API en FastAPI que da soporte a la web pública (contacto y reseñas de clientes) y al ERP interno
+(`/admin` y `/driver`), respaldada por PostgreSQL a través de SQLAlchemy y Alembic. Ver el
+`README.md` de la raíz del repo para una vista general del sistema completo.
 
 ## Requisitos
 
@@ -70,17 +71,32 @@ net start postgresql-x64-18
 
 ```
 app/
-  main.py        # instancia de FastAPI, CORS, routers
+  main.py        # instancia de FastAPI, CORS, routers, montaje de /uploads
   config.py       # configuración (lee .env)
   database.py      # motor de SQLAlchemy, sesión, Base
-  models.py         # tablas: ContactMessage, Review
+  models.py         # tablas: ContactMessage, Review + ERP (Customer, Vehicle, Driver, Service, Document, Invoice)
   schemas.py         # esquemas Pydantic de entrada/salida
   crud.py             # funciones de acceso a datos
+  auth.py              # HTTP Basic: require_admin (único login, .env)
+  storage.py            # guarda/borra archivos subidos en uploads/
   routers/
-    contact.py         # POST /contact-messages
-    reviews.py           # POST /reviews, GET /reviews
+    contact.py            # POST /contact-messages
+    reviews.py              # POST /reviews, GET /reviews
+    admin.py                  # /admin/contact-messages, /admin/reviews (moderación)
+    customers.py               # /admin/customers
+    vehicles.py                  # /admin/vehicles
+    drivers.py                    # /admin/drivers (registro de conductores, no login)
+    services.py                    # /admin/services (+ from-contact-message, documentos)
+    invoices.py                     # /admin/invoices
+    stats.py                         # /admin/stats
 alembic/              # migraciones de base de datos
+uploads/               # archivos subidos (no versionado en git)
 ```
+
+Todos los endpoints de `/admin/*` requieren `Authorization: Basic` con `ADMIN_USERNAME`/
+`ADMIN_PASSWORD` — es el único login de todo el sistema (no hay una cuenta separada para
+conductores: ver `docs/decisions.md`, "Panel único"). Documentación interactiva completa de todos
+los endpoints en `/docs`.
 
 ## Moderación de reseñas y formularios
 
