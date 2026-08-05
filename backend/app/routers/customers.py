@@ -18,6 +18,16 @@ def create_customer(data: schemas.CustomerCreate, db: Session = Depends(get_db))
     return crud.create_customer(db, data)
 
 
+@router.patch("/{customer_id}", response_model=schemas.CustomerOut)
+def update_customer(
+    customer_id: int, data: schemas.CustomerUpdate, db: Session = Depends(get_db)
+) -> schemas.CustomerOut:
+    customer = crud.update_customer(db, customer_id, data)
+    if customer is None:
+        raise HTTPException(status_code=404, detail="Cliente no encontrado")
+    return customer
+
+
 @router.delete("/{customer_id}", status_code=204)
 def delete_customer(customer_id: int, db: Session = Depends(get_db)) -> Response:
     if not crud.delete_customer(db, customer_id):

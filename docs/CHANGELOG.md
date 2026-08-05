@@ -1,5 +1,29 @@
 # Changelog
 
+## Expediente completo de servicio en "Mis servicios"
+
+- Cada servicio pasa de ser una tarjeta mínima a un **expediente completo**: al abrir un servicio
+  desde "Mis servicios" el conductor ve toda la información conocida y puede rellenar un parte de
+  servicio profesional completo (estado inicial del vehículo, daños visibles, fotos, horarios,
+  observaciones), organizado en tarjetas plegables pensadas para usarse desde el móvil con guantes
+  y poca luz.
+- **Nuevos campos**: `dni`/`address` en `customers`; `color`, `mileage_km`, `insurance_company`,
+  `insurance_policy_number` en `vehicles` (el seguro se guarda con el vehículo, no con el
+  servicio, para reutilizarse solo en el siguiente aviso del mismo coche); y en `services`:
+  `scheduled_at`, `claim_number`, `insurance_notes`, `initial_conditions`/`initial_conditions_notes`,
+  `damages`/`damages_notes`, `arrival_time`/`start_time`/`end_time`, `final_notes`. Detalle
+  completo en `docs/database.md`.
+- **El cliente y el vehículo ahora se guardan de verdad**: editar nombre/teléfono/DNI/dirección o
+  matrícula/marca/modelo/color/km/seguro desde el expediente actualiza el registro maestro real
+  (`PATCH /admin/customers/{id}`, `PATCH /admin/vehicles/{id}`, nuevos endpoints), no una copia
+  local del servicio — antes esta información solo se guardaba de pasada al convertir un
+  formulario de contacto. Si el servicio todavía no tiene vehículo asociado, el primer campo que
+  se rellena lo crea y lo enlaza automáticamente.
+- Completar un servicio (firma del cliente) ahora registra `end_time` en el momento, sin que el
+  conductor tenga que anotarlo a mano (pero sigue siendo editable si hace falta corregirlo).
+- Nuevo componente reutilizable `CollapsibleSection.tsx` para las tarjetas plegables del
+  expediente (`ServiceExpediente.tsx`).
+
 ## Panel único: se fusiona el conductor en /admin, auto-asignación y aviso de formularios nuevos
 
 - Jorge es el administrador y el único conductor, así que un login aparte para "el conductor" no

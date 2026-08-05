@@ -63,6 +63,12 @@ separation of concerns. See "Panel único" in `docs/decisions.md` for the full r
   submission arrives while the panel is open — polling-based, not a real push notification
   (that needs a service worker; see Phase 4)
 
+- ✅ Full service file ("expediente"): opening a service now shows a complete report — customer
+  (with DNI/address), insurance (company/policy reused from the vehicle, claim number per
+  incident), vehicle details, initial condition/damage checkboxes, photos, timestamps, signature,
+  and final notes — instead of the earlier minimal status card (2026-08-05, see
+  `docs/current_state.md`)
+
 Remaining for this phase: nothing structural — future work here is refinement (e.g. richer photo
 handling, offline support) rather than new capability, and naturally overlaps with Phase 4.
 

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, String, Text, func
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, Numeric, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -49,6 +49,8 @@ class Customer(Base):
     name: Mapped[str] = mapped_column(String(120))
     phone: Mapped[str] = mapped_column(String(30))
     email: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    dni: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    address: Mapped[str | None] = mapped_column(Text, nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -70,8 +72,14 @@ class Vehicle(Base):
     brand: Mapped[str | None] = mapped_column(String(80), nullable=True)
     model: Mapped[str | None] = mapped_column(String(80), nullable=True)
     plate: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    color: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    mileage_km: Mapped[int | None] = mapped_column(Integer, nullable=True)
     weight_kg: Mapped[int | None] = mapped_column(Integer, nullable=True)
     length_m: Mapped[float | None] = mapped_column(Numeric(4, 2), nullable=True)
+    # El seguro se guarda en el vehículo, no en el servicio: la compañía y la póliza no cambian
+    # entre avisos del mismo coche, así se autocompletan solas la próxima vez (ver docs/decisions.md).
+    insurance_company: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    insurance_policy_number: Mapped[str | None] = mapped_column(String(60), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     customer: Mapped["Customer"] = relationship(back_populates="vehicles")
@@ -111,11 +119,32 @@ class Service(Base):
 
     service_type: Mapped[str] = mapped_column(String(50))
     status: Mapped[str] = mapped_column(String(20), default="pending", server_default="pending")
+    # Fecha/hora "oficial" del servicio: se rellena sola al crearlo pero el conductor puede
+    # corregirla. Distinta de created_at (marca de auditoría, esa no se toca nunca).
+    scheduled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     pickup_location: Mapped[str] = mapped_column(Text)
     delivery_location: Mapped[str | None] = mapped_column(Text, nullable=True)
     price: Mapped[float | None] = mapped_column(Numeric(8, 2), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     signature: Mapped[str | None] = mapped_column(Text, nullable=True)  # PNG en base64, firmada por el cliente
+
+    # Seguro propio de este aviso (a diferencia de la compañía/póliza, que viven en el vehículo).
+    claim_number: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    insurance_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    # Parte de servicio: estado inicial del vehículo y daños visibles, cada uno como una lista de
+    # claves (ver InitialCondition/DamageArea en schemas.py) más un campo de texto libre.
+    initial_conditions: Mapped[list[str]] = mapped_column(JSON, default=list, server_default="[]")
+    initial_conditions_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    damages: Mapped[list[str]] = mapped_column(JSON, default=list, server_default="[]")
+    damages_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    # Horarios de campo. "Hora de aviso" ya existe como created_at, no se duplica aquí.
+    arrival_time: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    start_time: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    end_time: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    final_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(

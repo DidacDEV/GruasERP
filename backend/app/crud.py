@@ -87,6 +87,17 @@ def get_all_customers(db: Session) -> list[models.Customer]:
     return list(db.scalars(stmt))
 
 
+def update_customer(db: Session, customer_id: int, data: schemas.CustomerUpdate) -> models.Customer | None:
+    customer = db.get(models.Customer, customer_id)
+    if customer is None:
+        return None
+    for field, value in data.model_dump(exclude_unset=True).items():
+        setattr(customer, field, value)
+    db.commit()
+    db.refresh(customer)
+    return customer
+
+
 def delete_customer(db: Session, customer_id: int) -> bool:
     customer = db.get(models.Customer, customer_id)
     if customer is None:
@@ -109,6 +120,17 @@ def create_vehicle(db: Session, data: schemas.VehicleCreate) -> models.Vehicle:
 def get_all_vehicles(db: Session) -> list[models.Vehicle]:
     stmt = select(models.Vehicle).order_by(models.Vehicle.created_at.desc())
     return list(db.scalars(stmt))
+
+
+def update_vehicle(db: Session, vehicle_id: int, data: schemas.VehicleUpdate) -> models.Vehicle | None:
+    vehicle = db.get(models.Vehicle, vehicle_id)
+    if vehicle is None:
+        return None
+    for field, value in data.model_dump(exclude_unset=True).items():
+        setattr(vehicle, field, value)
+    db.commit()
+    db.refresh(vehicle)
+    return vehicle
 
 
 def delete_vehicle(db: Session, vehicle_id: int) -> bool:
@@ -229,6 +251,10 @@ def update_service(db: Session, service_id: int, data: schemas.ServiceUpdate) ->
     # salvo que el propio PATCH ya indique otro estado explícitamente.
     if updates.get("driver_id") is not None and service.status == "pending" and "status" not in updates:
         service.status = "assigned"
+    # Completar un servicio registra la hora de finalización sola, salvo que el propio PATCH
+    # ya la incluya explícitamente (el conductor puede corregirla a mano).
+    if updates.get("status") == "completed" and "end_time" not in updates:
+        service.end_time = datetime.now(timezone.utc)
     for field, value in updates.items():
         setattr(service, field, value)
 

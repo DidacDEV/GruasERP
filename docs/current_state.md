@@ -676,6 +676,47 @@ unnecessary friction — two credentials for one person doing one job. See "Pane
   real in-progress service, the notification toast appears after a genuinely new contact message
   and a poll cycle).
 
+## Expediente completo de servicio en "Mis servicios" (2026-08-05)
+
+The driver's field view moved from a minimal status card to a **full service file** — the owner's
+explicit request, framed around a real operator "wearing gloves, in poor light, with little time."
+Opening a service in "Mis servicios" now shows every known detail and lets the driver fill in a
+proper service report, organized as collapsible mobile-friendly cards instead of one long form.
+
+- **New backend fields** (one Alembic migration, `backend/alembic/versions/5d91f9f8e97e_*.py`):
+  `dni`/`address` on `Customer`; `color`, `mileage_km`, `insurance_company`,
+  `insurance_policy_number` on `Vehicle`; and on `Service`: `scheduled_at`, `claim_number`,
+  `insurance_notes`, `initial_conditions`/`initial_conditions_notes` (checkboxes: accidente,
+  avería, sin batería, pinchazo, no arranca, siniestro, inmovilizado, otro), `damages`/
+  `damages_notes` (delantero, trasero, laterales, techo, lunas, llantas, otros), `arrival_time`/
+  `start_time`/`end_time`, `final_notes`. Full schema in `docs/database.md`.
+- **Insurance lives on the vehicle, not the service** (an explicit decision, confirmed with the
+  owner): company and policy number are entered once and reused automatically on that car's next
+  service; the claim/assistance number and its notes, which do change per incident, stay on the
+  `Service`. See `docs/decisions.md`.
+- **Editing from the expediente now updates the real Customer/Vehicle record**, not a copy local
+  to that service — this was an explicit complaint ("hasta ahora el cliente se guardaba mal").
+  New endpoints `PATCH /admin/customers/{id}` and `PATCH /admin/vehicles/{id}`. If a service has
+  no vehicle yet (e.g. one converted from a contact-form message), filling in the first vehicle
+  field creates and links one automatically.
+- **Completing a service auto-sets `end_time`** the moment the driver signs, while staying
+  editable in case it needs correcting by hand — same pattern as the existing auto-`assigned`
+  rule when a driver is assigned to a pending service.
+- **Frontend**: new `frontend/app/admin/ServiceExpediente.tsx` (the full detail view: 11 sections
+  — información del servicio, cliente, seguro, vehículo, ubicación, estado inicial del vehículo,
+  daños visibles, fotografías, horarios, firma, observaciones finales) and a reusable
+  `CollapsibleSection.tsx`. `MyServicesSection.tsx` opens it when a service card is tapped, with a
+  back button returning to the list. Text fields save on blur, selects/checkboxes save
+  immediately — same convention `ServicesSection.tsx` already used for its price field, so there's
+  no separate "save" button anywhere in the expediente.
+- **Verified end-to-end**: backend directly (create/patch customer, vehicle create-on-first-edit
+  and update, checkbox toggling, `end_time` auto-set) and in the browser — logged into `/admin` at
+  a mobile viewport, opened a service, edited DNI (confirmed it persisted on the `Customer` row in
+  Postgres), filled in a vehicle from empty (confirmed it created and linked a real `Vehicle`),
+  toggled an "estado inicial" checkbox, used the "Ahora" quick-fill on `arrival_time`, and ran a
+  fresh service through accept → sign → complete, confirming the signature and auto-set
+  `end_time` landed in the database. `npm run lint` and `npm run build` both pass.
+
 ---
 
-*Last updated: 2026-08-04*
+*Last updated: 2026-08-05*

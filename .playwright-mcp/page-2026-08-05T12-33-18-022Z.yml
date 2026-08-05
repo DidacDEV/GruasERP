@@ -1,0 +1,109 @@
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - generic [ref=e4]:
+      - link [ref=e6] [cursor=pointer]:
+        - /url: /
+        - img "Logo Grúas Sánfer" [ref=e7]
+      - button "Abrir menú" [ref=e114]
+  - generic [ref=e18]:
+    - generic [ref=e117]:
+      - heading "Panel de administración" [level=1] [ref=e118]
+      - button "Cerrar sesión" [ref=e119]
+    - navigation [ref=e122]:
+      - button "Mis servicios" [ref=e123]
+      - button "Resumen" [ref=e124]
+      - button "Servicios" [ref=e125]
+      - button "Clientes" [ref=e126]
+      - button "Vehículos" [ref=e127]
+      - button "Conductores" [ref=e128]
+      - button "Facturas" [ref=e129]
+      - button "Formularios" [ref=e130]
+      - button "Reseñas" [ref=e131]
+    - generic [ref=e132]:
+      - heading "Mis servicios" [level=2] [ref=e133]
+      - paragraph [ref=e134]: No hay servicios asignados ahora mismo.
+      - generic [ref=e135]:
+        - heading "Historial reciente" [level=3] [ref=e136]
+        - list [ref=e137]:
+          - listitem [ref=e138] [cursor=pointer]:
+            - generic [ref=e139]: Cambio de ruedas · Didac Heredia Samper
+            - generic [ref=e140]: Completado
+          - listitem [ref=e141] [cursor=pointer]:
+            - generic [ref=e142]: Auxilio en carretera · Didac Heredia Samper
+            - generic [ref=e143]: Completado
+  - contentinfo [ref=e28]:
+    - generic [ref=e29]:
+      - generic [ref=e30]:
+        - generic [ref=e31]:
+          - generic [ref=e32]:
+            - img "Logo Grúas Sánfer" [ref=e33]
+            - generic [ref=e34]:
+              - heading "Grúas Sánfer" [level=3] [ref=e35]
+              - paragraph [ref=e36]: Auxilio en carretera y transporte de vehículos
+          - paragraph [ref=e37]: "Disponibles 24/365. Tratamos cada vehículo como si fuera nuestra joya más preciada: dinos cuándo y dónde lo necesitas, y allí estaremos."
+          - link "WhatsApp" [ref=e38] [cursor=pointer]:
+            - /url: https://wa.me/34682415369
+        - generic [ref=e41]:
+          - heading "Enlaces rápidos" [level=4] [ref=e42]
+          - list [ref=e43]:
+            - listitem [ref=e44]:
+              - link "Inicio" [ref=e45] [cursor=pointer]:
+                - /url: /
+            - listitem [ref=e46]:
+              - link "Servicios" [ref=e47] [cursor=pointer]:
+                - /url: /services
+            - listitem [ref=e48]:
+              - link "Presupuestos" [ref=e49] [cursor=pointer]:
+                - /url: /presupuestos
+            - listitem [ref=e50]:
+              - link "Nosotros" [ref=e51] [cursor=pointer]:
+                - /url: /about-us
+            - listitem [ref=e52]:
+              - link "Contacto" [ref=e53] [cursor=pointer]:
+                - /url: /contact
+        - generic [ref=e54]:
+          - heading "Servicios" [level=4] [ref=e55]
+          - list [ref=e56]:
+            - listitem [ref=e57]:
+              - link "Auxilio en carretera" [ref=e58] [cursor=pointer]:
+                - /url: /services#auxilio-en-carretera
+            - listitem [ref=e59]:
+              - link "Arranque por batería descargada" [ref=e60] [cursor=pointer]:
+                - /url: /services#arranque-de-bateria
+            - listitem [ref=e61]:
+              - link "Cambio de ruedas" [ref=e62] [cursor=pointer]:
+                - /url: /services#cambio-de-ruedas
+            - listitem [ref=e63]:
+              - link "Transporte de vehículos" [ref=e64] [cursor=pointer]:
+                - /url: /services#transporte-de-vehiculos
+            - listitem [ref=e65]:
+              - link "Baja de vehículos" [ref=e66] [cursor=pointer]:
+                - /url: /services#baja-de-vehiculos
+        - generic [ref=e67]:
+          - heading "Contacto" [level=4] [ref=e68]
+          - generic [ref=e72]:
+            - paragraph [ref=e73]: Horario de atención
+            - paragraph [ref=e74]: 24 horas, 365 días al año
+          - generic [ref=e78]:
+            - paragraph [ref=e79]: WhatsApp / Teléfono
+            - link "682 41 53 69" [ref=e80] [cursor=pointer]:
+              - /url: https://wa.me/34682415369
+          - generic [ref=e84]:
+            - paragraph [ref=e85]: Correo electrónico
+            - link "gruassanfer@gmail.com" [ref=e86] [cursor=pointer]:
+              - /url: mailto:gruassanfer@gmail.com
+          - generic [ref=e92]:
+            - paragraph [ref=e93]: Ubicación
+            - link "Linyola (Lleida)" [ref=e94] [cursor=pointer]:
+              - /url: https://maps.google.com/?q=C%2F%20Clot%20de%20la%20Llacuna%201%2F8%2C%20Linyola%2C%20Lleida
+      - generic [ref=e95]:
+        - generic [ref=e96]:
+          - link "Política de privacidad" [ref=e97] [cursor=pointer]:
+            - /url: /privacy-policy
+          - link "Términos y condiciones" [ref=e98] [cursor=pointer]:
+            - /url: /terms-conditions
+        - paragraph [ref=e99]: © 2026 Grúas Sánfer. Todos los derechos reservados.
+  - link "Escríbenos por WhatsApp" [ref=e100] [cursor=pointer]:
+    - /url: https://wa.me/34682415369
+  - button "Open Next.js Dev Tools" [ref=e108] [cursor=pointer]
+  - alert [ref=e112]

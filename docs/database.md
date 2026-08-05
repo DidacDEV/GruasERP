@@ -74,8 +74,14 @@ The real ERP (Phase 2 of `docs/roadmap.md`) now exists. Six tables in `backend/a
 | name       | string    | |
 | phone      | string    | |
 | email      | string    | Nullable |
+| dni        | string    | Nullable |
+| address    | text      | Nullable |
 | notes      | text      | Nullable |
 | created_at | timestamp | |
+
+`dni`/`address` are filled in from the driver's expediente (`docs/current_state.md`, "Expediente
+completo de servicio") — editing them there `PATCH`es this record directly, it's not a
+service-local copy.
 
 ### vehicles
 
@@ -88,8 +94,18 @@ The customer's vehicle being serviced — not the company's own truck (already d
 | customer_id  | integer   | FK → customers.id, `ON DELETE CASCADE` |
 | vehicle_type | string    | Same options as the public forms (`automovil`, `4x4`, ...) |
 | brand, model, plate | string | All nullable |
+| color        | string    | Nullable |
+| mileage_km   | integer   | Nullable |
 | weight_kg, length_m | numeric | Nullable |
+| insurance_company | string | Nullable |
+| insurance_policy_number | string | Nullable |
 | created_at   | timestamp | |
+
+**Insurance lives here, not on `Service`**: the company and policy number don't change between
+calls for the same car, so they're filled in once (from the driver's expediente,
+`PATCH /admin/vehicles/{id}`) and pre-filled automatically on the vehicle's next service. What
+*does* change per incident — the claim/assistance number and its notes — lives on `Service`
+instead (`claim_number`, `insurance_notes` below). See `docs/decisions.md`.
 
 ### drivers
 
@@ -121,12 +137,21 @@ The central entity: one job, from creation to completion.
 | vehicle_id            | integer   | FK → vehicles.id, nullable, `ON DELETE SET NULL` |
 | driver_id             | integer   | FK → drivers.id, nullable, `ON DELETE SET NULL` |
 | contact_message_id    | integer   | FK → contact_messages.id, nullable — set when the service was created from a public contact form submission (`POST /admin/services/from-contact-message/{id}`) |
-| service_type          | string    | Same 5 slugs as the public site |
-| status                | string    | `pending` → `assigned` → `in_progress` → `completed`, or `cancelled` from any state. Assigning a driver to a `pending` service auto-advances it to `assigned`. |
+| service_type          | string    | Same 5 slugs as the public site. Editable after creation (`docs/current_state.md`) |
+| status                | string    | `pending` → `assigned` → `in_progress` → `completed`, or `cancelled` from any state. Assigning a driver to a `pending` service auto-advances it to `assigned`; setting `completed` auto-sets `end_time` (see below) unless the request already includes one. |
+| scheduled_at          | timestamp | The service's "official" date/time — filled in automatically at creation (`server_default=now()`) but editable, distinct from `created_at` (an audit timestamp, never edited) |
 | pickup_location, delivery_location | text | `delivery_location` nullable (not every service type needs one) |
 | price                 | numeric   | Nullable until quoted |
 | notes                 | text      | Nullable |
 | signature             | text      | Nullable; PNG as a base64 data URL, captured by the driver on completion |
+| claim_number          | string    | Nullable. Insurance claim/assistance number — specific to this incident (company/policy live on `Vehicle`, see above) |
+| insurance_notes       | text      | Nullable |
+| initial_conditions    | JSON (`list[str]`) | Selected checkboxes from `InitialCondition` in `schemas.py` (`accidente`, `averia`, `sin_bateria`, `pinchazo`, `no_arranca`, `siniestro`, `inmovilizado`, `otro`). Defaults to `[]` |
+| initial_conditions_notes | text   | Nullable |
+| damages               | JSON (`list[str]`) | Selected checkboxes from `DamageArea` (`delantero`, `trasero`, `lateral_izquierdo`, `lateral_derecho`, `techo`, `lunas`, `llantas`, `otros`). Defaults to `[]` |
+| damages_notes         | text      | Nullable |
+| arrival_time, start_time, end_time | timestamp | All nullable. `end_time` is auto-set when the driver completes the service (see `status` above), but stays editable if it needs correcting |
+| final_notes           | text      | Nullable; a longer free-text field for how the service was actually resolved |
 | created_at, updated_at | timestamp | |
 
 ### documents

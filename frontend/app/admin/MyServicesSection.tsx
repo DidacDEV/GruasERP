@@ -3,18 +3,8 @@
 import { useEffect, useState } from 'react';
 import { FaMapMarkedAlt } from 'react-icons/fa';
 import { services as serviceCatalog } from '../lib/company';
-import SignaturePad from './SignaturePad';
+import ServiceExpediente, { type Service } from './ServiceExpediente';
 import { useAdminApi } from './useAdminApi';
-
-type Service = {
-  id: number;
-  service_type: string;
-  status: 'pending' | 'assigned' | 'in_progress' | 'completed' | 'cancelled';
-  pickup_location: string;
-  delivery_location: string | null;
-  customer: { id: number; name: string; phone: string };
-  vehicle: { brand: string | null; model: string | null; plate: string | null } | null;
-};
 
 const SERVICE_TYPE_LABELS: Record<string, string> = Object.fromEntries(serviceCatalog.map((s) => [s.slug, s.title]));
 
@@ -39,12 +29,13 @@ type Props = {
 // La vista "de campo": el trabajo del día a día del conductor, pensada para usarse desde el
 // móvil mientras se está en la carretera. Como el conductor y el administrador son la misma
 // persona en esta empresa, vive como una pestaña más de /admin en vez de un panel con login
-// aparte (ver docs/decisions.md, "Panel único").
+// aparte (ver docs/decisions.md, "Panel único"). Tocar un servicio abre su expediente completo
+// (ServiceExpediente.tsx): toda la información conocida más el parte que hay que rellenar en campo.
 export default function MyServicesSection({ authHeader, onUnauthorized }: Props) {
   const apiFetch = useAdminApi(authHeader, onUnauthorized);
   const [servicesList, setServicesList] = useState<Service[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [signingServiceId, setSigningServiceId] = useState<number | null>(null);
+  const [openServiceId, setOpenServiceId] = useState<number | null>(null);
 
   const load = async () => {
     setIsLoading(true);
@@ -68,24 +59,35 @@ export default function MyServicesSection({ authHeader, onUnauthorized }: Props)
     if (res.ok) load();
   };
 
-  const completeService = async (service: Service, signature: string) => {
-    const res = await apiFetch(`/admin/services/${service.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: 'completed', signature }),
-    });
-    if (res.ok) {
-      setSigningServiceId(null);
-      load();
-    }
-  };
-
   const uploadPhoto = async (service: Service, file: File) => {
     const body = new FormData();
     body.append('file', file);
     body.append('doc_type', 'photo');
     await apiFetch(`/admin/services/${service.id}/documents`, { method: 'POST', body });
   };
+
+  const handleServiceUpdated = (updated: Service) => {
+    setServicesList((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+  };
+
+  const openService = servicesList.find((s) => s.id === openServiceId);
+
+  if (openService) {
+    return (
+      <section className="max-w-2xl">
+        <ServiceExpediente
+          service={openService}
+          authHeader={authHeader}
+          onUnauthorized={onUnauthorized}
+          onBack={() => {
+            setOpenServiceId(null);
+            load();
+          }}
+          onServiceUpdated={handleServiceUpdated}
+        />
+      </section>
+    );
+  }
 
   const activeServices = servicesList.filter((s) => s.status === 'assigned' || s.status === 'in_progress');
   const pastServices = servicesList
@@ -103,7 +105,11 @@ export default function MyServicesSection({ authHeader, onUnauthorized }: Props)
       ) : (
         <div className="space-y-4">
           {activeServices.map((service) => (
-            <div key={service.id} className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-4 space-y-3">
+            <div
+              key={service.id}
+              onClick={() => setOpenServiceId(service.id)}
+              className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-4 space-y-3 cursor-pointer active:bg-gray-50 dark:active:bg-gray-800"
+            >
               <div className="flex items-start justify-between">
                 <div>
                   <p className="font-medium text-gray-900 dark:text-white">
@@ -133,7 +139,7 @@ export default function MyServicesSection({ authHeader, onUnauthorized }: Props)
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center gap-4">
+              <div className="flex flex-wrap items-center gap-4" onClick={(e) => e.stopPropagation()}>
                 <a
                   href={navigationUrl(service)}
                   target="_blank"
@@ -153,35 +159,20 @@ export default function MyServicesSection({ authHeader, onUnauthorized }: Props)
                 )}
 
                 {service.status === 'in_progress' && (
-                  <>
-                    <label className="text-sm text-gray-600 dark:text-gray-300 cursor-pointer hover:underline">
-                      Subir foto
-                      <input
-                        type="file"
-                        accept="image/*"
-                        capture="environment"
-                        className="hidden"
-                        onChange={(e) => e.target.files?.[0] && uploadPhoto(service, e.target.files[0])}
-                      />
-                    </label>
-                    {signingServiceId !== service.id && (
-                      <button
-                        onClick={() => setSigningServiceId(service.id)}
-                        className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700"
-                      >
-                        Completar servicio
-                      </button>
-                    )}
-                  </>
+                  <label className="text-sm text-gray-600 dark:text-gray-300 cursor-pointer hover:underline">
+                    Subir foto
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      className="hidden"
+                      onChange={(e) => e.target.files?.[0] && uploadPhoto(service, e.target.files[0])}
+                    />
+                  </label>
                 )}
-              </div>
 
-              {signingServiceId === service.id && (
-                <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
-                  <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">Pide al cliente que firme aquí:</p>
-                  <SignaturePad onSave={(signature) => completeService(service, signature)} />
-                </div>
-              )}
+                <span className="text-sm font-medium text-red-600 dark:text-red-400 ml-auto">Ver expediente →</span>
+              </div>
             </div>
           ))}
         </div>
@@ -192,7 +183,11 @@ export default function MyServicesSection({ authHeader, onUnauthorized }: Props)
           <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase mb-3">Historial reciente</h3>
           <ul className="space-y-2">
             {pastServices.map((service) => (
-              <li key={service.id} className="text-sm text-gray-600 dark:text-gray-300 flex items-center justify-between">
+              <li
+                key={service.id}
+                onClick={() => setOpenServiceId(service.id)}
+                className="text-sm text-gray-600 dark:text-gray-300 flex items-center justify-between cursor-pointer hover:underline"
+              >
                 <span>
                   {SERVICE_TYPE_LABELS[service.service_type] ?? service.service_type} · {service.customer.name}
                 </span>

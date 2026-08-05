@@ -17,6 +17,15 @@ ServiceType = Literal[
 # -> in_progress (el conductor lo ha aceptado) -> completed. cancelled desde cualquier estado.
 ServiceStatus = Literal["pending", "assigned", "in_progress", "completed", "cancelled"]
 
+# Opciones de las casillas del parte de servicio (Service.initial_conditions / Service.damages en
+# models.py). "otro"/"otros" cubre lo que no encaja en el resto.
+InitialCondition = Literal[
+    "accidente", "averia", "sin_bateria", "pinchazo", "no_arranca", "siniestro", "inmovilizado", "otro"
+]
+DamageArea = Literal[
+    "delantero", "trasero", "lateral_izquierdo", "lateral_derecho", "techo", "lunas", "llantas", "otros"
+]
+
 
 class ContactMessageCreate(BaseModel):
     name: str = Field(min_length=1, max_length=120)
@@ -67,6 +76,8 @@ class CustomerCreate(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     phone: str = Field(min_length=1, max_length=30)
     email: EmailStr | None = None
+    dni: str | None = Field(default=None, max_length=20)
+    address: str | None = Field(default=None, max_length=500)
     notes: str | None = Field(default=None, max_length=1000)
 
 
@@ -77,14 +88,31 @@ class CustomerOut(CustomerCreate):
     model_config = {"from_attributes": True}
 
 
+class CustomerUpdate(BaseModel):
+    """Edición desde /admin o desde el expediente del conductor: cualquier campo es opcional,
+    solo se actualiza lo que se envíe (ver update_customer en crud.py)."""
+
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    phone: str | None = Field(default=None, min_length=1, max_length=30)
+    email: EmailStr | None = None
+    dni: str | None = Field(default=None, max_length=20)
+    address: str | None = Field(default=None, max_length=500)
+    notes: str | None = Field(default=None, max_length=1000)
+
+
 class VehicleCreate(BaseModel):
     customer_id: int
     vehicle_type: VehicleType
     brand: str | None = Field(default=None, max_length=80)
     model: str | None = Field(default=None, max_length=80)
     plate: str | None = Field(default=None, max_length=20)
+    color: str | None = Field(default=None, max_length=40)
+    mileage_km: int | None = Field(default=None, ge=0)
     weight_kg: int | None = Field(default=None, gt=0)
     length_m: float | None = Field(default=None, gt=0)
+    # El seguro va con el vehículo, no con el servicio: ver docs/decisions.md.
+    insurance_company: str | None = Field(default=None, max_length=120)
+    insurance_policy_number: str | None = Field(default=None, max_length=60)
 
 
 class VehicleOut(VehicleCreate):
@@ -92,6 +120,21 @@ class VehicleOut(VehicleCreate):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class VehicleUpdate(BaseModel):
+    """Edición desde /admin o desde el expediente del conductor: cualquier campo es opcional."""
+
+    vehicle_type: VehicleType | None = None
+    brand: str | None = Field(default=None, max_length=80)
+    model: str | None = Field(default=None, max_length=80)
+    plate: str | None = Field(default=None, max_length=20)
+    color: str | None = Field(default=None, max_length=40)
+    mileage_km: int | None = Field(default=None, ge=0)
+    weight_kg: int | None = Field(default=None, gt=0)
+    length_m: float | None = Field(default=None, gt=0)
+    insurance_company: str | None = Field(default=None, max_length=120)
+    insurance_policy_number: str | None = Field(default=None, max_length=60)
 
 
 class DriverCreate(BaseModel):
@@ -117,6 +160,8 @@ class CustomerBrief(BaseModel):
     id: int
     name: str
     phone: str
+    dni: str | None
+    address: str | None
 
     model_config = {"from_attributes": True}
 
@@ -127,6 +172,10 @@ class VehicleBrief(BaseModel):
     brand: str | None
     model: str | None
     plate: str | None
+    color: str | None
+    mileage_km: int | None
+    insurance_company: str | None
+    insurance_policy_number: str | None
 
     model_config = {"from_attributes": True}
 
@@ -150,28 +199,60 @@ class ServiceCreate(BaseModel):
 
 
 class ServiceUpdate(BaseModel):
-    """Edición desde /admin: reasignar conductor/vehículo, cambiar estado, precio, notas,
-    o guardar la firma del cliente al completar el servicio desde la pestaña "Mis servicios"."""
+    """Edición desde /admin o desde el expediente del conductor ("Mis servicios"): reasignar
+    conductor/vehículo, cambiar estado, y todos los apartados del parte de servicio. Cualquier
+    campo es opcional, solo se actualiza lo que se envíe (ver update_service en crud.py)."""
 
     vehicle_id: int | None = None
     driver_id: int | None = None
     status: ServiceStatus | None = None
+    service_type: ServiceType | None = None
+    scheduled_at: datetime | None = None
+    pickup_location: str | None = Field(default=None, min_length=1, max_length=500)
     delivery_location: str | None = Field(default=None, max_length=500)
     price: float | None = Field(default=None, ge=0)
     notes: str | None = Field(default=None, max_length=1000)
     signature: str | None = None
+
+    # Seguro propio de este aviso (compañía/póliza viven en el vehículo, ver VehicleUpdate).
+    claim_number: str | None = Field(default=None, max_length=60)
+    insurance_notes: str | None = Field(default=None, max_length=1000)
+
+    # Estado inicial del vehículo y daños visibles.
+    initial_conditions: list[InitialCondition] | None = None
+    initial_conditions_notes: str | None = Field(default=None, max_length=1000)
+    damages: list[DamageArea] | None = None
+    damages_notes: str | None = Field(default=None, max_length=1000)
+
+    # Horarios de campo.
+    arrival_time: datetime | None = None
+    start_time: datetime | None = None
+    end_time: datetime | None = None
+
+    final_notes: str | None = Field(default=None, max_length=2000)
 
 
 class ServiceOut(BaseModel):
     id: int
     service_type: str
     status: ServiceStatus
+    scheduled_at: datetime
     pickup_location: str
     delivery_location: str | None
     price: float | None
     notes: str | None
     signature: str | None
     contact_message_id: int | None
+    claim_number: str | None
+    insurance_notes: str | None
+    initial_conditions: list[str]
+    initial_conditions_notes: str | None
+    damages: list[str]
+    damages_notes: str | None
+    arrival_time: datetime | None
+    start_time: datetime | None
+    end_time: datetime | None
+    final_notes: str | None
     created_at: datetime
     updated_at: datetime
     customer: CustomerBrief
