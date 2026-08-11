@@ -34,6 +34,17 @@ This document summarizes the work completed on the GruasERP project. The project
   number, auto-assigned per above), keeping a link back to the original message
   (`contact_message_id`) — this was an explicit requirement, not to make the customer re-enter
   data the website already collected.
+- **`/admin` lists are now searchable instead of plain tables/selects (2026-08-11).** Client and
+  vehicle pickers in the service form are a filter-as-you-type combobox (`SearchSelect.tsx`,
+  matching by name/DNI or plate), with a "+ Añadir cliente" option that opens a quick-create modal
+  instead of leaving the form. The Clientes and Servicios tabs got a filter box over what's already
+  loaded (no new backend query params — client-side filtering, in line with the one-truck scale of
+  this business). Each customer now has its own profile page, `/admin/clientes/[id]` (the
+  "cartilla"): editable contact info, vehicles with insurance, and a compact service history that
+  opens the existing `ServiceExpediente.tsx` for full detail. Pickup/delivery addresses in the
+  service form use the same `AddressAutocomplete` as the public quote calculator, which was also
+  fixed to understand road-km addresses ("Carretera N-240 km 45") and gained a "use my location"
+  button (`/api/reverse-geocode`). See the Changelog for the full breakdown.
 - **What's complete:** corporate website, backend + database for website data, ERP core (Phase 2),
   driver workflow consolidated into `/admin` (Phase 3), SEO basics, real company content
   integration.

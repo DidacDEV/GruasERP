@@ -5,16 +5,20 @@ import { FaTrash } from 'react-icons/fa';
 import type { Customer } from './CustomersSection';
 import { useAdminApi } from './useAdminApi';
 
-type Vehicle = {
+export type Vehicle = {
   id: number;
   customer_id: number;
   vehicle_type: string;
   brand: string | null;
   model: string | null;
   plate: string | null;
+  color: string | null;
+  mileage_km: number | null;
+  insurance_company: string | null;
+  insurance_policy_number: string | null;
 };
 
-const VEHICLE_TYPES = [
+export const VEHICLE_TYPES = [
   ['automovil', 'Automóvil'],
   ['4x4', '4x4'],
   ['moto', 'Motocicleta'],

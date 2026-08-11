@@ -1,5 +1,32 @@
 # Changelog
 
+## Buscadores en /admin, cartilla de cliente y direcciones con km
+
+- **Buscar cliente y vehículo al crear un servicio**: los `<select>` de cliente/vehículo se
+  sustituyen por un combobox con filtro en memoria (nuevo `SearchSelect.tsx`), buscando por
+  nombre/DNI y por matrícula/marca/modelo respectivamente. El combobox de cliente incluye siempre
+  una opción "+ Añadir cliente" que abre un modal (`CustomerQuickCreateModal.tsx`); al crear el
+  cliente, el modal se cierra y queda seleccionado en el formulario sin perder el resto de datos
+  ya rellenados.
+- **Direcciones de servicio con autocompletado**: los campos de recogida/entrega de
+  `ServicesSection.tsx` (antes texto libre) usan ahora `AddressAutocomplete`, igual que el
+  presupuesto público.
+- **Cartilla de cliente**: nueva página `/admin/clientes/[id]` con los datos del cliente
+  (editables al vuelo), sus vehículos con seguro (editables, con alta de vehículo nuevo) y su
+  historial de servicios con la información mínima (nº, fecha, tipo, estado, precio); al abrir un
+  servicio se reutiliza el mismo `ServiceExpediente.tsx` que "Mis servicios"/"Servicios".
+- **Buscadores de lista**: las pestañas "Clientes" y "Servicios" (antes listas planas sin filtro)
+  ahora tienen un campo de búsqueda (nombre/DNI; nº de servicio/cliente/DNI/matrícula) filtrando en
+  memoria sobre lo ya cargado — sin endpoints nuevos, coherente con el volumen de una empresa de un
+  camión. Cada servicio muestra su nº (`#id`) en la lista y un botón "Ver ficha completa" que
+  reutiliza `ServiceExpediente.tsx` en vez de duplicar una vista de detalle.
+- **Carreteras con kilómetro** ("Carretera N-240 km 45"): `/api/address-suggestions` detecta el
+  patrón `km NN`, busca solo la vía en Photon y reincorpora el "km NN" tal cual lo escribió el
+  usuario en la sugerencia final — antes se perdía al seleccionar una sugerencia.
+- **Botón "Mi ubicación"**: nuevo `/api/reverse-geocode` (mismo proveedor, Photon) y un botón en
+  `AddressAutocomplete.tsx` que geolocaliza en el navegador y rellena la dirección.
+- Lógica de Photon compartida entre ambos endpoints en el nuevo `app/lib/photon.ts`.
+
 ## Expediente completo de servicio en "Mis servicios"
 
 - Cada servicio pasa de ser una tarjeta mínima a un **expediente completo**: al abrir un servicio

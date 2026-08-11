@@ -13,7 +13,7 @@ import ServicesSection from './ServicesSection';
 import StatsSection from './StatsSection';
 import VehiclesSection from './VehiclesSection';
 
-const AUTH_STORAGE_KEY = 'admin_auth';
+export const AUTH_STORAGE_KEY = 'admin_auth';
 const NEW_MESSAGE_CHECK_INTERVAL_MS = 45_000;
 
 const TABS = [

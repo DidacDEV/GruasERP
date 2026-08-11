@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { FaMapMarkerAlt } from 'react-icons/fa';
+import { FaLocationArrow, FaMapMarkerAlt, FaSpinner } from 'react-icons/fa';
 
 export type SelectedAddress = {
   label: string;
@@ -22,16 +22,19 @@ type Props = {
   value: SelectedAddress;
   onChange: (value: SelectedAddress) => void;
   maxLength?: number;
+  required?: boolean;
 };
 
 const DEBOUNCE_MS = 350;
 const MIN_QUERY_LENGTH = 3;
 
-export default function AddressAutocomplete({ id, label, placeholder, value, onChange, maxLength }: Props) {
+export default function AddressAutocomplete({ id, label, placeholder, value, onChange, maxLength, required = true }: Props) {
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const [isLocating, setIsLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -106,28 +109,79 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
     }
   };
 
+  // Botón "Mi ubicación": geolocaliza en el navegador y convierte las coordenadas en una
+  // dirección legible vía /api/reverse-geocode (mismo proveedor que las sugerencias de texto).
+  const useMyLocation = () => {
+    setLocationError(null);
+
+    if (!('geolocation' in navigator)) {
+      setLocationError('Este navegador no admite geolocalización.');
+      return;
+    }
+
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+          const res = await fetch(`/api/reverse-geocode?lat=${latitude}&lon=${longitude}`);
+          const data = await res.json();
+          if (!res.ok || !data.label) {
+            setLocationError('No se pudo determinar la dirección de tu ubicación.');
+            return;
+          }
+          onChange({ label: data.label, lat: data.lat, lon: data.lon });
+          setSuggestions([]);
+          setIsOpen(false);
+        } catch {
+          setLocationError('No se pudo obtener la dirección de tu ubicación.');
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      () => {
+        setLocationError('No se pudo obtener tu ubicación. Revisa los permisos del navegador.');
+        setIsLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10_000 }
+    );
+  };
+
   return (
     <div ref={containerRef} className="relative">
       <label htmlFor={id} className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
         {label}
       </label>
-      <input
-        type="text"
-        id={id}
-        value={value.label}
-        onChange={(e) => handleInputChange(e.target.value)}
-        onFocus={() => value.label.length >= MIN_QUERY_LENGTH && setIsOpen(true)}
-        onKeyDown={handleKeyDown}
-        required
-        maxLength={maxLength}
-        autoComplete="off"
-        role="combobox"
-        aria-expanded={isOpen}
-        aria-controls={`${id}-suggestions`}
-        aria-autocomplete="list"
-        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-red-400"
-        placeholder={placeholder}
-      />
+      <div className="relative">
+        <input
+          type="text"
+          id={id}
+          value={value.label}
+          onChange={(e) => handleInputChange(e.target.value)}
+          onFocus={() => value.label.length >= MIN_QUERY_LENGTH && setIsOpen(true)}
+          onKeyDown={handleKeyDown}
+          required={required}
+          maxLength={maxLength}
+          autoComplete="off"
+          role="combobox"
+          aria-expanded={isOpen}
+          aria-controls={`${id}-suggestions`}
+          aria-autocomplete="list"
+          className="w-full px-4 py-2 pr-10 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-red-400"
+          placeholder={placeholder}
+        />
+        <button
+          type="button"
+          onClick={useMyLocation}
+          disabled={isLocating}
+          title="Usar mi ubicación actual"
+          aria-label="Usar mi ubicación actual"
+          className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-red-600 dark:hover:text-red-400 disabled:opacity-50"
+        >
+          {isLocating ? <FaSpinner className="h-4 w-4 animate-spin" /> : <FaLocationArrow className="h-4 w-4" />}
+        </button>
+      </div>
+      {locationError && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{locationError}</p>}
       {maxLength && (
         <p className="mt-1 text-xs text-gray-400 dark:text-gray-500 text-right">
           {value.label.length}/{maxLength}
