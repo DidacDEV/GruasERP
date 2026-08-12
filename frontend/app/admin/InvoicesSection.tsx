@@ -1,7 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { FaTrash } from 'react-icons/fa';
+import { FaPrint, FaTrash } from 'react-icons/fa';
 import { useAdminApi } from './useAdminApi';
 
 type Invoice = {
@@ -172,9 +173,18 @@ export default function InvoicesSection({ authHeader, onUnauthorized }: Props) {
                     </button>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <button onClick={() => deleteInvoice(invoice)} title="Eliminar factura" className="text-gray-400 hover:text-red-600 dark:hover:text-red-400">
-                      <FaTrash className="h-4 w-4" />
-                    </button>
+                    <div className="flex items-center justify-end gap-3">
+                      <Link
+                        href={`/admin/facturas/${invoice.id}`}
+                        title="Ver e imprimir factura"
+                        className="text-gray-400 hover:text-red-600 dark:hover:text-red-400"
+                      >
+                        <FaPrint className="h-4 w-4" />
+                      </Link>
+                      <button onClick={() => deleteInvoice(invoice)} title="Eliminar factura" className="text-gray-400 hover:text-red-600 dark:hover:text-red-400">
+                        <FaTrash className="h-4 w-4" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

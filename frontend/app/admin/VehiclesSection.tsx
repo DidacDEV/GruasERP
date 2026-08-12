@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { FaTrash } from 'react-icons/fa';
 import type { Customer } from './CustomersSection';
@@ -36,6 +37,7 @@ type Props = {
 };
 
 export default function VehiclesSection({ authHeader, onUnauthorized }: Props) {
+  const router = useRouter();
   const apiFetch = useAdminApi(authHeader, onUnauthorized);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -169,7 +171,11 @@ export default function VehiclesSection({ authHeader, onUnauthorized }: Props) {
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-900">
               {vehicles.map((v) => (
-                <tr key={v.id}>
+                <tr
+                  key={v.id}
+                  onClick={() => router.push(`/admin/clientes/${v.customer_id}`)}
+                  className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800"
+                >
                   <td className="px-4 py-3 text-gray-900 dark:text-white">{customerName(v.customer_id)}</td>
                   <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                     {VEHICLE_TYPES.find(([value]) => value === v.vehicle_type)?.[1] ?? v.vehicle_type}
@@ -177,7 +183,14 @@ export default function VehiclesSection({ authHeader, onUnauthorized }: Props) {
                   <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{[v.brand, v.model].filter(Boolean).join(' ') || '—'}</td>
                   <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{v.plate ?? '—'}</td>
                   <td className="px-4 py-3 text-right">
-                    <button onClick={() => deleteVehicle(v)} title="Eliminar vehículo" className="text-gray-400 hover:text-red-600 dark:hover:text-red-400">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteVehicle(v);
+                      }}
+                      title="Eliminar vehículo"
+                      className="text-gray-400 hover:text-red-600 dark:hover:text-red-400"
+                    >
                       <FaTrash className="h-4 w-4" />
                     </button>
                   </td>

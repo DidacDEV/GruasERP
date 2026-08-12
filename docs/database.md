@@ -146,6 +146,7 @@ The central entity: one job, from creation to completion.
 | signature             | text      | Nullable; PNG as a base64 data URL, captured by the driver on completion |
 | claim_number          | string    | Nullable. Insurance claim/assistance number — specific to this incident (company/policy live on `Vehicle`, see above) |
 | insurance_notes       | text      | Nullable |
+| payment_method        | string    | Nullable. One of `efectivo`, `bizum`, `transferencia`, `seguro`, `otro` (`docs/company_information.md`, "Formas de pago"). Filled in by the driver from the "Pago" section of the expediente; plain manual entry for now, no card-reader integration yet |
 | initial_conditions    | JSON (`list[str]`) | Selected checkboxes from `InitialCondition` in `schemas.py` (`accidente`, `averia`, `sin_bateria`, `pinchazo`, `no_arranca`, `siniestro`, `inmovilizado`, `otro`). Defaults to `[]` |
 | initial_conditions_notes | text   | Nullable |
 | damages               | JSON (`list[str]`) | Selected checkboxes from `DamageArea` (`delantero`, `trasero`, `lateral_izquierdo`, `lateral_derecho`, `techo`, `lunas`, `llantas`, `otros`). Defaults to `[]` |

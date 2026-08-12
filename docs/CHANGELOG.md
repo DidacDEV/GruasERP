@@ -1,5 +1,43 @@
 # Changelog
 
+## Factura imprimible, pago en el parte del conductor y corrección de varios bugs (2026-08-12)
+
+- **Factura imprimible en PDF**: nueva página `/admin/facturas/[id]` con una vista de factura
+  completa (datos fiscales de la empresa, cliente, vehículo, detalle del servicio, importe, forma
+  de pago y firma del cliente) y un botón "Imprimir / Guardar PDF" que usa `window.print()` del
+  navegador en vez de generar el PDF en el backend — evita añadir una librería de PDF solo para
+  esto. Un nuevo bloque `@media print` en `globals.css` (técnica `.print-area`) oculta el
+  navbar/footer del sitio al imprimir. Enlazada desde un icono nuevo en cada fila de "Facturas".
+- **Forma de pago**: nuevo campo `payment_method` en `services` (efectivo/bizum/transferencia/
+  seguro/otro, ver `docs/company_information.md`), rellenable desde una nueva sección "Pago" en
+  `ServiceExpediente.tsx` (el parte del conductor), junto al importe. Deliberadamente simple: se
+  anota a mano por ahora, sin integración de datáfono (pendiente, ver `docs/roadmap.md`).
+- **Bug corregido: vehículo duplicado al rellenar el parte del conductor.** `saveVehicleField`
+  creaba un vehículo nuevo en cada campo perdido de foco si el servicio aún no tenía uno vinculado
+  (y por una carrera de estado, varios campos editados seguidos podían crear varios vehículos a la
+  vez). Ahora, si el cliente ya tiene vehículos guardados, se ofrece un buscador
+  ("Vehículo del cliente") para elegir uno existente; crear uno nuevo es una acción explícita
+  ("Guardar vehículo nuevo"), una sola vez, en vez de una creación silenciosa por campo.
+- **Bug corregido: transporte de vehículos con recogida y entrega mezcladas.** El formulario
+  público combina origen/destino en un único campo de texto (`ContactMessage.location`, ver
+  entrada de Changelog "Small Follow-Up UI Fixes" en `docs/current_state.md`). Al convertir ese
+  mensaje en un `Service` (que sí separa `pickup_location`/`delivery_location`), el texto completo
+  se volcaba entero en el cajetín de recogida. `crud.py` ahora detecta el patrón
+  `"Recogida: X | Entrega: Y"` y reparte cada dirección en su campo.
+- **Bug corregido: notificaciones nativas del navegador.** Se pedía el permiso de forma pasiva al
+  cargar la página, lo que en varios navegadores no llega a mostrar el aviso de forma fiable. Ahora
+  se pide desde un gesto real del usuario (el envío del formulario de login), y hay un indicador
+  junto al botón de cerrar sesión para activarlas a mano si no se pidieron a tiempo, o para avisar
+  si están bloqueadas en los ajustes del navegador. Se elimina el aviso dentro de la propia web
+  (toast) que ya existía, a petición del propietario: solo debe quedar la notificación nativa.
+- **Vehículos → cartilla del cliente**: cada fila de la pestaña "Vehículos" es ahora un enlace a
+  `/admin/clientes/[id]` del cliente propietario (el botón de eliminar sigue funcionando aparte,
+  sin activar la navegación).
+- **Borrado de vehículo desde la cartilla**: se verificó end-to-end que el borrado ya funcionaba
+  correctamente a nivel de API; se añadió manejo de errores visible en la propia cartilla (antes
+  fallaba en silencio) para que un fallo real no pase desapercibido. La causa más probable de lo
+  que parecía un vehículo "que no se podía borrar" era el propio bug de duplicados de arriba.
+
 ## Buscadores en /admin, cartilla de cliente y direcciones con km
 
 - **Buscar cliente y vehículo al crear un servicio**: los `<select>` de cliente/vehículo se

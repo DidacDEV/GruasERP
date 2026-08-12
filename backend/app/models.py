@@ -132,6 +132,10 @@ class Service(Base):
     claim_number: Mapped[str | None] = mapped_column(String(60), nullable=True)
     insurance_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
+    # Cómo ha pagado el cliente. De momento se anota a mano (efectivo/bizum/...); cuando haya
+    # datáfono, esto pasará a rellenarse solo desde esa integración (ver docs/roadmap.md).
+    payment_method: Mapped[str | None] = mapped_column(String(20), nullable=True)
+
     # Parte de servicio: estado inicial del vehículo y daños visibles, cada uno como una lista de
     # claves (ver InitialCondition/DamageArea en schemas.py) más un campo de texto libre.
     initial_conditions: Mapped[list[str]] = mapped_column(JSON, default=list, server_default="[]")

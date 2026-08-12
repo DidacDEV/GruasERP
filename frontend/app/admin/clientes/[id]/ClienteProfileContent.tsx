@@ -73,6 +73,7 @@ function ClienteProfile({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [vehicleForm, setVehicleForm] = useState(EMPTY_VEHICLE_FORM);
+  const [vehicleError, setVehicleError] = useState<string | null>(null);
   const [openServiceId, setOpenServiceId] = useState<number | null>(null);
 
   const load = async () => {
@@ -131,8 +132,17 @@ function ClienteProfile({
 
   const deleteVehicle = async (vehicle: Vehicle) => {
     if (!confirm('¿Eliminar este vehículo?')) return;
-    const res = await apiFetch(`/admin/vehicles/${vehicle.id}`, { method: 'DELETE' });
-    if (res.ok) setVehicles((prev) => prev.filter((v) => v.id !== vehicle.id));
+    setVehicleError(null);
+    try {
+      const res = await apiFetch(`/admin/vehicles/${vehicle.id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setVehicles((prev) => prev.filter((v) => v.id !== vehicle.id));
+      } else {
+        setVehicleError('No se pudo eliminar el vehículo.');
+      }
+    } catch {
+      setVehicleError('No se pudo eliminar el vehículo.');
+    }
   };
 
   const addVehicle = async (e: React.FormEvent) => {
@@ -247,6 +257,7 @@ function ClienteProfile({
 
       <section className="space-y-3">
         <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase">Vehículos ({vehicles.length})</h2>
+        {vehicleError && <p className="text-sm text-red-600 dark:text-red-400">{vehicleError}</p>}
 
         {vehicles.map((vehicle) => (
           <div key={vehicle.id} className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-4 space-y-3">

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { FaArrowLeft, FaCamera, FaMapMarkedAlt, FaTrash } from 'react-icons/fa';
+import SearchSelect from '../components/SearchSelect';
 import { API_URL } from '../lib/api';
 import { services as serviceCatalog } from '../lib/company';
 import CollapsibleSection from './CollapsibleSection';
@@ -43,6 +44,7 @@ export type Service = {
   contact_message_id: number | null;
   claim_number: string | null;
   insurance_notes: string | null;
+  payment_method: string | null;
   initial_conditions: string[];
   initial_conditions_notes: string | null;
   damages: string[];
@@ -100,6 +102,16 @@ const INITIAL_CONDITIONS = [
   ['no_arranca', 'No arranca'],
   ['siniestro', 'Siniestro'],
   ['inmovilizado', 'Vehículo inmovilizado'],
+  ['otro', 'Otro'],
+] as const;
+
+// Mismas formas de pago que se aceptan hoy (docs/company_information.md). "Sin especificar" no es
+// una opción real, se representa como payment_method = null hasta que el conductor elija una.
+export const PAYMENT_METHODS = [
+  ['efectivo', 'Efectivo'],
+  ['bizum', 'Bizum'],
+  ['transferencia', 'Transferencia'],
+  ['seguro', 'A cargo del seguro'],
   ['otro', 'Otro'],
 ] as const;
 
@@ -165,6 +177,16 @@ function vehicleToDraft(vehicle: Vehicle | null): VehicleDraft {
   };
 }
 
+// Vehículo ya guardado de un cliente, para ofrecerlo como opción antes de crear uno nuevo (evita
+// duplicar el mismo coche cada vez que el cliente pide otro servicio).
+type CustomerVehicleOption = {
+  id: number;
+  customer_id: number;
+  brand: string | null;
+  model: string | null;
+  plate: string | null;
+};
+
 type Props = {
   service: Service;
   authHeader: string;
@@ -181,13 +203,31 @@ export default function ServiceExpediente({ service: initialService, authHeader,
   const [service, setService] = useState(initialService);
   const [vehicleDraft, setVehicleDraft] = useState<VehicleDraft>(vehicleToDraft(initialService.vehicle));
   const [photos, setPhotos] = useState<Document[]>([]);
+  const [customerVehicles, setCustomerVehicles] = useState<CustomerVehicleOption[]>([]);
+  const [isAddingNewVehicle, setIsAddingNewVehicle] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setService(initialService);
     setVehicleDraft(vehicleToDraft(initialService.vehicle));
+    setIsAddingNewVehicle(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialService.id]);
+
+  // Vehículos que el cliente ya tiene guardados, para poder elegir uno en vez de tener que
+  // volver a escribir sus datos (y sin querer, crear un duplicado) en cada servicio nuevo.
+  useEffect(() => {
+    if (service.vehicle) return;
+    const loadCustomerVehicles = async () => {
+      const res = await apiFetch('/admin/vehicles');
+      if (res.ok) {
+        const allVehicles: CustomerVehicleOption[] = await res.json();
+        setCustomerVehicles(allVehicles.filter((v) => v.customer_id === service.customer.id));
+      }
+    };
+    loadCustomerVehicles();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [service.customer.id, service.vehicle]);
 
   const loadPhotos = async (serviceId: number) => {
     const res = await apiFetch(`/admin/services/${serviceId}/documents`);
@@ -231,42 +271,61 @@ export default function ServiceExpediente({ service: initialService, authHeader,
     }
   };
 
+  // Si el servicio ya tiene un vehículo vinculado, cada campo se guarda solo al perder el foco,
+  // igual que el resto del expediente. Si todavía no tiene ninguno, el campo solo actualiza el
+  // borrador local (vehicleDraft) — crear el vehículo es una acción explícita (createVehicleFromDraft),
+  // no algo que ocurra sin querer campo a campo (eso duplicaba el vehículo, ver docs/CHANGELOG.md).
   const saveVehicleField = async (field: keyof VehicleDraft, rawValue: string) => {
+    if (!service.vehicle) return;
+
     const value = field === 'mileage_km' ? (rawValue ? Number(rawValue) : null) : rawValue || null;
-    const patch = { [field]: value };
-
-    if (service.vehicle) {
-      const res = await apiFetch(`/admin/vehicles/${service.vehicle.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(patch),
-      });
-      if (res.ok) {
-        const updatedVehicle: Vehicle = await res.json();
-        const updatedService = { ...service, vehicle: updatedVehicle };
-        setService(updatedService);
-        onServiceUpdated(updatedService);
-      }
-      return;
-    }
-
-    const createRes = await apiFetch('/admin/vehicles', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ customer_id: service.customer.id, vehicle_type: vehicleDraft.vehicle_type || 'automovil', ...patch }),
-    });
-    if (!createRes.ok) return;
-    const newVehicle: Vehicle = await createRes.json();
-    const linkRes = await apiFetch(`/admin/services/${service.id}`, {
+    const res = await apiFetch(`/admin/vehicles/${service.vehicle.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ vehicle_id: newVehicle.id }),
+      body: JSON.stringify({ [field]: value }),
     });
-    if (linkRes.ok) {
-      const updatedService: Service = await linkRes.json();
+    if (res.ok) {
+      const updatedVehicle: Vehicle = await res.json();
+      const updatedService = { ...service, vehicle: updatedVehicle };
       setService(updatedService);
       onServiceUpdated(updatedService);
     }
+  };
+
+  const linkVehicle = async (vehicleId: number) => {
+    const res = await apiFetch(`/admin/services/${service.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ vehicle_id: vehicleId }),
+    });
+    if (res.ok) {
+      const updatedService: Service = await res.json();
+      setService(updatedService);
+      setVehicleDraft(vehicleToDraft(updatedService.vehicle));
+      setIsAddingNewVehicle(false);
+      onServiceUpdated(updatedService);
+    }
+  };
+
+  const createVehicleFromDraft = async () => {
+    const createRes = await apiFetch('/admin/vehicles', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customer_id: service.customer.id,
+        vehicle_type: vehicleDraft.vehicle_type || 'automovil',
+        brand: vehicleDraft.brand || null,
+        model: vehicleDraft.model || null,
+        plate: vehicleDraft.plate || null,
+        color: vehicleDraft.color || null,
+        mileage_km: vehicleDraft.mileage_km ? Number(vehicleDraft.mileage_km) : null,
+        insurance_company: vehicleDraft.insurance_company || null,
+        insurance_policy_number: vehicleDraft.insurance_policy_number || null,
+      }),
+    });
+    if (!createRes.ok) return;
+    const newVehicle: Vehicle = await createRes.json();
+    await linkVehicle(newVehicle.id);
   };
 
   const toggleInList = (list: string[], value: string) =>
@@ -410,7 +469,9 @@ export default function ServiceExpediente({ service: initialService, authHeader,
           </label>
         </CollapsibleSection>
 
-        <CollapsibleSection title="Seguro" subtitle={service.vehicle?.insurance_company ?? undefined}>
+        {/* key por vehículo: si se elige otro vehículo del cliente (o se crea uno), los campos de
+            abajo usan defaultValue (no controlados) y deben remontarse para reflejar sus datos. */}
+        <CollapsibleSection key={`seguro-${service.vehicle?.id ?? 'new'}`} title="Seguro" subtitle={service.vehicle?.insurance_company ?? undefined}>
           <label className={labelClass}>
             Compañía aseguradora
             <input
@@ -455,83 +516,120 @@ export default function ServiceExpediente({ service: initialService, authHeader,
         </CollapsibleSection>
 
         <CollapsibleSection
+          key={`vehiculo-${service.vehicle?.id ?? 'new'}`}
           title="Vehículo"
           subtitle={[vehicleDraft.brand, vehicleDraft.model, vehicleDraft.plate].filter(Boolean).join(' ') || undefined}
         >
-          <label className={labelClass}>
-            Matrícula
-            <input
-              defaultValue={vehicleDraft.plate}
-              onBlur={(e) => {
-                setVehicleDraft((prev) => ({ ...prev, plate: e.target.value }));
-                saveVehicleField('plate', e.target.value);
-              }}
-              className={`${inputClass} mt-1`}
+          {!service.vehicle && !isAddingNewVehicle && customerVehicles.length > 0 ? (
+            <SearchSelect
+              id="expediente-vehicle-picker"
+              label="Vehículo del cliente"
+              placeholder="Buscar por marca, modelo o matrícula..."
+              options={customerVehicles.map((v) => ({
+                value: String(v.id),
+                label: [v.brand, v.model].filter(Boolean).join(' ') || `Vehículo #${v.id}`,
+                sublabel: v.plate ?? undefined,
+              }))}
+              selectedValue=""
+              onSelect={(value) => linkVehicle(Number(value))}
+              extraAction={{ label: '+ Vehículo nuevo', onClick: () => setIsAddingNewVehicle(true) }}
             />
-          </label>
-          <label className={labelClass}>
-            Marca
-            <input
-              defaultValue={vehicleDraft.brand}
-              onBlur={(e) => {
-                setVehicleDraft((prev) => ({ ...prev, brand: e.target.value }));
-                saveVehicleField('brand', e.target.value);
-              }}
-              className={`${inputClass} mt-1`}
-            />
-          </label>
-          <label className={labelClass}>
-            Modelo
-            <input
-              defaultValue={vehicleDraft.model}
-              onBlur={(e) => {
-                setVehicleDraft((prev) => ({ ...prev, model: e.target.value }));
-                saveVehicleField('model', e.target.value);
-              }}
-              className={`${inputClass} mt-1`}
-            />
-          </label>
-          <label className={labelClass}>
-            Color
-            <input
-              defaultValue={vehicleDraft.color}
-              onBlur={(e) => {
-                setVehicleDraft((prev) => ({ ...prev, color: e.target.value }));
-                saveVehicleField('color', e.target.value);
-              }}
-              className={`${inputClass} mt-1`}
-            />
-          </label>
-          <label className={labelClass}>
-            Kilómetros
-            <input
-              type="number"
-              min="0"
-              defaultValue={vehicleDraft.mileage_km}
-              onBlur={(e) => {
-                setVehicleDraft((prev) => ({ ...prev, mileage_km: e.target.value }));
-                saveVehicleField('mileage_km', e.target.value);
-              }}
-              className={`${inputClass} mt-1`}
-            />
-          </label>
-          <label className={labelClass}>
-            Tipo de vehículo
-            <select
-              value={vehicleDraft.vehicle_type}
-              onChange={(e) => {
-                setVehicleDraft((prev) => ({ ...prev, vehicle_type: e.target.value }));
-                saveVehicleField('vehicle_type', e.target.value);
-              }}
-              className={`${inputClass} mt-1`}
-            >
-              {VEHICLE_TYPES.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+          ) : (
+            <>
+              {!service.vehicle && customerVehicles.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setIsAddingNewVehicle(false)}
+                  className="text-sm font-medium text-red-600 dark:text-red-400"
+                >
+                  ← Elegir uno de los vehículos del cliente
+                </button>
+              )}
+              <label className={labelClass}>
+                Matrícula
+                <input
+                  defaultValue={vehicleDraft.plate}
+                  onBlur={(e) => {
+                    setVehicleDraft((prev) => ({ ...prev, plate: e.target.value }));
+                    saveVehicleField('plate', e.target.value);
+                  }}
+                  className={`${inputClass} mt-1`}
+                />
+              </label>
+              <label className={labelClass}>
+                Marca
+                <input
+                  defaultValue={vehicleDraft.brand}
+                  onBlur={(e) => {
+                    setVehicleDraft((prev) => ({ ...prev, brand: e.target.value }));
+                    saveVehicleField('brand', e.target.value);
+                  }}
+                  className={`${inputClass} mt-1`}
+                />
+              </label>
+              <label className={labelClass}>
+                Modelo
+                <input
+                  defaultValue={vehicleDraft.model}
+                  onBlur={(e) => {
+                    setVehicleDraft((prev) => ({ ...prev, model: e.target.value }));
+                    saveVehicleField('model', e.target.value);
+                  }}
+                  className={`${inputClass} mt-1`}
+                />
+              </label>
+              <label className={labelClass}>
+                Color
+                <input
+                  defaultValue={vehicleDraft.color}
+                  onBlur={(e) => {
+                    setVehicleDraft((prev) => ({ ...prev, color: e.target.value }));
+                    saveVehicleField('color', e.target.value);
+                  }}
+                  className={`${inputClass} mt-1`}
+                />
+              </label>
+              <label className={labelClass}>
+                Kilómetros
+                <input
+                  type="number"
+                  min="0"
+                  defaultValue={vehicleDraft.mileage_km}
+                  onBlur={(e) => {
+                    setVehicleDraft((prev) => ({ ...prev, mileage_km: e.target.value }));
+                    saveVehicleField('mileage_km', e.target.value);
+                  }}
+                  className={`${inputClass} mt-1`}
+                />
+              </label>
+              <label className={labelClass}>
+                Tipo de vehículo
+                <select
+                  value={vehicleDraft.vehicle_type}
+                  onChange={(e) => {
+                    setVehicleDraft((prev) => ({ ...prev, vehicle_type: e.target.value }));
+                    saveVehicleField('vehicle_type', e.target.value);
+                  }}
+                  className={`${inputClass} mt-1`}
+                >
+                  {VEHICLE_TYPES.map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {!service.vehicle && (
+                <button
+                  type="button"
+                  onClick={createVehicleFromDraft}
+                  className="w-full rounded-md bg-red-600 px-4 py-3 text-base font-semibold text-white hover:bg-red-700"
+                >
+                  Guardar vehículo nuevo
+                </button>
+              )}
+            </>
+          )}
         </CollapsibleSection>
 
         <CollapsibleSection title="Ubicación" defaultOpen>
@@ -694,6 +792,41 @@ export default function ServiceExpediente({ service: initialService, authHeader,
               </div>
             </div>
           ))}
+        </CollapsibleSection>
+
+        <CollapsibleSection
+          title="Pago"
+          subtitle={PAYMENT_METHODS.find(([value]) => value === service.payment_method)?.[1]}
+        >
+          <label className={labelClass}>
+            Importe €
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              defaultValue={service.price ?? ''}
+              onBlur={(e) => patchService({ price: e.target.value ? Number(e.target.value) : null })}
+              className={`${inputClass} mt-1`}
+            />
+          </label>
+          <label className={labelClass}>
+            Forma de pago
+            <select
+              value={service.payment_method ?? ''}
+              onChange={(e) => patchService({ payment_method: e.target.value || null })}
+              className={`${inputClass} mt-1`}
+            >
+              <option value="">Sin especificar</option>
+              {PAYMENT_METHODS.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            De momento se anota a mano. Más adelante se podrá cobrar directamente con datáfono desde aquí.
+          </p>
         </CollapsibleSection>
 
         {/* key por status: cuando el conductor acepta el servicio mientras ya tiene el expediente

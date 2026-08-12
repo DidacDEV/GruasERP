@@ -37,7 +37,9 @@ export default function AdminContent() {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>('my-services');
-  const [toast, setToast] = useState<string | null>(null);
+  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | 'unsupported'>(
+    'unsupported'
+  );
   const lastMessageIdRef = useRef<number | null>(null);
 
   // Si ya había una sesión guardada en este navegador, la reutilizamos.
@@ -47,18 +49,24 @@ export default function AdminContent() {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setAuthHeader(stored);
     }
+    setNotificationPermission(typeof Notification !== 'undefined' ? Notification.permission : 'unsupported');
   }, []);
 
-  // Avisa con un aviso en pantalla (y una notificación del navegador si hay permiso) cuando
+  // Pide permiso del navegador para las notificaciones nativas de escritorio ("las típicas de
+  // Google"). Debe llamarse desde un gesto del usuario (un click), no solo al cargar la página:
+  // así el aviso del navegador aparece de forma fiable en vez de quedar bloqueado en silencio.
+  const requestNotificationPermission = async () => {
+    if (typeof Notification === 'undefined') return;
+    const permission = await Notification.requestPermission();
+    setNotificationPermission(permission);
+  };
+
+  // Avisa con una notificación nativa del navegador (no un aviso dentro de la propia web) cuando
   // llega un formulario de contacto nuevo, comprobando periódicamente mientras el panel está
-  // abierto. Esto no es lo mismo que una notificación push real (que llega aunque la pestaña
-  // esté cerrada): eso es trabajo de Fase 4 (PWA), ver docs/roadmap.md.
+  // abierto. Esto no es lo mismo que una notificación push real (que llega aunque la pestaña esté
+  // cerrada): eso es trabajo de Fase 4 (PWA), ver docs/roadmap.md.
   useEffect(() => {
     if (!authHeader) return;
-
-    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-      Notification.requestPermission();
-    }
 
     const checkForNewMessages = async () => {
       try {
@@ -75,7 +83,6 @@ export default function AdminContent() {
         }
         if (newest && newest.id > lastMessageIdRef.current) {
           lastMessageIdRef.current = newest.id;
-          setToast(`Nuevo formulario de contacto: ${newest.name}`);
           if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
             new Notification('Nuevo formulario de contacto', { body: newest.name });
           }
@@ -89,12 +96,6 @@ export default function AdminContent() {
     const interval = setInterval(checkForNewMessages, NEW_MESSAGE_CHECK_INTERVAL_MS);
     return () => clearInterval(interval);
   }, [authHeader]);
-
-  useEffect(() => {
-    if (!toast) return;
-    const timeout = setTimeout(() => setToast(null), 8000);
-    return () => clearTimeout(timeout);
-  }, [toast]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,6 +116,8 @@ export default function AdminContent() {
       }
       sessionStorage.setItem(AUTH_STORAGE_KEY, header);
       setAuthHeader(header);
+      // El propio submit del formulario es el gesto del usuario que permite pedir permiso.
+      if (notificationPermission === 'default') requestNotificationPermission();
     } catch {
       setLoginError('No se pudo conectar con el backend.');
     } finally {
@@ -180,24 +183,33 @@ export default function AdminContent() {
 
   return (
     <div className="content-constrained py-16 space-y-8">
-      {toast && (
-        <div className="fixed top-20 right-4 z-50 flex items-center gap-3 rounded-lg bg-gray-900 dark:bg-gray-700 text-white shadow-lg px-4 py-3 max-w-xs">
-          <FaBell className="h-4 w-4 text-red-400 shrink-0" />
-          <span className="text-sm">{toast}</span>
-          <button onClick={() => setToast(null)} className="text-gray-400 hover:text-white shrink-0">
-            ✕
-          </button>
-        </div>
-      )}
-
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Panel de administración</h1>
-        <button
-          onClick={handleLogout}
-          className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
-        >
-          <FaSignOutAlt className="h-4 w-4" /> Cerrar sesión
-        </button>
+        <div className="flex items-center gap-4">
+          {notificationPermission === 'default' && (
+            <button
+              onClick={requestNotificationPermission}
+              title="Recibe un aviso del sistema cuando llegue un formulario de contacto nuevo"
+              className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
+            >
+              <FaBell className="h-4 w-4" /> Activar notificaciones
+            </button>
+          )}
+          {notificationPermission === 'denied' && (
+            <span
+              title="Bloqueadas en los ajustes del navegador: actívalas ahí para recibir aviso de formularios nuevos"
+              className="inline-flex items-center gap-2 text-sm text-gray-400 dark:text-gray-500"
+            >
+              <FaBell className="h-4 w-4" /> Notificaciones bloqueadas
+            </span>
+          )}
+          <button
+            onClick={handleLogout}
+            className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
+          >
+            <FaSignOutAlt className="h-4 w-4" /> Cerrar sesión
+          </button>
+        </div>
       </div>
 
       <nav className="flex flex-wrap gap-x-4 gap-y-2 border-b border-gray-200 dark:border-gray-700 pb-3">

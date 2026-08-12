@@ -71,7 +71,7 @@ This document summarizes the work completed on the GruasERP project. The project
 - **API**: RESTful endpoints for contact messages, reviews, `/admin` moderation, the ERP
   (customers, vehicles, drivers, services, documents, invoices, stats), and a driver-facing API
   under `/driver` (see `docs/database.md` and the repo root `README.md`)
-- Not yet built: PDF invoice generation, an `expenses` table (see `docs/roadmap.md`).
+- Not yet built: an `expenses` table (see `docs/roadmap.md`).
 
 ## Work Completed
 
@@ -390,9 +390,10 @@ Android app will be built — the driver panel is part of the same ERP web app, 
 installable as a PWA.
 
 ### Refinement still pending within Phase 2/3
-- PDF invoice generation (currently a plain record: number/amount/paid state)
 - An `expenses` table (not built yet)
 - Richer document/photo handling if the current plain file upload proves limiting in practice
+- Real payment collection (card reader/datáfono integration) — `payment_method` is currently a
+  manual field on the service, see "Factura imprimible..." in `docs/CHANGELOG.md` (2026-08-12)
 
 ### Website content still pending from the owner
 - Replace placeholder images (`/placeholder-*.jpg`) with real photos of the truck and founder once provided

@@ -66,6 +66,26 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Impresión: usado por la factura imprimible (/admin/facturas/[id]). Solo el contenido marcado
+   con .print-area sale en el PDF/papel; el resto de la página (navbar, footer, botón de
+   WhatsApp flotante...) se oculta, sin necesidad de tocar esos componentes. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    border: none !important;
+  }
+}
+
 /* Custom fade-up animation */
 @keyframes fadeUp {
   from {

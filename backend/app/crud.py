@@ -1,9 +1,24 @@
+import re
 from datetime import datetime, timezone
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app import models, schemas
+
+# El formulario público de contacto no tiene un campo de "entrega" propio: para transporte de
+# vehículos, ContactForm.tsx mete origen y destino en el único campo `location` con este formato
+# (ver frontend/app/contact/ContactForm.tsx). Al convertir el mensaje en un Service, que sí separa
+# pickup_location/delivery_location, se deshace ese empaquetado en vez de volcarlo entero en
+# pickup_location (si no, el conductor ve las dos direcciones juntas en el cajetín de recogida).
+_TRANSPORT_LOCATION_RE = re.compile(r"^Recogida: (?P<pickup>.*) \| Entrega: (?P<delivery>.*)$", re.DOTALL)
+
+
+def _split_transport_location(location: str) -> tuple[str, str | None]:
+    match = _TRANSPORT_LOCATION_RE.match(location)
+    if not match:
+        return location, None
+    return match.group("pickup"), match.group("delivery")
 
 
 def create_contact_message(db: Session, data: schemas.ContactMessageCreate) -> models.ContactMessage:
@@ -219,11 +234,13 @@ def create_service_from_contact_message(
         db.add(customer)
         db.flush()  # asigna customer.id sin cerrar la transacción, para poder usarlo abajo
 
+    pickup_location, delivery_location = _split_transport_location(message.location)
     service = models.Service(
         customer_id=customer.id,
         contact_message_id=message.id,
         service_type=message.service_type,
-        pickup_location=message.location,
+        pickup_location=pickup_location,
+        delivery_location=delivery_location,
         price=data.price,
     )
     auto_driver_id = _sole_active_driver_id(db)

@@ -26,6 +26,10 @@ DamageArea = Literal[
     "delantero", "trasero", "lateral_izquierdo", "lateral_derecho", "techo", "lunas", "llantas", "otros"
 ]
 
+# Formas de pago aceptadas (docs/company_information.md, "Formas de pago"). Se anota a mano por
+# ahora; cuando haya datáfono esto se rellenará solo (ver docs/roadmap.md).
+PaymentMethod = Literal["efectivo", "bizum", "transferencia", "seguro", "otro"]
+
 
 class ContactMessageCreate(BaseModel):
     name: str = Field(min_length=1, max_length=120)
@@ -218,6 +222,8 @@ class ServiceUpdate(BaseModel):
     claim_number: str | None = Field(default=None, max_length=60)
     insurance_notes: str | None = Field(default=None, max_length=1000)
 
+    payment_method: PaymentMethod | None = None
+
     # Estado inicial del vehículo y daños visibles.
     initial_conditions: list[InitialCondition] | None = None
     initial_conditions_notes: str | None = Field(default=None, max_length=1000)
@@ -245,6 +251,7 @@ class ServiceOut(BaseModel):
     contact_message_id: int | None
     claim_number: str | None
     insurance_notes: str | None
+    payment_method: PaymentMethod | None
     initial_conditions: list[str]
     initial_conditions_notes: str | None
     damages: list[str]

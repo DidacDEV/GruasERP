@@ -17,11 +17,13 @@ export default function CollapsibleSection({ title, subtitle, defaultOpen = fals
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+    <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg">
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="w-full flex items-center justify-between gap-3 px-4 py-4 text-left active:bg-gray-50 dark:active:bg-gray-800"
+        className={`w-full flex items-center justify-between gap-3 px-4 py-4 text-left rounded-t-lg active:bg-gray-50 dark:active:bg-gray-800 ${
+          isOpen ? '' : 'rounded-b-lg'
+        }`}
       >
         <span>
           <span className="block text-base font-semibold text-gray-900 dark:text-white">{title}</span>
@@ -35,7 +37,7 @@ export default function CollapsibleSection({ title, subtitle, defaultOpen = fals
       </button>
 
       {isOpen && (
-        <div className="px-4 pb-4 pt-1 border-t border-gray-200 dark:border-gray-700 space-y-3">{children}</div>
+        <div className="px-4 pb-4 pt-1 border-t border-gray-200 dark:border-gray-700 rounded-b-lg space-y-3">{children}</div>
       )}
     </div>
   );

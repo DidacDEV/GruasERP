@@ -8,10 +8,19 @@ import { API_URL } from '../lib/api';
 export function useAdminApi(authHeader: string, onUnauthorized: () => void) {
   return useCallback(
     async (path: string, options: RequestInit = {}) => {
-      const res = await fetch(`${API_URL}${path}`, {
-        ...options,
-        headers: { Authorization: authHeader, ...(options.headers ?? {}) },
-      });
+      let res: Response;
+      try {
+        res = await fetch(`${API_URL}${path}`, {
+          ...options,
+          headers: { Authorization: authHeader, ...(options.headers ?? {}) },
+        });
+      } catch {
+        // Fallo de red (backend caído, sin conexión...): se trata como una respuesta fallida en
+        // vez de dejar que la excepción se propague sin capturar. Antes esto tumbaba la pantalla
+        // con el overlay de error de Next.js en cada guardado onBlur del panel — un fallo de red
+        // puntual no debería verse como un fallo de la aplicación.
+        return new Response(null, { status: 0, statusText: 'Network error' });
+      }
       if (res.status === 401) {
         onUnauthorized();
         throw new Error('unauthorized');
