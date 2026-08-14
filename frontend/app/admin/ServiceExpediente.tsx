@@ -307,6 +307,18 @@ export default function ServiceExpediente({ service: initialService, authHeader,
     }
   };
 
+  // Desvincula el vehículo elegido por error, sin borrar su registro (sigue disponible para este
+  // u otro servicio del mismo cliente): vuelve a mostrar el buscador en vez de dejar la selección
+  // atascada sin marcha atrás. También limpia el borrador local para no arrastrar datos del
+  // vehículo anterior si a continuación se crea uno nuevo.
+  const unlinkVehicle = async () => {
+    const ok = await patchService({ vehicle_id: null });
+    if (ok) {
+      setVehicleDraft(vehicleToDraft(null));
+      setIsAddingNewVehicle(false);
+    }
+  };
+
   const createVehicleFromDraft = async () => {
     const createRes = await apiFetch('/admin/vehicles', {
       method: 'POST',
@@ -543,6 +555,15 @@ export default function ServiceExpediente({ service: initialService, authHeader,
                   className="text-sm font-medium text-red-600 dark:text-red-400"
                 >
                   ← Elegir uno de los vehículos del cliente
+                </button>
+              )}
+              {service.vehicle && (
+                <button
+                  type="button"
+                  onClick={unlinkVehicle}
+                  className="text-sm font-medium text-red-600 dark:text-red-400"
+                >
+                  ← Cambiar vehículo
                 </button>
               )}
               <label className={labelClass}>

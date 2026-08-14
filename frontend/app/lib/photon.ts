@@ -1,3 +1,5 @@
+import { fetchWithRetry } from './httpRetry';
+
 // Photon (Komoot), gratuito y sin API key: geocodificador basado en los mismos datos de
 // OpenStreetMap que Nominatim, pero diseñado para autocompletado "mientras escribes" (Nominatim
 // no lo está: su política de uso prohíbe explícitamente enviar una consulta por cada pulsación de
@@ -26,10 +28,12 @@ export type PhotonFeature = {
   geometry: { coordinates: [lon: number, lat: number] };
 };
 
+// Lanza si Photon falla del todo (caído, con timeout, o limitando peticiones) en vez de devolver
+// una lista vacía en silencio — así el llamador puede distinguir "sin resultados" de "no se pudo
+// buscar" y, en /api/address-suggestions, reintentar con Nominatim como reserva.
 export async function searchPhoton(query: string): Promise<PhotonFeature[]> {
   const url = `${PHOTON_URL}?limit=8&q=${encodeURIComponent(query)}&lat=${COMPANY_LAT}&lon=${COMPANY_LON}&zoom=${BIAS_ZOOM}`;
-  const response = await fetch(url);
-  if (!response.ok) return [];
+  const response = await fetchWithRetry(url);
   const data = await response.json();
   return data.features ?? [];
 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { buildLabel, PHOTON_REVERSE_URL, PhotonFeature } from '../../lib/photon';
+import { fetchWithRetry } from '../../lib/httpRetry';
 
 // Convierte unas coordenadas (botón "Mi ubicación") en una dirección legible, usando el mismo
 // proveedor (Photon) y la misma función de etiqueta que /api/address-suggestions.
@@ -12,8 +13,10 @@ export async function GET(request: NextRequest) {
   }
 
   const url = `${PHOTON_REVERSE_URL}?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`;
-  const response = await fetch(url);
-  if (!response.ok) {
+  let response: Response;
+  try {
+    response = await fetchWithRetry(url);
+  } catch {
     return NextResponse.json({ error: 'No se pudo consultar la ubicación' }, { status: 502 });
   }
 

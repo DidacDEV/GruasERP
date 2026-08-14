@@ -1,59 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
+import { geocodeOne, GeoSuggestion } from "../../lib/nominatim";
 
-// Servicios públicos gratuitos de OpenStreetMap, sin API key (mismo enfoque que GoogleMapEmbed).
-const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
+// Servicio público gratuito de OSRM, sin API key (mismo enfoque que GoogleMapEmbed).
 const OSRM_URL = "https://router.project-osrm.org/route/v1/driving";
 
-// Nominatim exige un User-Agent identificable para permitir el uso de su API pública.
-const USER_AGENT = "GruasSanferWeb/1.0 (gruassanfer@gmail.com)";
-
-// España peninsular + Baleares: sesgo suave (prioriza, no descarta) para cuando el usuario escribe
-// una dirección sin pasar por el autocompletado (que ya geocodifica con Photon, ver
-// app/api/address-suggestions/route.ts). Este solo se usa como último recurso en el envío del
-// formulario, no en cada pulsación de tecla, así que Nominatim sigue siendo apropiado aquí.
-const SPAIN_VIEWBOX = "-9.5,43.8,4.5,35.9";
-
-type GeocodedAddress = {
-  lat: number;
-  lon: number;
-  label: string;
-};
-
 // El cliente puede mandar ya lat/lon (dirección elegida en el autocompletado) o solo texto
-// (el usuario escribió sin seleccionar ninguna sugerencia).
+// (el usuario escribió sin seleccionar ninguna sugerencia). Geocodificar el texto libre usa
+// Nominatim (lib/nominatim.ts) — solo se llama una vez por envío de formulario, no por tecla, así
+// que no incumple su política de uso (esa la respeta el autocompletado con Photon, ver
+// app/api/address-suggestions/route.ts).
 type AddressInput = {
   label: string;
   lat?: number;
   lon?: number;
 };
 
-async function geocode(address: string): Promise<GeocodedAddress | null> {
-  const url =
-    `${NOMINATIM_URL}?format=json&limit=1&q=${encodeURIComponent(address)}` +
-    `&viewbox=${SPAIN_VIEWBOX}&bounded=0`;
-  const response = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
-
-  if (!response.ok) {
-    return null;
-  }
-
-  const results = await response.json();
-  const match = results[0];
-  if (!match) {
-    return null;
-  }
-
-  return { lat: parseFloat(match.lat), lon: parseFloat(match.lon), label: match.display_name };
-}
-
-async function resolvePoint(input: AddressInput | undefined): Promise<GeocodedAddress | null> {
+async function resolvePoint(input: AddressInput | undefined): Promise<GeoSuggestion | null> {
   if (!input?.label?.trim()) {
     return null;
   }
   if (typeof input.lat === "number" && typeof input.lon === "number") {
     return { lat: input.lat, lon: input.lon, label: input.label };
   }
-  return geocode(input.label);
+  return geocodeOne(input.label);
 }
 
 export async function POST(request: NextRequest) {

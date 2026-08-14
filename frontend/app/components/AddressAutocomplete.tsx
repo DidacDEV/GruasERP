@@ -15,6 +15,11 @@ type Suggestion = {
   lon: number;
 };
 
+type SuggestionsResponse = {
+  suggestions: Suggestion[];
+  providerFailed?: boolean;
+};
+
 type Props = {
   id: string;
   label: string;
@@ -30,6 +35,7 @@ const MIN_QUERY_LENGTH = 3;
 
 export default function AddressAutocomplete({ id, label, placeholder, value, onChange, maxLength, required = true }: Props) {
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
@@ -55,6 +61,7 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
 
     if (query.trim().length < MIN_QUERY_LENGTH) {
       setSuggestions([]);
+      setSearchError(null);
       setIsLoading(false);
       return;
     }
@@ -65,15 +72,24 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
       abortRef.current = controller;
 
       setIsLoading(true);
+      setSearchError(null);
       try {
         const res = await fetch(`/api/address-suggestions?q=${encodeURIComponent(query)}`, {
           signal: controller.signal,
         });
-        const data = await res.json();
+        const data: SuggestionsResponse = await res.json();
         setSuggestions(data.suggestions ?? []);
         setHighlightedIndex(-1);
-      } catch {
-        // Petición cancelada por una más reciente: no hace falta mostrar error.
+        // providerFailed: los dos proveedores de direcciones fallaron (caídos/lentos), distinto de
+        // una búsqueda que sí funcionó pero no encontró nada — el usuario puede seguir escribiendo
+        // la dirección completa a mano, el campo la acepta igual.
+        if (data.providerFailed) {
+          setSearchError('No se ha podido buscar direcciones ahora mismo. Puedes escribir la dirección completa a mano.');
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return; // cancelada por una búsqueda más reciente
+        setSuggestions([]);
+        setSearchError('No se ha podido buscar direcciones ahora mismo. Puedes escribir la dirección completa a mano.');
       } finally {
         setIsLoading(false);
       }
@@ -188,7 +204,7 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
         </p>
       )}
 
-      {isOpen && (isLoading || suggestions.length > 0) && (
+      {isOpen && (isLoading || suggestions.length > 0 || searchError) && (
         <ul
           id={`${id}-suggestions`}
           role="listbox"
@@ -197,7 +213,11 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
           {isLoading && (
             <li className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">Buscando direcciones...</li>
           )}
+          {!isLoading && searchError && (
+            <li className="px-4 py-2 text-sm text-amber-600 dark:text-amber-400">{searchError}</li>
+          )}
           {!isLoading &&
+            !searchError &&
             suggestions.map((suggestion, index) => (
               <li key={`${suggestion.lat}-${suggestion.lon}`}>
                 <button

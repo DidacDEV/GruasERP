@@ -1,11 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { buildLabel, PhotonFeature, searchPhoton } from '../../lib/photon';
+import { GeoSuggestion, searchNominatimFallback } from '../../lib/nominatim';
 
-export type AddressSuggestion = {
-  label: string;
-  lat: number;
-  lon: number;
-};
+export type AddressSuggestion = GeoSuggestion;
 
 // Si la calle + número exactos no dan ningún resultado, reintentamos solo con la calle: es
 // preferible sugerir la calle correcta que no sugerir nada porque el número no está en OpenStreetMap.
@@ -34,6 +31,33 @@ function withoutKmMarker(query: string): { strippedQuery: string; kmText: string
   return { strippedQuery, kmText };
 }
 
+function photonFeaturesToSuggestions(features: PhotonFeature[]): AddressSuggestion[] {
+  return features
+    .map((feature) => {
+      const [lon, lat] = feature.geometry.coordinates;
+      return { label: buildLabel(feature), lat, lon };
+    })
+    .filter((suggestion) => suggestion.label.length > 0);
+}
+
+type SearchOutcome = { results: AddressSuggestion[]; providerFailed: boolean };
+
+// Photon es el proveedor principal (pensado para autocompletado mientras se escribe). Si falla
+// del todo — algo que le pasa de vez en cuando por ser un servicio público gratuito sin SLA —
+// reintentamos con Nominatim antes de rendirnos. Esto solo ocurre cuando Photon ya ha fallado, no
+// en cada pulsación, así que no incumple la política de uso de Nominatim.
+async function search(query: string): Promise<SearchOutcome> {
+  try {
+    return { results: photonFeaturesToSuggestions(await searchPhoton(query)), providerFailed: false };
+  } catch {
+    try {
+      return { results: await searchNominatimFallback(query), providerFailed: false };
+    } catch {
+      return { results: [], providerFailed: true };
+    }
+  }
+}
+
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get('q')?.trim() ?? '';
 
@@ -42,33 +66,35 @@ export async function GET(request: NextRequest) {
   }
 
   const kmSplit = withoutKmMarker(query);
-  let features: PhotonFeature[];
+  let outcome: SearchOutcome;
   let kmSuffix: string | null = null;
 
   if (kmSplit && kmSplit.strippedQuery.length >= 3) {
-    features = await searchPhoton(kmSplit.strippedQuery);
+    outcome = await search(kmSplit.strippedQuery);
     kmSuffix = kmSplit.kmText;
   } else {
-    features = await searchPhoton(query);
+    outcome = await search(query);
   }
 
-  if (features.length === 0 && !kmSuffix) {
+  // No tiene sentido reintentar sin el número si los dos proveedores ya han fallado del todo.
+  if (outcome.results.length === 0 && !kmSuffix && !outcome.providerFailed) {
     const fallbackQuery = withoutTrailingNumber(query);
     if (fallbackQuery) {
-      features = await searchPhoton(fallbackQuery);
+      outcome = await search(fallbackQuery);
     }
   }
 
   const suggestions: AddressSuggestion[] = [];
   const seenLabels = new Set<string>();
-  for (const feature of features) {
-    const baseLabel = buildLabel(feature);
-    const label = kmSuffix ? `${baseLabel}, ${kmSuffix}` : baseLabel;
+  for (const result of outcome.results) {
+    const label = kmSuffix ? `${result.label}, ${kmSuffix}` : result.label;
     if (!label || seenLabels.has(label)) continue;
-    const [lon, lat] = feature.geometry.coordinates;
     seenLabels.add(label);
-    suggestions.push({ label, lat, lon });
+    suggestions.push({ ...result, label });
   }
 
-  return NextResponse.json({ suggestions: suggestions.slice(0, 6) });
+  // providerFailed le dice al frontend que distinga "no se encontró esa dirección" (búsqueda que
+  // funcionó pero sin resultados) de "no se ha podido buscar ahora mismo" (los dos proveedores
+  // fallaron) — antes esa distinción se perdía y ambos casos se veían igual: sin sugerencias.
+  return NextResponse.json({ suggestions: suggestions.slice(0, 6), providerFailed: outcome.providerFailed });
 }

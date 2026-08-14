@@ -1,5 +1,30 @@
 # Changelog
 
+## Reserva de Nominatim para el autocompletado y desvinculación de vehículo en el parte (2026-08-14)
+
+- **Bug corregido: el autocompletado de direcciones fallaba de forma intermitente sin avisar.**
+  `searchPhoton()` (`frontend/app/lib/photon.ts`) no tenía timeout y, si Photon respondía con
+  error, devolvía una lista vacía en silencio; `AddressAutocomplete.tsx` atrapaba cualquier fallo
+  de red en un `catch {}` pensado solo para peticiones canceladas por el debounce. El resultado:
+  un fallo transitorio del único proveedor (la instancia pública gratuita de Photon, sin SLA) se
+  veía exactamente igual que "esa dirección no existe" — sin ninguna pista de que era un problema
+  temporal. Ahora `/api/address-suggestions` reintenta con Nominatim (`frontend/app/lib/nominatim.ts`,
+  nuevo) si Photon falla del todo, y solo si los dos proveedores fallan se lo indica al frontend
+  (`providerFailed`), que entonces muestra un aviso distinto ("No se ha podido buscar direcciones
+  ahora mismo. Puedes escribir la dirección completa a mano.") en vez de una lista vacía
+  indistinguible de "sin resultados". Se añadió también un ayudante compartido
+  (`frontend/app/lib/httpRetry.ts`, timeout de 5s + 1 reintento) usado por Photon y Nominatim, y
+  `/api/route-distance` se refactorizó para reutilizar la geocodificación de Nominatim
+  (`geocodeOne`) en vez de duplicarla.
+- **Bug corregido: elegir el vehículo equivocado en el parte del conductor no tenía marcha atrás.**
+  En `ServiceExpediente.tsx`, la sección "Vehículo" solo mostraba el buscador mientras el servicio
+  no tuviera ninguno vinculado; en cuanto se elegía uno (o se creaba uno nuevo), pasaba a mostrar
+  solo sus campos de edición para siempre. Nuevo botón "← Cambiar vehículo", visible siempre que
+  el servicio ya tenga uno, que lo desvincula (`PATCH` con `vehicle_id: null`, sin borrar el
+  registro del vehículo) y vuelve a mostrar el buscador. Verificado end-to-end en el navegador con
+  un servicio real: desvincular, comprobar que el vehículo seguía disponible en el buscador, y
+  volver a vincularlo.
+
 ## Factura imprimible, pago en el parte del conductor y corrección de varios bugs (2026-08-12)
 
 - **Factura imprimible en PDF**: nueva página `/admin/facturas/[id]` con una vista de factura
