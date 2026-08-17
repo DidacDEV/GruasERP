@@ -1,16 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { FaCalculator } from "react-icons/fa";
 import { services } from "../lib/company";
-
-const serviceImages: Record<string, string> = {
-  "auxilio-en-carretera": "/placeholder-service-1.jpg",
-  "arranque-de-bateria": "/placeholder-service-2.jpg",
-  "cambio-de-ruedas": "/placeholder-service-3.jpg",
-  "transporte-de-vehiculos": "/placeholder-service-4.jpg",
-  "baja-de-vehiculos": "/placeholder-service-5.jpg",
-};
+import ImagePlaceholder from "../components/ImagePlaceholder";
 
 export const metadata: Metadata = {
   title: "Nuestros Servicios - Grúas Sánfer",
@@ -35,13 +27,10 @@ export default function Services() {
                 className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.334rem)] bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow flex flex-col scroll-mt-24"
               >
                 <div className="flex-1 p-6 flex flex-col">
-                  {/* Image placeholder */}
-                  <Image
-                    src={serviceImages[service.slug]}
-                    alt={`${service.title} - ilustración`}
-                    width={800}
-                    height={450}
-                    className="w-full rounded-t-lg"
+                  {/* Foto pendiente de entrega por el propietario */}
+                  <ImagePlaceholder
+                    label={`Foto: ${service.title}`}
+                    className="w-full aspect-video rounded-t-lg"
                   />
 
                   <div className="flex-1 flex flex-col">

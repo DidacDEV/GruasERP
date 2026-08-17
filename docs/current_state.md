@@ -396,9 +396,14 @@ installable as a PWA.
   manual field on the service, see "Factura imprimible..." in `docs/CHANGELOG.md` (2026-08-12)
 
 ### Website content still pending from the owner
-- Replace placeholder images (`/placeholder-*.jpg`) with real photos of the truck and founder once provided
+- Replace placeholder images with real photos of the truck, founder, and the 5 services once
+  provided. As of 2026-08-17, the ones that had a real file use it (`/media/placeholder-*.jpg`
+  for truck/owner/road); the ones with no file at all (plataforma, cuchara, and the 5 service
+  photos in `/services`) render a clean `ImagePlaceholder.tsx` instead of a broken image icon.
 - Name the insurance companies once confirmed (`docs/company_information.md` — "Pendiente de confirmar")
 - Add real customer testimonials to ReviewsCarousel once available
+- Create a GA4 property and set `NEXT_PUBLIC_GA_MEASUREMENT_ID` (see `frontend/.env.example`) to
+  turn on analytics — the cookie-consent banner and the script stay off until this is set.
 
 ### Ongoing, not a separate phase
 Per the roadmap, visual polish, SEO refinement, accessibility (WCAG/ARIA/keyboard nav), and
@@ -731,4 +736,4 @@ proper service report, organized as collapsible mobile-friendly cards instead of
 
 ---
 
-*Last updated: 2026-08-05*
+*Last updated: 2026-08-17*

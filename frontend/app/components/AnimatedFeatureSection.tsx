@@ -15,6 +15,9 @@ export const AnimatedFeatureSection = ({ children, variant = "fade-up" }: Props)
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
+
     const ctx = gsap.context(() => {
       const elements = ref.current?.querySelectorAll(".animate-item") ?? [];
       elements.forEach((el, i) => {

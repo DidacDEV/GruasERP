@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { FaTruck, FaUser, FaHeart, FaShieldAlt, FaBolt, FaHandsHelping, FaWhatsapp } from "react-icons/fa";
-import { Suspense } from "react";
-import AboutUsContent from "./AboutUsContent";
 import ThreeDModelViewer from "@/app/components/ThreeDModelViewer";
+import ImagePlaceholder from "@/app/components/ImagePlaceholder";
+import { AnimatedFeatureSection } from "@/app/components/AnimatedFeatureSection";
 import { company } from "../lib/company";
 
 export const metadata: Metadata = {
@@ -55,7 +55,7 @@ export default function AboutUs() {
                   <div className="absolute inset-0 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center">
                     <div className="text-center text-gray-400 dark:text-gray-500 space-y-3">
                       <div className="w-48 h-48 bg-gray-200 dark:gray-700 rounded-full flex items-center justify-center mb-3">
-                        <Image src="/images/Logo.png" alt="Logo Grúas Sánfer" width={150} height={20} />
+                        <Image src="/images/Logo.png" alt="Logo Grúas Sánfer" width={150} height={150} />
                       </div>
                       <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-200">Nuestro Logo</h3>
                       <p className="text-sm text-gray-500 dark:text-gray-400">Logo oficial de la empresa</p>
@@ -176,12 +176,13 @@ export default function AboutUs() {
                 Nuestra Grúa
               </h2>
 
+              <AnimatedFeatureSection variant="fade-up">
               <div className="photo-grid flex flex-wrap justify-center gap-6">
                 {/* Truck Photo Placeholder */}
-                <div className="relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
+                <div className="animate-item relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
                   <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
                     <Image
-                      src="/placeholder-truck.jpg"
+                      src="/media/placeholder-truck.jpg"
                       alt="Nuestro camión de grúa"
                       width={400}
                       height={300}
@@ -197,10 +198,10 @@ export default function AboutUs() {
                 </div>
 
                 {/* Owner Photo Placeholder */}
-                <div className="relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
+                <div className="animate-item relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
                   <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
                     <Image
-                      src="/placeholder-owner.jpg"
+                      src="/media/placeholder-owner.jpg"
                       alt="Nuestro fundador"
                       width={400}
                       height={300}
@@ -216,14 +217,11 @@ export default function AboutUs() {
                 </div>
 
                 {/* Plataforma Photo Placeholder */}
-                <div className="relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
+                <div className="animate-item relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
                   <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
-                    <Image
-                      src="/placeholder-platform.jpg"
-                      alt="Plataforma de dos pisos"
-                      width={400}
-                      height={300}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    <ImagePlaceholder
+                      label="Foto de la plataforma de dos pisos"
+                      className="w-full h-full"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-transparent to-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
                       <div className="p-4">
@@ -235,14 +233,11 @@ export default function AboutUs() {
                 </div>
 
                 {/* Cuchara Photo Placeholder */}
-                <div className="relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
+                <div className="animate-item relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
                   <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
-                    <Image
-                      src="/placeholder-cuchara.jpg"
-                      alt="Cuchara de remolque"
-                      width={400}
-                      height={300}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    <ImagePlaceholder
+                      label="Foto de la cuchara de remolque"
+                      className="w-full h-full"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-transparent to-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
                       <div className="p-4">
@@ -254,10 +249,10 @@ export default function AboutUs() {
                 </div>
 
                 {/* Road Photo Placeholder */}
-                <div className="relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
+                <div className="animate-item relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
                   <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
                     <Image
-                      src="/placeholder-road.jpg"
+                      src="/media/placeholder-road.jpg"
                       alt="En la carretera"
                       width={400}
                       height={300}
@@ -272,6 +267,7 @@ export default function AboutUs() {
                   </div>
                 </div>
               </div>
+              </AnimatedFeatureSection>
             </div>
           </div>
         </section>
@@ -299,9 +295,10 @@ export default function AboutUs() {
                 Lo que nos mueve
               </h2>
 
+              <AnimatedFeatureSection variant="fade-up">
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {/* Confianza */}
-                <div className="value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
+                <div className="animate-item value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
                     <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
                       <FaShieldAlt className="h-6 w-6 text-red-600 dark:text-red-400"/>
@@ -322,7 +319,7 @@ export default function AboutUs() {
                 </div>
 
                 {/* Profesionalismo */}
-                <div className="value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
+                <div className="animate-item value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
                     <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
                       <FaUser className="h-6 w-6 text-red-600 dark:text-red-400"/>
@@ -343,7 +340,7 @@ export default function AboutUs() {
                 </div>
 
                 {/* Cercanía */}
-                <div className="value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
+                <div className="animate-item value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
                     <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
                       <FaHandsHelping className="h-6 w-6 text-red-600 dark:text-red-400"/>
@@ -364,7 +361,7 @@ export default function AboutUs() {
                 </div>
 
                 {/* Justicia */}
-                <div className="value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
+                <div className="animate-item value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
                     <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
                       <FaHeart className="h-6 w-6 text-red-600 dark:text-red-400"/>
@@ -385,7 +382,7 @@ export default function AboutUs() {
                 </div>
 
                 {/* Pasión */}
-                <div className="value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
+                <div className="animate-item value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
                     <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
                       <FaBolt className="h-6 w-6 text-red-600 dark:text-red-400"/>
@@ -406,7 +403,7 @@ export default function AboutUs() {
                 </div>
 
                 {/* Legado */}
-                <div className="value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
+                <div className="animate-item value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
                     <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
                       <FaTruck className="h-6 w-6 text-red-600 dark:text-red-400"/>
@@ -426,6 +423,7 @@ export default function AboutUs() {
                   </div>
                 </div>
               </div>
+              </AnimatedFeatureSection>
             </div>
           </div>
         </section>
@@ -459,11 +457,6 @@ export default function AboutUs() {
             </div>
           </div>
         </section>
-
-        {/* Animation Wrapper */}
-        <Suspense fallback={<div className="py-8">Cargando animaciones...</div>}>
-          <AboutUsContent />
-        </Suspense>
       </div>
     </div>
   );

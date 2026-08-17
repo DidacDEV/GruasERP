@@ -79,7 +79,24 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
-              5. Sus derechos
+              5. Cookies
+            </h2>
+            <p>
+              Nuestro sitio web solo utiliza cookies de análisis (Google Analytics) para entender
+              cómo se usa la web y mejorarla, y únicamente si usted da su consentimiento expreso
+              en el aviso que se muestra al entrar. Si rechaza las cookies, o simplemente no
+              responde al aviso, no se carga ningún script de analítica ni se instala ninguna
+              cookie. Puede cambiar su decisión en cualquier momento borrando los datos de
+              navegación de este sitio en la configuración de su navegador.
+            </p>
+            <p className="mt-2">
+              No utilizamos cookies publicitarias ni de seguimiento de terceros.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+              6. Sus derechos
             </h2>
             <p>
               Dependiendo de su jurisdicción, usted puede tener ciertos derechos
@@ -90,7 +107,7 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
-              6. Cambios a esta política
+              7. Cambios a esta política
             </h2>
             <p>
               Nos reservamos el derecho de actualizar esta política de privacidad
@@ -101,7 +118,7 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
-              7. Contacto
+              8. Contacto
             </h2>
             <p>
               Si tiene preguntas sobre esta política de privacidad, contáctenos

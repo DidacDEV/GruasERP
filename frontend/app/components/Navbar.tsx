@@ -14,7 +14,7 @@ const Navbar = () => {
     const base = "relative text-lg font-semibold text-gray-800 dark:text-gray-200 hover:text-red-600 transition-colors";
     const active = isActive
       ? "text-red-600 dark:text-red-400 after:content-[''] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-full after:bg-red-600 dark:after:bg-red-400"
-      : "after:content-[''] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-0 after:bg-transparent after:transition-width duration-300";
+      : "after:content-[''] after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-red-600 dark:after:bg-red-400 after:transition-all after:duration-300";
     return (
       <Link
         href={href}

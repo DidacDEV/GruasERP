@@ -57,7 +57,7 @@ body {
 
 /* Focus ring improvements for accessibility */
 :focus-visible {
-  outline: 2px solid hsl(var(--ring));
+  outline: 2px solid #dc2626; /* red-600, matches brand color used for interactive elements */
   outline-offset: 2px;
 }
 
@@ -86,44 +86,37 @@ html {
   }
 }
 
-/* Custom fade-up animation */
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* Fondo con degradado de texto, usado en algunos títulos (p. ej. "Nuestra Historia" en /about-us). */
+.background-gradient-text {
+  background-image: linear-gradient(90deg, #dc2626, #7c3aed);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
 }
 
-.animate-fade-up {
-  animation: fadeUp 0.6s ease-out forwards;
+/* Elementos decorativos flotantes (círculos difuminados en /about-us). Movimiento sutil y lento,
+   no interactivo, así que es seguro dejarlo activo salvo que el usuario pida menos movimiento. */
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+@keyframes floatFast {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+.animate-float-fast {
+  animation: floatFast 4s ease-in-out infinite;
 }
 
-/* Delay utilities */
-.delay-150 {
-  animation-delay: 150ms;
-}
-.delay-300 {
-  animation-delay: 300ms;
-}
-.delay-450 {
-  animation-delay: 450ms;
-}
-.delay-600 {
-  animation-delay: 600ms;
-}
-.delay-750 {
-  animation-delay: 750ms;
-}
-.delay-900 {
-  animation-delay: 900ms;
-}
-.delay-1050 {
-  animation-delay: 1050ms;
-}
-.delay-1200 {
-  animation-delay: 1200ms;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-float-slow,
+  .animate-float-fast {
+    animation: none;
+  }
 }

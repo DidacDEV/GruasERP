@@ -4,6 +4,8 @@ import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import FloatingActionButton from "./components/FloatingActionButton";
+import StructuredData from "./components/StructuredData";
+import Analytics from "./components/Analytics";
 import { company } from "./lib/company";
 
 const geistSans = Geist({
@@ -20,29 +22,20 @@ const description =
   "Grúas Sánfer: auxilio en carretera y transporte de vehículos en Linyola (Lleida). Disponibles 24 horas, 365 días al año, allá donde nos necesites.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(company.domain),
   title: {
     template: `%s | ${company.name}`,
     default: `${company.name} - Auxilio en Carretera y Transporte de Vehículos`,
   },
   description,
-  icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon-16x16.png",
-    apple: "/apple-touch-icon.png",
-  },
+  // El favicon (app/favicon.ico), el icono de iOS (app/apple-icon.tsx) y las imágenes de Open
+  // Graph/Twitter (app/opengraph-image.tsx, app/twitter-image.tsx) se generan por convención de
+  // archivos de Next.js — no hace falta declararlos aquí a mano.
   openGraph: {
     title: `${company.name} - Auxilio en Carretera y Transporte de Vehículos`,
     description,
     url: company.domain,
     siteName: company.name,
-    images: [
-      {
-        url: `${company.domain}/og-image.png`,
-        width: 1200,
-        height: 630,
-        alt: `${company.name} - Servicio de grúas profesional en Linyola (Lleida)`,
-      },
-    ],
     locale: "es_ES",
     type: "website",
   },
@@ -50,7 +43,6 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${company.name} - Auxilio en Carretera y Transporte de Vehículos`,
     description,
-    images: [`${company.domain}/twitter-image.png`],
   },
   keywords: "grúa, auxilio en carretera, transporte de vehículos, cambio de ruedas, arranque de batería, baja de vehículos, Linyola, Lleida, Cataluña",
   authors: [{ name: company.name }],
@@ -74,11 +66,13 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <StructuredData />
         <Navbar />
         <div className="h-16"></div>
         {children}
         <Footer />
         <FloatingActionButton />
+        <Analytics />
       </body>
     </html>
   );

@@ -71,7 +71,7 @@ const Footer = () => {
             <h4 className="font-bold text-white mb-4">Contacto</h4>
             <div className="flex items-start space-x-3">
               <svg className="h-5 w-5 mt-0.5 text-gray-400 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.08 2h3a2 2 0 0 1 2 1.72 12.07 12.07 0 0 0 .78 2.32A12.07 12.07 0 0 0 6 18c0 2.03.57 3.93 1.5 5.48l1.93-.92a2 2 0 0 1 2.44-.69l1.93.92a2 2 0 0 1 2.59-.94c1.13-.59 2.16-1.43 2.86-2.55l-.92-1.93a2 2 0 0 1-.69-2.44l.92-1.93c-1.13-.59-2.16-1.42-2.86-2.55l-.92-1.93a2 2 0 0 1-2.44-.69l-1.93.92a2 2 0 0 1-2.59.94c-1.13.59-2.16 1.43-2.86 2.55l.92 1.93a2 2 0 0 1 .69 2.44l-.92 1.93a2 2 0 0 1 2.44.69l1.93-.92a2 2 0 0 1 2.44-.69z"/>
+                <path fillRule="evenodd" clipRule="evenodd" d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zm1-16a1 1 0 10-2 0v6c0 .265.105.52.293.707l4 4a1 1 0 001.414-1.414L13 11.586V6z"/>
               </svg>
               <div>
                 <p className="text-sm">Horario de atención</p>
@@ -97,10 +97,8 @@ const Footer = () => {
               </div>
             </div>
             <div className="flex items-start space-x-3">
-              <svg className="h-5 w-5 mt-0.5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 12.414a2 2 0 00-2.828 0L7.343 16.657a2 2 0 000 2.828l2.828 2.828a2 2 0 002.828 0l8.486-8.485a2 2 0 000-2.828z"/>
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.414 18.586l3.757-3.757a2 2 0 00-2.828-2.828l-3.757 3.757z"/>
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7.5h5.293a1 1 0 01.707.293l2.414 2.414a1 1 0 01-.293.707V15a3 3 0 01-3 3H6a3 3 0 01-3-3V4.5a3 3 0 013-3h4.293a1 1 0 01.707-.293l1.414-1.414A1 1 0 019.5 3H15a3 3 0 013 3v4.293a1 1 0 01-.293.707l-2.414 2.414A1 1 0 0112.707 14H9a1 1 0 01-1-1V7.5z"/>
+              <svg className="h-5 w-5 mt-0.5 text-gray-400 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                <path fillRule="evenodd" clipRule="evenodd" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/>
               </svg>
               <div>
                 <p className="text-sm">Ubicación</p>

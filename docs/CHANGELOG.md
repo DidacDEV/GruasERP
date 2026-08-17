@@ -1,5 +1,68 @@
 # Changelog
 
+## Pulido del frontend público y mejoras de SEO/RGPD (2026-08-17)
+
+Repaso completo de todas las páginas públicas (se dejó `/admin` fuera a propósito, por privado)
+pidiendo desperfectos, animaciones rotas e inconsistencias — la web la empezó una IA anterior y
+tenía varios fallos que no se veían a simple vista. `npm run lint` y `npm run build` limpios en
+todo momento; cada cambio verificado visualmente con Playwright (desktop y móvil 390px).
+
+- **Imágenes rotas.** `/about-us` apuntaba a `/placeholder-truck.jpg`, `/placeholder-owner.jpg` y
+  `/placeholder-road.jpg` en la raíz de `public/`, pero esos archivos viven en `public/media/`
+  (404/400 reales, confirmados por consola). Corregidas las rutas. Las fotos de la plataforma de
+  dos pisos, la cuchara de remolque, y las 5 fotos de servicio en `/services` no existen todavía
+  como archivo — en vez de dejar el icono de imagen rota, se creó `ImagePlaceholder.tsx` (icono +
+  texto, mismo estilo que el resto del sitio) para usar hasta que el propietario aporte las fotos
+  reales.
+- **Iconos SVG incorrectos.** Varios iconos inline tenían el `path` equivocado o corrupto,
+  probablemente de un copy-paste erróneo: "Teléfono" en `/contact` mostraba un icono de documento,
+  "Horario" un SVG incompleto (sin el círculo del reloj), "Cobertura" solo un óvalo suelto, y en el
+  `Footer` (todas las páginas) "Horario de atención" mostraba un icono de teléfono y "Ubicación"
+  una etiqueta de precio. Todos sustituidos por el icono correcto.
+- **Animaciones rotas o directamente inexistentes.** El subrayado animado del Navbar al pasar el
+  ratón no funcionaba (faltaba el estado `hover` y usaba la clase inválida `transition-width`).
+  El botón del Hero no recibía su animación de entrada porque el `querySelector` que la disparaba
+  ya no coincidía con las clases reales del JSX (arreglado con refs de React). Más grave:
+  `AboutUsContent.tsx` — el componente que en teoría llevaba todas las animaciones de scroll de
+  `/about-us` — era literalmente `return null`, dejando la página totalmente estática. Se eliminó
+  ese archivo muerto y se reutilizó `AnimatedFeatureSection.tsx` (GSAP + ScrollTrigger, ya existía
+  pero solo se usaba en `/presupuestos`) para animar de verdad las cuadrículas de fotos y valores.
+  Las secciones de Inicio (`HowWeWork`, `WhyChooseUs`, `CoverageArea`, `ReviewsCarousel`,
+  `FinalCTA`) usaban una animación CSS `animate-fade-up` que se ejecutaba una sola vez al cargar
+  la página — como están más abajo del scroll, el usuario nunca llegaba a verlas animarse.
+  Sustituidas por el mismo `AnimatedFeatureSection`, con soporte para `prefers-reduced-motion`.
+  Las clases `animate-float-slow`, `animate-float-fast` y `background-gradient-text`, usadas en
+  `/about-us` pero nunca definidas en ningún sitio, se añadieron a `globals.css`.
+- **Accesibilidad: el foco de teclado no se veía en ningún enlace del sitio.** `:focus-visible`
+  usaba `hsl(var(--ring))`, pero `--ring` nunca se definía — el navegador descartaba el `outline`
+  entero por ser inválido. Corregido con un color sólido de marca.
+- **Metadata y SEO.**
+  - `og-image.png`, `twitter-image.png`, `favicon-16x16.png` y `apple-touch-icon.png` estaban
+    referenciados en `layout.tsx` pero no existían como archivo — al compartir el enlace por
+    WhatsApp/redes, la vista previa salía rota. Sustituidos por generación programática con
+    `next/og` (`ImageResponse`) a partir del logo real (`app/opengraph-image.tsx`,
+    `app/twitter-image.tsx`, `app/apple-icon.tsx`, con la lógica compartida en
+    `app/lib/brandOgImage.tsx`), así que no dependen de fotos que aún no existen. Se limpiaron las
+    entradas manuales equivalentes en `metadata.icons`/`openGraph.images`/`twitter.images` y se
+    añadió `metadataBase` (Next avisó de que faltaba durante el build).
+  - Nuevos datos estructurados JSON-LD (`AutomotiveBusiness`, `StructuredData.tsx`) con nombre,
+    dirección, teléfono, horario 24/365 y zona de cobertura, para mejorar la aparición en
+    Google Maps/búsquedas locales.
+  - Página 404 personalizada (`app/not-found.tsx`) con la identidad de marca en vez de la genérica
+    de Next.
+- **Vídeo del Hero.** Fondo con degradado detrás del `<video>` (antes negro liso) para evitar el
+  parpadeo mientras carga o si el navegador bloquea el autoplay; no había forma de extraer un
+  fotograma real del vídeo como "poster" en este entorno (sin `ffmpeg`), así que se optó por un
+  degradado en vez de inventar una imagen que no fuera del vídeo real.
+- **Analítica (Google Analytics 4), tras confirmar con el propietario que quería GA4 en vez de
+  Vercel Analytics.** Como GA4 usa cookies, no se carga hasta que el usuario da su consentimiento
+  explícito: nuevo aviso de cookies (`Analytics.tsx`) con "Aceptar"/"Rechazar", elección recordada
+  en `localStorage`, y el script de `gtag.js` solo se inyecta (`next/script`) si se aceptó. Todo
+  queda inactivo por defecto: si `NEXT_PUBLIC_GA_MEASUREMENT_ID` no está definido en `.env.local`
+  (ver `.env.example`), el componente no renderiza nada — ni aviso ni script — así que no cambia
+  el comportamiento del sitio hasta que el propietario cree su propiedad GA4 y ponga el ID.
+  Añadida una sección "Cookies" a `/privacy-policy` explicando esto.
+
 ## Reserva de Nominatim para el autocompletado y desvinculación de vehículo en el parte (2026-08-14)
 
 - **Bug corregido: el autocompletado de direcciones fallaba de forma intermitente sin avisar.**

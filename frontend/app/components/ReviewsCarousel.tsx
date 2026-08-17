@@ -1,6 +1,7 @@
 import { API_URL } from '../lib/api';
 import ReviewForm from './ReviewForm';
 import ReviewsCarouselClient from './ReviewsCarouselClient';
+import { AnimatedFeatureSection } from './AnimatedFeatureSection';
 
 type Review = {
   id: number;
@@ -25,24 +26,28 @@ const ReviewsCarousel = async () => {
   const reviews = await getPublishedReviews();
 
   return (
-    <section className="py-16 bg-gray-50 dark:bg-gray-900 animate-fade-up delay-900">
+    <section className="py-16 bg-gray-50 dark:bg-gray-900">
       <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
           Qué dicen nuestros clientes
         </h2>
 
-        {reviews.length > 0 ? (
-          <div className="mb-10">
-            <ReviewsCarouselClient reviews={reviews} />
-          </div>
-        ) : (
-          <p className="text-center text-gray-600 dark:text-gray-300 mb-10 max-w-xl mx-auto">
-            Todavía no tenemos reseñas publicadas. Si confías en nosotros para tu próximo servicio,
-            sé el primero en compartir tu experiencia.
-          </p>
-        )}
+        <AnimatedFeatureSection variant="fade-up">
+          <div className="animate-item">
+            {reviews.length > 0 ? (
+              <div className="mb-10">
+                <ReviewsCarouselClient reviews={reviews} />
+              </div>
+            ) : (
+              <p className="text-center text-gray-600 dark:text-gray-300 mb-10 max-w-xl mx-auto">
+                Todavía no tenemos reseñas publicadas. Si confías en nosotros para tu próximo servicio,
+                sé el primero en compartir tu experiencia.
+              </p>
+            )}
 
-        <ReviewForm />
+            <ReviewForm />
+          </div>
+        </AnimatedFeatureSection>
       </div>
     </section>
   );
