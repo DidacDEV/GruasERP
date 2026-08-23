@@ -3,9 +3,13 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import Image from 'next/image';
+import { FaWhatsapp } from 'react-icons/fa';
+import { MdAccessTime } from 'react-icons/md';
+import { company } from '../lib/company';
 
 export default function Hero() {
   const ref = useRef<HTMLDivElement>(null);
+  const badgeRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const descRef = useRef<HTMLParagraphElement>(null);
   const btnContainerRef = useRef<HTMLDivElement>(null);
@@ -13,9 +17,9 @@ export default function Hero() {
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        [titleRef.current, descRef.current, btnContainerRef.current].filter(Boolean) as HTMLElement[],
+        [badgeRef.current, titleRef.current, descRef.current, btnContainerRef.current].filter(Boolean) as HTMLElement[],
         { y: 40, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.8, stagger: 0.2, ease: "power3.out" }
+        { y: 0, opacity: 1, duration: 0.8, stagger: 0.15, ease: "power3.out" }
       );
     }, ref);
     return () => ctx.revert();
@@ -46,24 +50,35 @@ export default function Hero() {
           <Image src="/images/Logo.png" alt="Logo Grúas Sánfer" width={100} height={100} className="h-28 w-28 sm:h-36 sm:w-36 md:h-40 md:w-40 brightness-0 invert" />
         </div>
 
-        <h1 ref={titleRef} className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4 drop-shadow-lg">
+        <div
+          ref={badgeRef}
+          className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 backdrop-blur-sm px-4 py-1.5 text-sm font-semibold"
+        >
+          <MdAccessTime className="h-4 w-4 flex-shrink-0" />
+          24 horas &middot; 365 días &middot; Sin límite de distancia
+        </div>
+
+        <h1 ref={titleRef} className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-3 sm:mb-4 drop-shadow-lg">
           Grúas Sánfer
         </h1>
         <p ref={descRef} className="text-base sm:text-lg mb-6 drop-shadow-sm max-w-2xl">
-          Auxilio en carretera y transporte de vehículos en Linyola (Lleida). 24 horas, 365 días al año: dinos cuándo y dónde lo necesitas, y allí estaremos.
+          Auxilio en carretera y transporte de vehículos en Linyola (Lleida): dinos cuándo y dónde lo necesitas, y allí estaremos.
         </p>
         <div ref={btnContainerRef} className="flex flex-col sm:flex-row gap-4 justify-center w-full sm:w-auto">
           <a
-            href="/services"
-            className="px-6 py-3 bg-white text-gray-900 rounded-lg hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-500"
+            href={company.whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition-colors focus:outline-none focus:ring-2 focus:ring-red-400"
           >
-            Ver Servicios
+            <FaWhatsapp className="h-5 w-5" />
+            Pedir grúa ahora
           </a>
           <a
-            href="/contact"
+            href="/services"
             className="px-6 py-3 border border-white rounded-lg hover:border-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-white"
           >
-            Contáctanos
+            Ver servicios
           </a>
         </div>
       </div>

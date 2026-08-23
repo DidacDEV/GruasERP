@@ -28,7 +28,10 @@ const ReviewsCarousel = async () => {
   return (
     <section className="py-16 bg-gray-50 dark:bg-gray-900">
       <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
+        <p className="font-display text-xs font-bold tracking-[0.14em] uppercase text-red-600 dark:text-red-400 text-center mb-3">
+          Opiniones
+        </p>
+        <h2 className="font-display text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
           Qué dicen nuestros clientes
         </h2>
 

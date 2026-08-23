@@ -5,17 +5,20 @@ import { AnimatedFeatureSection } from "./AnimatedFeatureSection";
 const HowWeWork = () => {
   const steps = [
     {
-      icon: <FaWhatsapp className="h-10 w-10 text-red-600 dark:text-red-400" />,
+      icon: <FaWhatsapp className="h-8 w-8 text-red-600 dark:text-red-400" />,
+      badge: "bg-red-50 dark:bg-red-900/20",
       title: "Nos escribes",
       desc: "WhatsApp, 24/365",
     },
     {
-      icon: <FaMapMarkerAlt className="h-10 w-10 text-green-600 dark:text-green-400" />,
+      icon: <FaMapMarkerAlt className="h-8 w-8 text-green-600 dark:text-green-400" />,
+      badge: "bg-green-50 dark:bg-green-900/20",
       title: "Localizamos tu posición",
       desc: "Usamos GPS para llegar rápido",
     },
     {
-      icon: <FaTruckLoading className="h-10 w-10 text-orange-600 dark:text-orange-400" />,
+      icon: <FaTruckLoading className="h-8 w-8 text-orange-600 dark:text-orange-400" />,
+      badge: "bg-orange-50 dark:bg-orange-900/20",
       title: "Vamos a ayudarte",
       desc: "Servicio rápido y profesional",
     },
@@ -24,17 +27,22 @@ const HowWeWork = () => {
   return (
     <section className="bg-white dark:bg-gray-800 py-16 border-t border-gray-200 dark:border-gray-700">
       <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
+        <p className="font-display text-xs font-bold tracking-[0.14em] uppercase text-red-600 dark:text-red-400 text-center mb-3">
+          El proceso
+        </p>
+        <h2 className="font-display text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
           Cómo trabajamos
         </h2>
         <AnimatedFeatureSection variant="fade-up">
           <div className="flex flex-col sm:flex-row items-center justify-center gap-8">
             {steps.map((step, index) => (
               <React.Fragment key={index}>
-                <div className="animate-item flex flex-col items-center text-center hover:-translate-y-1 hover:scale-105 duration-300">
-                  <div className="flex-shrink-0 mb-4">{step.icon}</div>
+                <div className="animate-item flex flex-col items-center text-center hover:-translate-y-1 duration-300">
+                  <div className={`flex-shrink-0 mb-4 flex h-20 w-20 items-center justify-center rounded-full ${step.badge}`}>
+                    {step.icon}
+                  </div>
                   <div>
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                    <h3 className="font-display text-lg font-bold text-gray-900 dark:text-white">
                       {step.title}
                     </h3>
                     <p className="text-gray-600 dark:text-gray-300">{step.desc}</p>

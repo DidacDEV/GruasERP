@@ -34,6 +34,9 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  /* Fuente de titulares (h1/h2, cifras destacadas): app/layout.tsx carga Archivo
+     y expone --font-archivo; esto genera automáticamente la clase font-display. */
+  --font-display: var(--font-archivo);
 }
 
 @media (prefers-color-scheme: dark) {

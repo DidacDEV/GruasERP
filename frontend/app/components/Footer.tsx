@@ -21,7 +21,7 @@ const Footer = () => {
                 className="h-12 w-12"
               />
               <div>
-                <h3 className="text-xl font-bold text-white">{company.name}</h3>
+                <h3 className="font-display text-xl font-bold text-white">{company.name}</h3>
                 <p className="text-sm">Auxilio en carretera y transporte de vehículos</p>
               </div>
             </div>
