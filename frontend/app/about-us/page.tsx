@@ -279,7 +279,11 @@ export default function AboutUs() {
               {/* Lazy load the 3D model viewer - it will only load when it enters the viewport */}
               <div className="relative">
                 <ThreeDModelViewer
-                  modelPath="/models/grua.glb"
+                  levels={[
+                    { id: "estandar", label: "Estándar", modelPath: "/models/grua.glb" },
+                    { id: "techo", label: "+ Plataforma superior", modelPath: "/models/grua-techo.glb" },
+                    { id: "cuchara", label: "+ Cuchara de remolque", modelPath: "/models/grua-techo-cuchara.glb" },
+                  ]}
                   className="min-h-[500px]"
                 />
               </div>

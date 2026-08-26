@@ -1,5 +1,14 @@
 # Changelog
 
+## Selector de nivel de carga en el visor 3D de la grúa (2026-08-26)
+
+- `ThreeDModelViewer.tsx` (`/about-us`) ahora acepta varias variantes del modelo (`levels`) y
+  muestra un selector para cambiar entre ellas: grúa estándar (ya disponible), con plataforma
+  superior, y con plataforma y cuchara de remolque (estas dos últimas a la espera de que el
+  propietario aporte los `.glb`).
+- Si el archivo de una variante todavía no existe, se muestra un aviso ("Este modelo estará
+  disponible próximamente") en vez de romper el visor.
+
 ## Pulido del frontend público y mejoras de SEO/RGPD (2026-08-17)
 
 Repaso completo de todas las páginas públicas (se dejó `/admin` fuera a propósito, por privado)

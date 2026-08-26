@@ -49,6 +49,60 @@
 
 }
 
+.three-d-model-viewer-levels{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    justify-content:center;
+
+    gap:8px;
+
+    padding:0 16px 20px;
+
+}
+
+.three-d-model-viewer-level-btn{
+
+    padding:8px 16px;
+
+    border-radius:999px;
+
+    border:1px solid #E5E7EB;
+
+    background:white;
+
+    color:#374151;
+
+    font-size:0.85rem;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:background .15s, color .15s, border-color .15s;
+
+}
+
+.three-d-model-viewer-level-btn:hover{
+
+    border-color:#dc2626;
+
+    color:#dc2626;
+
+}
+
+.three-d-model-viewer-level-btn.is-active{
+
+    background:#dc2626;
+
+    border-color:#dc2626;
+
+    color:white;
+
+}
+
 .three-d-model-viewer-canvas{
 
     width:100%;
@@ -58,6 +112,38 @@
     position:relative;
 
     background:white;
+
+}
+
+.three-d-model-viewer-fallback{
+
+    position:absolute;
+
+    inset:0;
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:10px;
+
+    background:linear-gradient(to bottom right, #F3F4F6, #E5E7EB);
+
+    color:#9CA3AF;
+
+    text-align:center;
+
+    padding:24px;
+
+}
+
+.three-d-model-viewer-fallback-icon{
+
+    font-size:28px;
 
 }
 

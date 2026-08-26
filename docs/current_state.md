@@ -734,6 +734,31 @@ proper service report, organized as collapsible mobile-friendly cards instead of
   fresh service through accept → sign → complete, confirming the signature and auto-set
   `end_time` landed in the database. `npm run lint` and `npm run build` both pass.
 
+## Selector de nivel de carga en el visor 3D (2026-08-26)
+
+`ThreeDModelViewer.tsx` (usado en `/about-us`) pasó de recibir un único `modelPath` a recibir
+`levels: ModelLevel[]` — una lista de variantes del modelo (`{ id, label, modelPath }`). Cuando hay
+más de una, el visor muestra un pequeño selector tipo pill sobre el canvas para cambiar entre ellas
+sin recargar la página; con un único nivel se comporta igual que antes (sin selector visible).
+
+- **Motivo**: el propietario quiere enseñar progresivamente cuánta carga soporta la grúa —
+  estándar, con plataforma superior (segundo piso), y con plataforma + cuchara de remolque — pero
+  todavía no ha entregado los archivos `.glb` de las dos últimas variantes.
+- `/about-us` ya pasa los tres niveles (`/models/grua.glb` — existe —, `/models/grua-techo.glb` y
+  `/models/grua-techo-cuchara.glb` — pendientes de que el propietario los añada a
+  `frontend/public/models/`).
+- **Manejo del modelo que aún no existe**: `useGLTF` lanza un error de render si el `.glb` no se
+  encuentra (404). Se capturó con un error boundary de React, pero con un matiz importante: ese
+  boundary vive dentro del árbol de `<Canvas>` de `@react-three/fiber`, que solo entiende objetos de
+  Three.js, no HTML normal — así que en vez de pintar el aviso ahí dentro (lo que rompía todo el
+  visor con "Svg is not part of the THREE namespace"), el boundary solo avisa al componente padre
+  (`onError`) y este pinta el aviso ("Este modelo estará disponible próximamente") como overlay
+  normal de React fuera del `<Canvas>`. El error se limpia automáticamente al cambiar de nivel.
+- Verificado en el navegador con Playwright: los tres botones aparecen, el modelo estándar carga
+  con normalidad, cambiar a un nivel sin archivo muestra el aviso sin romper la página (solo un 404
+  esperado en consola), y volver a "Estándar" recupera el modelo correctamente. `npm run lint` y
+  `npm run build` limpios.
+
 ---
 
-*Last updated: 2026-08-17*
+*Last updated: 2026-08-26*

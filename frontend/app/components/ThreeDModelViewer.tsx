@@ -1,18 +1,25 @@
 'use client';
 
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { Component, Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import {
   OrbitControls,
   Environment,
-  Center,
   useGLTF,
 } from '@react-three/drei';
+import { FaTruckLoading } from 'react-icons/fa';
 
 import './ThreeDModelViewer.css';
 
-interface Props {
+// Una variante del modelo 3D (p. ej. grúa estándar, con techo, con techo y cuchara).
+export interface ModelLevel {
+  id: string;
+  label: string;
   modelPath: string;
+}
+
+interface Props {
+  levels: ModelLevel[];
   title?: string;
   description?: string;
   className?: string;
@@ -29,16 +36,60 @@ function Model({ modelPath }: { modelPath: string }) {
   );
 }
 
+// Algunos modelos (techo, cuchara) todavía no se han entregado. Si el archivo
+// .glb no existe, useGLTF lanza un error durante el render: lo capturamos aquí
+// y avisamos al padre con `onError` en vez de romper el visor entero. No
+// renderizamos ningún aviso aquí dentro: este boundary vive dentro del
+// <Canvas> de react-three-fiber, que solo entiende objetos de Three.js, no
+// HTML normal.
+class ModelErrorBoundary extends Component<
+  { modelPath: string; onError: () => void; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError();
+  }
+
+  componentDidUpdate(prevProps: { modelPath: string }) {
+    if (prevProps.modelPath !== this.props.modelPath && this.state.hasError) {
+      this.setState({ hasError: false });
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return null;
+    }
+
+    return this.props.children;
+  }
+}
+
 export default function ThreeDModelViewer({
-  modelPath,
+  levels,
   title = 'Nuestra Grúa en 3D',
   description = 'Explora nuestro modelo 3D desde todos los ángulos.',
   className = '',
   style = {},
 }: Props) {
   const [visible, setVisible] = useState(false);
+  const [selectedLevelId, setSelectedLevelId] = useState(levels[0].id);
+  const [modelError, setModelError] = useState(false);
+  const selectedLevel =
+    levels.find((level) => level.id === selectedLevelId) ?? levels[0];
 
   const ref = useRef<HTMLDivElement>(null);
+
+  const handleSelectLevel = (levelId: string) => {
+    setModelError(false);
+    setSelectedLevelId(levelId);
+  };
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -72,6 +123,24 @@ export default function ThreeDModelViewer({
         </p>
       </div>
 
+      {levels.length > 1 && (
+        <div className="three-d-model-viewer-levels" role="group" aria-label="Nivel de carga de la grúa">
+          {levels.map((level) => (
+            <button
+              key={level.id}
+              type="button"
+              onClick={() => handleSelectLevel(level.id)}
+              className={`three-d-model-viewer-level-btn ${
+                level.id === selectedLevelId ? 'is-active' : ''
+              }`}
+              aria-pressed={level.id === selectedLevelId}
+            >
+              {level.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="three-d-model-viewer-canvas">
         {visible ? (
           <Canvas
@@ -104,9 +173,17 @@ export default function ThreeDModelViewer({
 
             <Environment preset="city" />
 
-            <Suspense fallback={null}>
-              <Model modelPath={modelPath} />
-            </Suspense>
+            <ModelErrorBoundary
+              modelPath={selectedLevel.modelPath}
+              onError={() => setModelError(true)}
+            >
+              <Suspense fallback={null}>
+                <Model
+                  key={selectedLevel.modelPath}
+                  modelPath={selectedLevel.modelPath}
+                />
+              </Suspense>
+            </ModelErrorBoundary>
 
             {/* Controles */}
 
@@ -143,6 +220,13 @@ export default function ThreeDModelViewer({
         ) : (
           <div className="viewer-loading">
             Cargando modelo 3D...
+          </div>
+        )}
+
+        {modelError && (
+          <div className="three-d-model-viewer-fallback">
+            <FaTruckLoading className="three-d-model-viewer-fallback-icon" />
+            <span>Este modelo estará disponible próximamente.</span>
           </div>
         )}
       </div>
