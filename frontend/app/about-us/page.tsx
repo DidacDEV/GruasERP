@@ -1,10 +1,22 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { FaTruck, FaUser, FaHeart, FaShieldAlt, FaBolt, FaHandsHelping, FaWhatsapp } from "react-icons/fa";
+import { FaTruck, FaUser, FaHeart, FaShieldAlt, FaBolt, FaHandsHelping, FaWhatsapp, FaPaw } from "react-icons/fa";
 import ThreeDModelViewer from "@/app/components/ThreeDModelViewer";
 import ImagePlaceholder from "@/app/components/ImagePlaceholder";
 import { AnimatedFeatureSection } from "@/app/components/AnimatedFeatureSection";
 import { company } from "../lib/company";
+
+// Kicker rojo en mayúsculas + título, mismo patrón que WhyChooseUs.tsx, reutilizado en todas las
+// cabeceras de sección de esta página para mantener coherencia visual con el resto del sitio.
+function SectionHeading({ kicker, title }: { kicker: string; title: string }) {
+  return (
+    <div className="text-center">
+      <p className="font-display text-xs font-bold tracking-[0.14em] uppercase text-red-600 dark:text-red-400 mb-3">
+        {kicker}
+      </p>
+      <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4">{title}</h2>
+    </div>
+  );
+}
 
 export const metadata: Metadata = {
   title: "Sobre Nosotros - Grúas Sánfer",
@@ -15,12 +27,6 @@ export const metadata: Metadata = {
 export default function AboutUs() {
   return (
     <div className="min-h-[calc(100vh-4rem)] relative overflow-hidden">
-      {/* Background gradient accents */}
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-gradient-to-br from-red-50 to-indigo-50/20"></div>
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%20viewBox=%220%200%20100%20100%22><path d=%22M0,0 L100,100 L0,100 Z%22 fill=%22%23ef4444%22 opacity=%220.03%22/><path d=%22M30,0 L70,100 L30,100 Z%22 fill=%22%238b5cf6%22 opacity=%220.02%22/><path d=%22M70,0 L30,100 L70,100 Z%22 fill=%22%2310b981%22 opacity=%220.02%22/></svg>') repeat"></div>
-      </div>
-
       <div className="relative z-10">
         {/* Hero Section */}
         <section className="relative py-24 sm:py-28">
@@ -46,30 +52,20 @@ export default function AboutUs() {
                   <span className="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-full text-sm font-medium text-gray-800 dark:text-gray-200 shadow-sm hover:bg-white/80 dark:hover:bg-gray-800/60 transition-all">
                     <FaShieldAlt className="mr-2 h-4 w-4 text-emerald-500"/> Cobertura sin límites
                   </span>
+                  <span className="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-full text-sm font-medium text-gray-800 dark:text-gray-200 shadow-sm hover:bg-white/80 dark:hover:bg-gray-800/60 transition-all">
+                    <FaPaw className="mr-2 h-4 w-4 text-red-600"/> Apta para mascotas · 2 acompañantes
+                  </span>
                 </div>
               </div>
 
-              {/* Image Placeholder */}
-              <div className="relative hero-image-placeholder group self-center">
+              {/* Image Placeholder: sin foto real todavía, mismo componente honesto que /services */}
+              <div className="relative hero-image-placeholder self-center">
                 <div className="aspect-4/3 w-full rounded-2xl overflow-hidden shadow-2xl ring-1 ring-inset ring-gray-200 dark:ring-gray-700/50">
-                  <div className="absolute inset-0 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center">
-                    <div className="text-center text-gray-400 dark:text-gray-500 space-y-3">
-                      <div className="w-48 h-48 bg-gray-200 dark:gray-700 rounded-full flex items-center justify-center mb-3">
-                        <Image src="/images/Logo.png" alt="Logo Grúas Sánfer" width={150} height={150} />
-                      </div>
-                      <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-200">Nuestro Logo</h3>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">Logo oficial de la empresa</p>
-                    </div>
-                  </div>
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/50 flex items-center justify-center">
-                    <button className="px-6 py-3 bg-white/90 hover:bg-white/95 text-gray-900 dark:text-white font-medium rounded-lg transition-all flex items-center gap-2">
-                      <FaUser className="h-5 w-5 mr-2"/> Ver foto del propietario
-                    </button>
-                  </div>
+                  <ImagePlaceholder label="Jorge y la grúa — foto próximamente" className="w-full h-full" />
                 </div>
 
                 {/* Floating decorative elements */}
-                <div className="absolute -top-8 -left-8 w-16 h-16 bg-purple-500/10 rounded-full blur-3xl animate-float-slow"></div>
+                <div className="absolute -top-8 -left-8 w-16 h-16 bg-red-500/10 rounded-full blur-3xl animate-float-slow"></div>
                 <div className="absolute bottom-6 right-6 w-12 h-12 bg-red-500/10 rounded-full blur-md animate-float-fast"></div>
               </div>
             </div>
@@ -80,11 +76,9 @@ export default function AboutUs() {
         <section className="story-section py-20">
           <div className="content-constrained">
             <div className="story-content space-y-8">
-              <div className="text-center">
-                <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4 background-gradient-text">
-                    Nuestra Historia
-                </h2>
-                <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+              <div>
+                <SectionHeading kicker="Quiénes somos" title="Nuestra Historia" />
+                <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto text-center">
                   Grúas Sánfer fue fundada por {company.founder}, un apasionado y conocedor del
                   mundo del motor que decidió crear una empresa especializada en servicios de grúa.
                 </p>
@@ -162,6 +156,19 @@ export default function AboutUs() {
                       </p>
                     </div>
                   </div>
+
+                  <div className="flex items-start space-x-3">
+                    <div className="flex-shrink-0 h-8 w-8 bg-red-100 text-red-600 rounded-full flex items-center justify-center mt-0.5">
+                      <FaPaw className="h-4 w-4"/>
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-gray-900 dark:text-white">Viaja con toda la familia</h3>
+                      <p className="text-gray-600 dark:text-gray-300 text-sm">
+                        Cabina pet friendly, con espacio para hasta 2 acompañantes además del
+                        conductor. Tu mascota también es bienvenida.
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -172,22 +179,14 @@ export default function AboutUs() {
         <section className="photos-section py-20">
           <div className="content-constrained">
             <div className="space-y-8">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white text-center mb-6">
-                Nuestra Grúa
-              </h2>
+              <SectionHeading kicker="La grúa" title="Nuestra Grúa" />
 
               <AnimatedFeatureSection variant="fade-up">
               <div className="photo-grid flex flex-wrap justify-center gap-6">
                 {/* Truck Photo Placeholder */}
                 <div className="animate-item relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
                   <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
-                    <Image
-                      src="/media/placeholder-truck.jpg"
-                      alt="Nuestro camión de grúa"
-                      width={400}
-                      height={300}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
+                    <ImagePlaceholder label="Foto de nuestro camión" className="w-full h-full" />
                     <div className="absolute inset-0 bg-gradient-to-t from-transparent to-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
                       <div className="p-4">
                         <h3 className="text-white font-semibold mb-1">Nuestro Camión</h3>
@@ -200,13 +199,7 @@ export default function AboutUs() {
                 {/* Owner Photo Placeholder */}
                 <div className="animate-item relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
                   <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
-                    <Image
-                      src="/media/placeholder-owner.jpg"
-                      alt="Nuestro fundador"
-                      width={400}
-                      height={300}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
+                    <ImagePlaceholder label="Foto del fundador" className="w-full h-full" />
                     <div className="absolute inset-0 bg-gradient-to-t from-transparent to-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
                       <div className="p-4">
                         <h3 className="text-white font-semibold mb-1">Fundador</h3>
@@ -251,13 +244,7 @@ export default function AboutUs() {
                 {/* Road Photo Placeholder */}
                 <div className="animate-item relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
                   <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
-                    <Image
-                      src="/media/placeholder-road.jpg"
-                      alt="En la carretera"
-                      width={400}
-                      height={300}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
+                    <ImagePlaceholder label="Foto en carretera" className="w-full h-full" />
                     <div className="absolute inset-0 bg-gradient-to-t from-transparent to-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
                       <div className="p-4">
                         <h3 className="text-white font-semibold mb-1">En la Carretera</h3>
@@ -279,6 +266,8 @@ export default function AboutUs() {
               {/* Lazy load the 3D model viewer - it will only load when it enters the viewport */}
               <div className="relative">
                 <ThreeDModelViewer
+                  title="Así es nuestra grúa"
+                  description="Explora nuestro modelo 3D desde todos los ángulos. Además de la capacidad de carga, la cabina es apta para mascotas y admite hasta 2 acompañantes además del conductor."
                   levels={[
                     { id: "estandar", label: "Estándar", modelPath: "/models/grua.glb" },
                     { id: "techo", label: "+ Plataforma superior", modelPath: "/models/grua-techo.glb" },
@@ -295,9 +284,7 @@ export default function AboutUs() {
         <section className="values-section py-20">
           <div className="content-constrained">
             <div className="values-content space-y-8">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white text-center mb-6">
-                Lo que nos mueve
-              </h2>
+              <SectionHeading kicker="Nuestros valores" title="Lo que nos mueve" />
 
               <AnimatedFeatureSection variant="fade-up">
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

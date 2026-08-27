@@ -280,13 +280,16 @@ def update_service(db: Session, service_id: int, data: schemas.ServiceUpdate) ->
     return db.scalar(_service_query().where(models.Service.id == service.id))
 
 
-def delete_service(db: Session, service_id: int) -> bool:
+def delete_service(db: Session, service_id: int) -> list[str] | None:
+    """Borra el servicio y devuelve los nombres de archivo de sus documentos/fotos en disco,
+    para que el router los borre también (si no, quedan huérfanos en `uploads/`)."""
     service = db.get(models.Service, service_id)
     if service is None:
-        return False
+        return None
+    stored_filenames = [document.stored_filename for document in service.documents]
     db.delete(service)
     db.commit()
-    return True
+    return stored_filenames
 
 
 # Documents

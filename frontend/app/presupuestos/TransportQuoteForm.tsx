@@ -19,12 +19,17 @@ export default function TransportQuoteForm() {
   const [destination, setDestination] = useState<SelectedAddress>(EMPTY_ADDRESS);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Se activa cuando el sistema de direcciones (autocompletado + geocodificación de respaldo) no
+  // reconoce lo escrito: no bloquea al cliente, le deja pedir el presupuesto igualmente por
+  // WhatsApp con la dirección tal cual la escribió, para que Grúas Sánfer la valore a mano.
+  const [addressNotFound, setAddressNotFound] = useState(false);
   const [result, setResult] = useState<QuoteResult | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
+    setAddressNotFound(false);
     setResult(null);
 
     try {
@@ -37,7 +42,11 @@ export default function TransportQuoteForm() {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.error ?? 'No se pudo calcular el presupuesto.');
+        if (response.status === 404) {
+          setAddressNotFound(true);
+        } else {
+          setError(data.error ?? 'No se pudo calcular el presupuesto.');
+        }
         return;
       }
 
@@ -91,6 +100,27 @@ export default function TransportQuoteForm() {
       {error && (
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-md p-4 text-red-800 dark:text-red-300">
           {error}
+        </div>
+      )}
+
+      {addressNotFound && (
+        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-md p-4 space-y-3">
+          <p className="text-amber-800 dark:text-amber-300">
+            No hemos podido localizar automáticamente alguna de las direcciones para calcular el
+            precio, pero puedes seguir escribiéndola tal cual la conoces (un punto kilométrico, un
+            paraje, una nave sin número...). Pídenos el presupuesto por WhatsApp y te lo confirmamos
+            a mano.
+          </p>
+          <a
+            href={`${company.whatsappHref}?text=${encodeURIComponent(
+              `Hola, quiero pedir presupuesto de transporte de vehículo.\nRecogida: ${origin.label}\nEntrega: ${destination.label}`
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 transition-colors"
+          >
+            <FaWhatsapp className="h-4 w-4" /> Pedir presupuesto por WhatsApp
+          </a>
         </div>
       )}
 

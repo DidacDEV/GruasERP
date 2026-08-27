@@ -1,5 +1,74 @@
 # Changelog
 
+## Rediseño de /about-us: fuera el degradado morado, fotos honestas y pet friendly destacado (2026-08-27)
+
+El propietario pidió repasar `/about-us` a fondo: no le gustaba el título con degradado rosa-lila
+de "Nuestra Historia" y no entendía por qué unas fotos concretas (camión, fundador, carretera)
+aparecían como si fueran reales. Investigando se confirmó el motivo: esas 3 no eran fotos reales,
+sino cajas grises de ~3 KB generadas por `create-placeholders.js` (texto "Disponible pronto")
+mostradas con `<Image>` y un caption al hover como si lo fueran, mientras las otras 2 fotos de la
+misma sección (plataforma, cuchara) sí usaban el placeholder honesto `ImagePlaceholder.tsx` — una
+inconsistencia real, no solo de gusto. Además, `.background-gradient-text` (rojo→violeta `#7c3aed`)
+y varios acentos morado/índigo/verde solo existían en esta página; el resto del sitio es
+estrictamente rojo/gris/blanco.
+
+- **Paleta alineada con el resto del sitio.** Eliminada `.background-gradient-text` de
+  `globals.css` (huérfana tras este cambio) y el fondo con degradado índigo + patrón SVG
+  tricolor del hero. Todas las cabeceras de sección ahora usan un componente `SectionHeading`
+  local (kicker rojo en mayúsculas + `h2`), el mismo patrón que ya usaba `WhyChooseUs.tsx` en la
+  home — antes solo "Nuestra Historia" llevaba el degradado morado, el resto de títulos no tenía
+  un tratamiento consistente entre sí.
+- **Las 5 fotos de "Nuestra Grúa" ahora son consistentes**: las 3 que fingían ser reales
+  (camión, fundador, carretera) pasan a `ImagePlaceholder.tsx`, igual que plataforma y cuchara.
+  Cuando el propietario entregue las fotos reales, cambiar un tile de `ImagePlaceholder` a
+  `<Image>` es un cambio de una línea (mismo patrón que `/services`).
+- **Hero honesto**: el círculo con el logo de la empresa y un botón "Ver foto del propietario" que
+  no llevaba a ninguna foto real fue sustituido por el mismo `ImagePlaceholder.tsx`, con etiqueta
+  "Jorge y la grúa — foto próximamente" y sin la interacción hover que prometía algo inexistente.
+- **Pet friendly destacado en 3 sitios**: nueva insignia en el hero ("Apta para mascotas · 2
+  acompañantes"), nuevo 4º punto en "Nuestro Compromiso" ("Viaja con toda la familia"), y en la
+  descripción del visor 3D (reutilizando sus props `title`/`description` en vez de añadir una
+  cabecera duplicada encima).
+- Contenido que se mantiene igual, tal como pidió el propietario: la cita de "Nuestra Historia",
+  "Nuestra Filosofía", los 6 "Valores" y el visor 3D con sus 3 niveles de carga — solo cambia el
+  tratamiento visual, no el texto ni la funcionalidad.
+
+Verificado con Playwright en escritorio (1440px) y móvil (390px): sin morado/índigo/verde
+restante, las 5 fotos con el mismo estilo, la insignia pet friendly visible en los 3 sitios, sin
+errores de consola. `npm run lint` y `npm run build` limpios.
+
+## Cuatro correcciones sueltas: cabina pet friendly, fotos huérfanas, direcciones libres y teclados numéricos (2026-08-27)
+
+- **Cabina pet friendly, 2 acompañantes.** Dato nuevo del propietario, añadido a
+  `docs/company_information.md` ("Vehículos → Cabina") y a la lista `includes` de
+  "Transporte de vehículos" en `frontend/app/lib/company.ts`, por lo que aparece automáticamente en
+  `/services` (sección "Qué incluye" de esa tarjeta).
+- **Fotos huérfanas al borrar un servicio.** `DELETE /admin/services/{id}` borraba la fila de la
+  base de datos (con cascada a `documents`) pero nunca los ficheros físicos en
+  `backend/uploads/` — quedaban huérfanos en disco. `crud.delete_service` ahora devuelve los
+  `stored_filename` de los documentos del servicio antes de borrarlo, y el router
+  (`app/routers/services.py`) los borra de disco con `storage.delete_upload`, igual que ya hacía
+  `DELETE /admin/services/documents/{id}` para un documento suelto.
+- **Direcciones que el geocodificador no reconoce.** La calculadora de presupuestos
+  (`/presupuestos`) dejaba al cliente sin salida cuando escribía una dirección sin seleccionar
+  sugerencia y esa dirección no era geocodificable (`/api/route-distance` devolvía 404): solo veía
+  un error, sin forma de continuar. `TransportQuoteForm.tsx` ahora detecta ese 404 concreto y, en
+  vez de un callejón sin salida, ofrece pedir el presupuesto por WhatsApp con las direcciones tal
+  cual las escribió, para que Grúas Sánfer las valore a mano. El resto de formularios (`ContactForm`,
+  el formulario de servicio en `/admin`, la ficha de cliente) ya aceptaban texto libre sin
+  geocodificar — no necesitaban cambios.
+- **Teclado numérico en campos de solo números.** Los campos de teléfono sin `type="tel"`
+  (`DriversSection.tsx`, `CustomerQuickCreateModal.tsx`, `CustomersSection.tsx`) lo ganaron, más un
+  nuevo `sanitizePhoneInput()` (`frontend/app/lib/phone.ts`) que filtra al vuelo cualquier carácter
+  que no sea dígito, espacio o un "+" inicial — aplicado también al teléfono ya existente en
+  `ContactForm.tsx` y `ServiceExpediente.tsx`. Los campos numéricos con `type="number"` (kilómetros,
+  precio, importe de factura) ya restringían la entrada pero les faltaba `inputMode` para forzar el
+  teclado numérico en móvil: `inputMode="numeric"` para kilómetros (enteros) e
+  `inputMode="decimal"` para precio/importe (admiten céntimos).
+
+`npm run lint` y `npm run build` limpios; `python -m py_compile` sobre los ficheros de backend
+modificados sin errores.
+
 ## Selector de nivel de carga en el visor 3D de la grúa (2026-08-26)
 
 - `ThreeDModelViewer.tsx` (`/about-us`) ahora acepta varias variantes del modelo (`levels`) y

@@ -759,6 +759,26 @@ sin recargar la página; con un único nivel se comporta igual que antes (sin se
   esperado en consola), y volver a "Estándar" recupera el modelo correctamente. `npm run lint` y
   `npm run build` limpios.
 
+## Rediseño de /about-us (2026-08-27)
+
+Ver el detalle completo en `docs/CHANGELOG.md` (misma fecha). Resumen: se quitó el degradado
+rojo-violeta y los acentos morado/índigo/verde que solo existían en esta página (fuera de la
+paleta roja/gris del resto del sitio); las 5 fotos de "Nuestra Grúa" y la del hero ahora usan de
+forma consistente el placeholder honesto `ImagePlaceholder.tsx` en vez de mezclar cajas grises
+generadas con `create-placeholders.js` disfrazadas de fotos reales; y se destaca que la cabina es
+pet friendly (2 acompañantes además del conductor) en el hero, en "Nuestro Compromiso" y junto al
+visor 3D.
+
+## Cuatro correcciones sueltas (2026-08-27)
+
+Ver el detalle completo en `docs/CHANGELOG.md` (misma fecha). Resumen: cabina de la grúa marcada
+como pet friendly con espacio para 2 acompañantes (dato nuevo del propietario, en
+`docs/company_information.md` y `frontend/app/lib/company.ts`); `DELETE /admin/services/{id}` ya
+borra también las fotos/documentos del servicio en `backend/uploads/` (antes quedaban huérfanas);
+la calculadora de presupuestos ya no bloquea al cliente cuando su dirección no es geocodificable,
+le ofrece pedirlo por WhatsApp en su lugar; y los campos de teléfono/importe/kilómetros en toda la
+web fuerzan teclado numérico en móvil y filtran caracteres no numéricos al escribir.
+
 ---
 
-*Last updated: 2026-08-26*
+*Last updated: 2026-08-27*

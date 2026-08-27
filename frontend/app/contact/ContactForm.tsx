@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { API_URL } from '../lib/api';
 import AddressAutocomplete, { type SelectedAddress } from '../components/AddressAutocomplete';
+import { sanitizePhoneInput } from '../lib/phone';
 
 // Debe coincidir con Field(max_length=...) en backend/app/schemas.py (ContactMessageCreate.location).
 const LOCATION_MAX_LENGTH = 500;
@@ -36,7 +37,8 @@ export default function ContactForm() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    const nextValue = name === 'phone' ? sanitizePhoneInput(value) : value;
+    setFormData(prev => ({ ...prev, [name]: nextValue }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -126,6 +128,7 @@ export default function ContactForm() {
             </label>
             <input
               type="tel"
+              inputMode="tel"
               id="phone"
               name="phone"
               value={formData.phone}

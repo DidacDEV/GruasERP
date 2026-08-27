@@ -122,6 +122,7 @@ export default function InvoicesSection({ authHeader, onUnauthorized }: Props) {
         </select>
         <input
           type="number"
+          inputMode="decimal"
           min="0"
           step="0.01"
           required

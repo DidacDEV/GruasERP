@@ -43,8 +43,11 @@ def update_service(
 
 @router.delete("/{service_id}", status_code=204)
 def delete_service(service_id: int, db: Session = Depends(get_db)) -> Response:
-    if not crud.delete_service(db, service_id):
+    stored_filenames = crud.delete_service(db, service_id)
+    if stored_filenames is None:
         raise HTTPException(status_code=404, detail="Servicio no encontrado")
+    for stored_filename in stored_filenames:
+        storage.delete_upload(stored_filename)
     return Response(status_code=204)
 
 

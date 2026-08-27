@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { FaTrash } from 'react-icons/fa';
 import AddressAutocomplete, { type SelectedAddress } from '../components/AddressAutocomplete';
 import { normalize } from '../lib/text';
+import { sanitizePhoneInput } from '../lib/phone';
 import { useAdminApi } from './useAdminApi';
 
 export type Customer = {
@@ -100,10 +101,12 @@ export default function CustomersSection({ authHeader, onUnauthorized }: Props) 
             className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm"
           />
           <input
+            type="tel"
+            inputMode="tel"
             required
             placeholder="Teléfono"
             value={form.phone}
-            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            onChange={(e) => setForm({ ...form, phone: sanitizePhoneInput(e.target.value) })}
             className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm"
           />
           <input

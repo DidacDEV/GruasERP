@@ -304,6 +304,7 @@ function ClienteProfile({
                 Kilómetros
                 <input
                   type="number"
+                  inputMode="numeric"
                   min="0"
                   defaultValue={vehicle.mileage_km ?? ''}
                   onBlur={(e) => saveVehicleField(vehicle, 'mileage_km', e.target.value)}

@@ -33,7 +33,7 @@ export const company = {
 // Tarifas usadas por la calculadora de presupuestos.
 // Provisional: el propietario todavía no ha confirmado el precio por km, ajustar aquí cuando lo haga.
 export const pricing = {
-  transportPricePerKm: 1.5, // €/km
+  transportPricePerKm: 0.9, // €/km
 } as const;
 
 export type ServiceInfo = {
@@ -89,6 +89,7 @@ export const services: ServiceInfo[] = [
       "Automóviles, 4x4, motos, quads, furgonetas, furgones y maquinaria",
       "Hasta 3 vehículos simultáneos (2 en plataforma + 1 en cuchara)",
       "Hasta 7 metros de longitud y 3.500 kg en orden de marcha",
+      "Cabina pet friendly, con espacio para hasta 2 acompañantes además del conductor",
     ],
   },
   {

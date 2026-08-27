@@ -176,6 +176,11 @@ Puede transportar simultáneamente:
 - Dos vehículos sobre la plataforma.
 - Un tercer vehículo remolcado mediante la cuchara.
 
+## Cabina
+
+- Apta para mascotas (pet friendly).
+- Caben hasta 2 acompañantes además del conductor.
+
 ---
 
 # Disponibilidad

@@ -260,6 +260,7 @@ export default function ServicesSection({ authHeader, onUnauthorized }: Props) {
           </select>
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="0.01"
             placeholder="Precio € (opcional)"
@@ -386,6 +387,7 @@ export default function ServicesSection({ authHeader, onUnauthorized }: Props) {
                       Precio €
                       <input
                         type="number"
+                        inputMode="decimal"
                         min="0"
                         step="0.01"
                         defaultValue={service.price ?? ''}

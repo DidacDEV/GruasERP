@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { FaTrash } from 'react-icons/fa';
+import { sanitizePhoneInput } from '../lib/phone';
 import { useAdminApi } from './useAdminApi';
 
 export type Driver = {
@@ -94,10 +95,12 @@ export default function DriversSection({ authHeader, onUnauthorized }: Props) {
           className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm"
         />
         <input
+          type="tel"
+          inputMode="tel"
           required
           placeholder="Teléfono"
           value={form.phone}
-          onChange={(e) => setForm({ ...form, phone: e.target.value })}
+          onChange={(e) => setForm({ ...form, phone: sanitizePhoneInput(e.target.value) })}
           className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm"
         />
         <button type="submit" className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">

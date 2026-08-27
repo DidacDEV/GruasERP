@@ -5,6 +5,7 @@ import { FaArrowLeft, FaCamera, FaMapMarkedAlt, FaTrash } from 'react-icons/fa';
 import SearchSelect from '../components/SearchSelect';
 import { API_URL } from '../lib/api';
 import { services as serviceCatalog } from '../lib/company';
+import { sanitizePhoneInput } from '../lib/phone';
 import CollapsibleSection from './CollapsibleSection';
 import SignaturePad from './SignaturePad';
 import { useAdminApi } from './useAdminApi';
@@ -455,7 +456,11 @@ export default function ServiceExpediente({ service: initialService, authHeader,
             Teléfono
             <input
               type="tel"
+              inputMode="tel"
               defaultValue={service.customer.phone}
+              onChange={(e) => {
+                e.target.value = sanitizePhoneInput(e.target.value);
+              }}
               onBlur={(e) => patchCustomer({ phone: e.target.value })}
               className={`${inputClass} mt-1`}
             />
@@ -614,6 +619,7 @@ export default function ServiceExpediente({ service: initialService, authHeader,
                 Kilómetros
                 <input
                   type="number"
+                  inputMode="numeric"
                   min="0"
                   defaultValue={vehicleDraft.mileage_km}
                   onBlur={(e) => {
@@ -823,6 +829,7 @@ export default function ServiceExpediente({ service: initialService, authHeader,
             Importe €
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="0.01"
               defaultValue={service.price ?? ''}

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import AddressAutocomplete, { type SelectedAddress } from '../components/AddressAutocomplete';
+import { sanitizePhoneInput } from '../lib/phone';
 import type { Customer } from './CustomersSection';
 import { useAdminApi } from './useAdminApi';
 
@@ -64,10 +65,12 @@ export default function CustomerQuickCreateModal({ authHeader, onUnauthorized, o
             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm"
           />
           <input
+            type="tel"
+            inputMode="tel"
             required
             placeholder="Teléfono"
             value={form.phone}
-            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            onChange={(e) => setForm({ ...form, phone: sanitizePhoneInput(e.target.value) })}
             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm"
           />
           <input

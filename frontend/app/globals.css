@@ -89,14 +89,6 @@ html {
   }
 }
 
-/* Fondo con degradado de texto, usado en algunos títulos (p. ej. "Nuestra Historia" en /about-us). */
-.background-gradient-text {
-  background-image: linear-gradient(90deg, #dc2626, #7c3aed);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-}
-
 /* Elementos decorativos flotantes (círculos difuminados en /about-us). Movimiento sutil y lento,
    no interactivo, así que es seguro dejarlo activo salvo que el usuario pida menos movimiento. */
 @keyframes floatSlow {

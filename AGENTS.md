@@ -502,3 +502,8 @@ Client Component contains:
 - event handlers
 
 Metadata always remains inside page.tsx.
+
+
+
+
+IMPORTANT NOTE: NEVER DO A COMMIT, ALL VERSIONS AND ALL OF GIT STUFF IT'S DONE BY HUMANS
