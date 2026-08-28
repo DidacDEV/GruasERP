@@ -74,7 +74,7 @@ const faqs = [
   },
   {
     question: '¿Trabajáis con aseguradoras?',
-    answer: 'Sí, colaboramos con compañías aseguradoras (publicaremos el listado próximamente). También aceptamos ' + company.paymentMethods.join(', ').toLowerCase() + '.',
+    answer: 'Aceptamos servicios tramitados a través de tu compañía de seguros como una forma de pago más. También aceptamos ' + company.paymentMethods.join(', ').toLowerCase() + '.',
   },
 ];
 
@@ -158,9 +158,9 @@ export default function PresupuestosContent() {
                 <div className="w-14 h-14 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
                   <FaShieldAlt className="h-6 w-6 text-red-600 dark:text-red-400" />
                 </div>
-                <h3 className="font-semibold text-gray-900 dark:text-white">Trabajamos con aseguradoras</h3>
+                <h3 className="font-semibold text-gray-900 dark:text-white">Aceptamos pago por seguro</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-300">
-                  Colaboramos con compañías aseguradoras. Publicaremos el listado completo próximamente.
+                  Si tu servicio lo cubre tu seguro, lo aceptamos como forma de pago.
                 </p>
               </div>
 

@@ -1,6 +1,7 @@
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Response, UploadFile
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app import crud, schemas, storage
@@ -63,7 +64,7 @@ def upload_service_document(
     doc_type: Literal["document", "photo"] = Form(default="document"),
     db: Session = Depends(get_db),
 ) -> schemas.DocumentOut:
-    stored_filename = storage.save_upload(file)
+    stored_filename = storage.save_upload(file, doc_type)
     return crud.create_document(db, service_id, doc_type, file.filename or stored_filename, stored_filename)
 
 
@@ -74,3 +75,14 @@ def delete_service_document(document_id: int, db: Session = Depends(get_db)) -> 
         raise HTTPException(status_code=404, detail="Documento no encontrado")
     storage.delete_upload(stored_filename)
     return Response(status_code=204)
+
+
+@router.get("/uploads/{stored_filename}")
+def get_upload(stored_filename: str) -> FileResponse:
+    """Sirve un documento/foto ya subido. A diferencia de antes (docs/pre_launch_audit.md, punto
+    🟢 #3), ya no es un archivo estático público: hereda el require_admin de este router, así que
+    hace falta estar autenticado para verlo, igual que el resto de /admin."""
+    file_path = (storage.UPLOADS_DIR / stored_filename).resolve()
+    if storage.UPLOADS_DIR.resolve() not in file_path.parents or not file_path.is_file():
+        raise HTTPException(status_code=404, detail="Archivo no encontrado")
+    return FileResponse(file_path)

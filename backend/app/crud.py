@@ -334,13 +334,19 @@ def create_invoice(db: Session, data: schemas.InvoiceCreate) -> models.Invoice |
     if service is None or service.invoice is not None:
         return None
 
+    # Basado en el número más alto ya emitido este año, no en cuántas facturas quedan (docs/
+    # pre_launch_audit.md, punto 🔴 #3): contar filas hacía que borrar una factura reutilizara un
+    # número ya emitido en la siguiente, algo inaceptable para la numeración fiscal en España.
     year = datetime.now(timezone.utc).year
-    invoices_this_year = db.scalar(
-        select(func.count())
-        .select_from(models.Invoice)
-        .where(models.Invoice.invoice_number.like(f"{year}-%"))
-    ) or 0
-    invoice_number = f"{year}-{invoices_this_year + 1:04d}"
+    prefix = f"{year}-"
+    last_invoice_number = db.scalar(
+        select(models.Invoice.invoice_number)
+        .where(models.Invoice.invoice_number.like(f"{prefix}%"))
+        .order_by(models.Invoice.invoice_number.desc())
+        .limit(1)
+    )
+    next_sequence = int(last_invoice_number.removeprefix(prefix)) + 1 if last_invoice_number else 1
+    invoice_number = f"{prefix}{next_sequence:04d}"
 
     invoice = models.Invoice(service_id=data.service_id, invoice_number=invoice_number, amount=data.amount)
     db.add(invoice)

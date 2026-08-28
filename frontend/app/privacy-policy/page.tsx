@@ -28,8 +28,11 @@ export default function PrivacyPolicy() {
             <p>
               Recopilamos información personal que nos proporciona directamente,
               como su nombre, dirección de correo electrónico, número de
-              teléfono y información de pago cuando solicita nuestros servicios
-              de asistencia en carretera.
+              teléfono y la ubicación del vehículo cuando solicita nuestros
+              servicios de asistencia en carretera. El pago del servicio se
+              realiza en persona (efectivo, Bizum, transferencia o a través de
+              su seguro) y no se procesa ni se recoge ningún dato de pago a
+              través de esta web.
             </p>
           </section>
 
@@ -42,11 +45,10 @@ export default function PrivacyPolicy() {
             </p>
             <ul className="list-disc list-inside space-y-2 mt-4">
               <li>Proveer y mantener nuestros servicios de asistencia en carretera</li>
-              <li>Procesar pagos y gestionar transacciones</li>
+              <li>Gestionar y hacer seguimiento del servicio solicitado</li>
               <li>Comunicarnos con usted sobre solicitudes de servicio</li>
               <li>Mejorar nuestros servicios y desarrollar nuevas funcionalidades</li>
-              <li>Enviar información importante sobre actualizaciones de servicio</li>
-              <li>Cumplir con obligaciones legales y regulatorias</li>
+              <li>Cumplir con obligaciones legales y regulatorias (por ejemplo, la facturación)</li>
             </ul>
           </section>
 
@@ -56,13 +58,14 @@ export default function PrivacyPolicy() {
             </h2>
             <p>
               No vendemos, alquilamos ni compartimos su información personal
-              con terceros para fines de marketing sin su consentimiento
-              explícito. Podemos compartir su información con:
+              con terceros para fines de marketing. Solo la compartimos cuando
+              es estrictamente necesario para prestar el servicio o cumplir con
+              la ley:
             </p>
             <ul className="list-disc list-inside space-y-2 mt-4">
-              <li>Proveedores de servicios que nos ayudan a operar nuestro negocio</li>
-              <li>Autoridades legales cuando sea requerido por ley</li>
-              <li>Partners estratégicos para mejorar nuestros servicios</li>
+              <li>Con su compañía aseguradora, únicamente cuando el servicio se tramita a través de un seguro</li>
+              <li>Con proveedores técnicos que nos ayudan a operar esta web (por ejemplo, alojamiento)</li>
+              <li>Con autoridades legales cuando sea requerido por ley</li>
             </ul>
           </section>
 

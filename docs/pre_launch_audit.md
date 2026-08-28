@@ -89,3 +89,26 @@ aparte el mismo día y el propietario decidió explícitamente dejarlo tal cual 
 
 *Auditoría realizada: 2026-08-27. Ninguno de estos puntos se ha corregido todavía — pendiente de
 decidir con el propietario qué se aborda antes del lanzamiento y qué se deja para después.*
+
+---
+
+## Estado (2026-08-28)
+
+Repasado punto por punto con el propietario. Detalle completo en `docs/CHANGELOG.md`
+("Auditoría pre-lanzamiento: cierre de los puntos 🔴/🟡/🟢" — 2026-08-28).
+
+**🔴 No está bien / roto**: 1-7 corregidos. El punto 2 (node_modules en git) tiene el `.gitignore`
+arreglado y los ficheros borrados de disco; **reescribir el historial para quitarlo del pasado
+del repo queda pendiente de que el propietario ejecute el comando indicado en el changelog** (git
+stuff lo hace un humano, ver `AGENTS.md`).
+
+**🟡 Falta**: 3, 4, 5, 8, 9 corregidos. 1 y 2 (plan de despliegue, backup de `backend/uploads/`)
+son decisiones de infraestructura sin hosting decidido todavía — documentadas como checklist en
+`docs/deployment_checklist.md`, no resueltas (no hay nada que "corregir" hasta elegir dónde alojar
+el proyecto). 6 (IVA en factura) queda explícitamente pendiente: el propietario decidió que
+primero hace falta una pestaña de datos fiscales del cliente, que no es parte de esta sesión.
+7 (checklist de variables de entorno) cubierto también por `docs/deployment_checklist.md`.
+
+**🟢 Mejoraría**: 3, 5, 6, 7 corregidos. 1 y 2 (vídeos del hero) se dejaron tal cual a petición
+expresa del propietario. 4 (sitemap `lastmod`) corregido de paso. 8 (repaso final con el
+propietario) sigue siendo una tarea humana, no de código.

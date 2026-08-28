@@ -50,8 +50,9 @@ ContactMessage (formulario público)
   exactamente un conductor activo (el caso normal aquí), los servicios nuevos se le asignan solos
   y arrancan directamente en `assigned`.
 - **Document**: cualquier archivo subido a un servicio desde `/admin` (documentación o, desde
-  "Mis servicios", fotos del trabajo). Se guardan en `backend/uploads/` con un nombre aleatorio;
-  no hay autenticación al servirlos por URL directa — ver "Limitaciones conocidas" más abajo.
+  "Mis servicios", fotos del trabajo). Se guardan en `backend/uploads/` con un nombre aleatorio y
+  se sirven por `GET /admin/services/uploads/{archivo}`, protegido por el mismo Basic Auth que el
+  resto de `/admin`.
 - **Invoice**: una factura simple (número, importe, pagada/pendiente) ligada a un servicio. No
   genera PDF, es solo registro — ver `docs/roadmap.md`.
 
@@ -135,10 +136,6 @@ GruasERP/
 
 ## Limitaciones conocidas (deliberadas, no son bugs)
 
-- **Documentos sin autenticación en la URL**: `backend/uploads/` se sirve como estático bajo
-  `/uploads/<nombre-aleatorio>`. El nombre es un UUID impredecible, pero quien tenga la URL puede
-  verlo sin login. Aceptable para el volumen y la sensibilidad de estos archivos a esta escala;
-  si en el futuro se necesita más seguridad, habría que servirlos desde un endpoint autenticado.
 - **Facturación básica**: las facturas son un registro (número/importe/pagada), no generan PDF.
 - **Navegación del conductor**: un enlace a Google Maps (`/maps/dir/?destination=...`), no
   navegación turn-by-turn integrada.

@@ -1,5 +1,101 @@
 # Changelog
 
+## Auditoría pre-lanzamiento: cierre de los puntos 🔴/🟡/🟢 (2026-08-28)
+
+Repaso de `docs/pre_launch_audit.md` punto por punto con el propietario (estado detallado al
+final de ese documento). Todavía en local, sin desplegar.
+
+**🔴 No está bien / roto**
+
+- **`NEXT_PUBLIC_API_URL`/`CORS_ORIGINS` a localhost por defecto**: ya no falla en silencio. Nuevo
+  `frontend/app/components/ConfigWarningBanner.tsx` detecta en el navegador si la web se sirve
+  desde un dominio real pero la API sigue apuntando a `localhost` y muestra un aviso amarillo fijo
+  en toda la web. En el backend, `app/config.py` deja un warning en los logs al arrancar si
+  `CORS_ORIGINS` se quedó en su valor por defecto.
+- **`node_modules/` de la raíz commiteado a git**: era un `npm install` de las dependencias de
+  three.js hecho por error desde la raíz en vez de `frontend/` (las mismas ya estaban en
+  `frontend/package.json`). Borrados `node_modules/`, `package.json` y `package-lock.json` de la
+  raíz, y añadido `/node_modules` al `.gitignore` raíz. **Pendiente de ejecutar a mano** (ver
+  `AGENTS.md`, "todo el git stuff lo hace un humano) para quitarlo también del *historial*, no
+  solo de hoy en adelante:
+  ```
+  git branch backup-antes-de-reescribir-historial   # por si acaso
+  git filter-branch --force --index-filter \
+    "git rm -r --cached --ignore-unmatch node_modules package.json package-lock.json" \
+    --prune-empty --tag-name-filter cat -- --all
+  rm -rf .git/refs/original/
+  git reflog expire --expire=now --all
+  git gc --prune=now --aggressive
+  ```
+  Solo seguro de ejecutar mientras el repo no se haya compartido/desplegado (cambia todos los
+  hashes de commit). Verificar después con `git rev-list --objects --all | grep node_modules`
+  (no debe devolver nada) y que `git status` sigue limpio.
+- **Numeración de facturas duplicada**: `crud.create_invoice` calculaba el número como "recuento
+  de facturas este año + 1"; ahora se basa en el número más alto ya emitido ese año
+  (`MAX(invoice_number)`), así que borrar una factura ya no hace que la siguiente reutilice un
+  número. El propietario decidió explícitamente no bloquear el borrado de facturas (mantenerlo
+  legalmente correcto del todo, con anulación en vez de borrado, queda para cuando exista la
+  pestaña de datos fiscales).
+- **Borrar foto/documento sin confirmación**: añadido `confirm()` en `ServicesSection.tsx` y
+  `ServiceExpediente.tsx`, igual que el resto de borrados del panel.
+- **Banner de cookies y botón de WhatsApp solapados en móvil**: `FloatingActionButton.tsx` ahora
+  sube (`bottom-28`/`sm:bottom-20`) mientras el banner de cookies esté visible, comprobando la
+  misma clave de `localStorage` que `Analytics.tsx`.
+- **Política de privacidad inexacta**: quitada la mención a procesar pagos por la web (el pago es
+  en persona: efectivo/Bizum/transferencia/seguro) y a compartir datos con "partners
+  estratégicos" (no existe tal cosa); reescrito con lo que realmente ocurre.
+- **FAQ de Presupuestos ("sí, colaboramos con aseguradoras")**: reescrito a lo que es cierto hoy —
+  se acepta el pago tramitado por el seguro del cliente, sin nombrar compañías concretas
+  (pendientes de confirmar, ver `docs/company_information.md`).
+
+**🟡 Falta**
+
+- **Antispam en formularios públicos**: nuevo `backend/app/rate_limit.py` (límite de 5
+  peticiones/hora por IP, en memoria — sin depender de Redis ni de una librería externa para este
+  volumen) aplicado a `/contact-messages` y `/reviews`. Más un campo trampa ("honeypot") invisible
+  en ambos formularios (`ContactForm.tsx`, `ReviewForm.tsx`): si llega relleno, el backend responde
+  201 sin guardar nada, para no dar pistas de que fue detectado.
+- **Subida de documentos sin validar tipo/tamaño**: `backend/app/storage.py` ahora rechaza
+  extensiones no permitidas (fotos: jpg/jpeg/png/webp/heic; documentos: además pdf) y archivos de
+  más de 10 MB.
+- **Firma sin límite de tamaño / sin límite general de petición**: `ServiceUpdate.signature` limitado
+  a 1.000.000 caracteres en `schemas.py`, y nuevo `backend/app/middleware.py`
+  (`MaxBodySizeMiddleware`) rechaza cualquier petición de más de 15 MB por `Content-Length` antes
+  de llegar a los endpoints.
+- **Checklist de variables de entorno / plan de despliegue**: nuevo `docs/deployment_checklist.md`
+  con las variables a configurar en el hosting real y los pasos pendientes (hosting, disco
+  persistente para `backend/uploads/`, proceso del backend, migraciones). Documental, no resuelve
+  las decisiones de infraestructura en sí — siguen sin tomarse.
+- **Sitemap sin `/privacy-policy` ni `/terms-conditions`**: añadidas ambas URLs.
+- **Sin página 404/error propia**: `/404` ya existía (`app/not-found.tsx`); añadido
+  `app/error.tsx` con el mismo estilo para errores de renderizado.
+- **Desglose de IVA en factura**: explícitamente pendiente. El propietario indicó que hace falta
+  antes una pestaña de datos fiscales del cliente — fuera del alcance de esta sesión.
+
+**🟢 Mejoraría**
+
+- **`/uploads/` sin autenticación**: ya no es un archivo estático público. Nuevo
+  `GET /admin/services/uploads/{archivo}` protegido por el mismo Basic Auth que el resto de
+  `/admin`. Como un `<img>`/`<a>` normal no puede añadir la cabecera `Authorization`, el frontend
+  pide el archivo con `fetch` (`frontend/app/admin/useProtectedFileUrl.ts`) y lo muestra como blob
+  URL — nuevos `PhotoThumbnail` (`ServiceExpediente.tsx`) y `DocumentLink` (`ServicesSection.tsx`).
+- **Sitemap con `lastmod` desactualizado**: refrescado en las páginas con cambios recientes.
+- **Sin índice en claves foráneas**: añadido `index=True` a `Vehicle.customer_id`,
+  `Service.customer_id/vehicle_id/driver_id/contact_message_id` y `Document.service_id` (migración
+  `4ebf2cd214c8`), aplicada y verificada contra la base local.
+- **`ThreeDModelViewer.css` sin variante oscura**: añadido un bloque
+  `@media (prefers-color-scheme: dark)` con la misma paleta gris/rojo que el resto del sitio.
+- **Mensajes de error genéricos en `ContactForm`/`ReviewForm`**: ahora distinguen "sin conexión"
+  (el `fetch` nunca llegó al servidor) de "error del servidor" (respuesta con `!response.ok`).
+- Los vídeos del hero (`0711.mp4`, `00000.mp4`) se dejaron tal cual a petición expresa del
+  propietario.
+
+Verificado end-to-end contra el backend local: honeypot no guarda el mensaje (confirmado en
+`/admin/contact-messages`), el límite de 5 peticiones/hora corta en la 6ª con 429, el endpoint de
+subida protegido devuelve 401 sin credenciales y 404 con credenciales correctas para un archivo
+inexistente. `alembic check` limpio tras aplicar la migración de índices. `npm run lint` y
+`npm run build` del frontend sin errores.
+
 ## Rediseño de /about-us: fuera el degradado morado, fotos honestas y pet friendly destacado (2026-08-27)
 
 El propietario pidió repasar `/about-us` a fondo: no le gustaba el título con degradado rosa-lila

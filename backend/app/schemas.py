@@ -40,6 +40,14 @@ class ContactMessageCreate(BaseModel):
     location: str = Field(min_length=1, max_length=500)
 
 
+class ContactMessageSubmit(ContactMessageCreate):
+    """Lo que envía realmente el formulario público: los mismos campos más un campo trampa para
+    bots, oculto en el formulario real y que un humano nunca rellena (ver
+    frontend/app/contact/ContactForm.tsx y app/routers/contact.py)."""
+
+    website: str = Field(default="", max_length=200)
+
+
 class ContactMessageOut(ContactMessageCreate):
     id: int
     created_at: datetime
@@ -51,6 +59,12 @@ class ReviewCreate(BaseModel):
     author_name: str = Field(min_length=1, max_length=120)
     rating: int = Field(ge=1, le=5)
     comment: str = Field(min_length=1, max_length=500)
+
+
+class ReviewSubmit(ReviewCreate):
+    """Igual que ReviewCreate más el mismo campo trampa para bots que ContactMessageSubmit."""
+
+    website: str = Field(default="", max_length=200)
 
 
 class ReviewOut(BaseModel):
@@ -216,7 +230,10 @@ class ServiceUpdate(BaseModel):
     delivery_location: str | None = Field(default=None, max_length=500)
     price: float | None = Field(default=None, ge=0)
     notes: str | None = Field(default=None, max_length=1000)
-    signature: str | None = None
+    # PNG en base64 de un canvas de firma: unas pocas decenas de KB en un caso normal. El límite
+    # evita que una petición mal formada o maliciosa mande una cadena arbitrariamente grande
+    # (docs/pre_launch_audit.md, punto 🟡 #5).
+    signature: str | None = Field(default=None, max_length=1_000_000)
 
     # Seguro propio de este aviso (compañía/póliza viven en el vehículo, ver VehicleUpdate).
     claim_number: str | None = Field(default=None, max_length=60)

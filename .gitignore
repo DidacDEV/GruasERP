@@ -1,4 +1,13 @@
 # -------------------------
+# Node (raíz) — ver docs/pre_launch_audit.md, punto 🔴 #2: un `npm install` hecho por error desde
+# la raíz en vez de desde frontend/ dejó node_modules/, package.json y package-lock.json aquí.
+# Las mismas dependencias (three.js) ya están en frontend/package.json; estos ficheros en la raíz
+# no los usa nada.
+# -------------------------
+
+/node_modules
+
+# -------------------------
 # Python
 # -------------------------
 

@@ -186,3 +186,28 @@
     color:#888;
 
 }
+
+/* Todos los colores de arriba estaban fijos para modo claro (docs/pre_launch_audit.md,
+   punto 🟢 #6) — el resto del sitio sigue prefers-color-scheme (ver app/globals.css), así que
+   esta cabecera desentonaba en modo oscuro. */
+@media (prefers-color-scheme: dark) {
+
+    .three-d-model-viewer{ background:#111827; box-shadow:0 10px 30px rgba(0,0,0,.4); }
+
+    .three-d-model-viewer-title{ color:#F9FAFB; }
+
+    .three-d-model-viewer-description{ color:#9CA3AF; }
+
+    .three-d-model-viewer-level-btn{ background:#1F2937; border-color:#374151; color:#D1D5DB; }
+
+    .three-d-model-viewer-level-btn:hover{ border-color:#f87171; color:#f87171; }
+
+    .three-d-model-viewer-level-btn.is-active{ background:#dc2626; border-color:#dc2626; color:white; }
+
+    .three-d-model-viewer-canvas{ background:#111827; }
+
+    .three-d-model-viewer-fallback{ background:linear-gradient(to bottom right, #1F2937, #111827); color:#6B7280; }
+
+    .viewer-loading{ color:#9CA3AF; }
+
+}

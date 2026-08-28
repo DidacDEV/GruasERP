@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react';
 import { FaArrowLeft, FaCamera, FaMapMarkedAlt, FaTrash } from 'react-icons/fa';
 import SearchSelect from '../components/SearchSelect';
-import { API_URL } from '../lib/api';
 import { services as serviceCatalog } from '../lib/company';
 import { sanitizePhoneInput } from '../lib/phone';
 import CollapsibleSection from './CollapsibleSection';
 import SignaturePad from './SignaturePad';
 import { useAdminApi } from './useAdminApi';
+import { useProtectedFileUrl } from './useProtectedFileUrl';
 
 export type Customer = {
   id: number;
@@ -68,6 +68,38 @@ type Document = {
   stored_filename: string;
   uploaded_at: string;
 };
+
+type ApiFetch = (path: string, options?: RequestInit) => Promise<Response>;
+
+// El endpoint que sirve la foto exige Basic Auth, así que no puede ser un <img src> directo (ver
+// useProtectedFileUrl.ts) — mientras se descarga se muestra un placeholder.
+function PhotoThumbnail({ apiFetch, photo, onDelete }: { apiFetch: ApiFetch; photo: Document; onDelete: () => void }) {
+  const url = useProtectedFileUrl(apiFetch, photo.stored_filename);
+  return (
+    <div className="relative aspect-square">
+      {url ? (
+        <a href={url} target="_blank" rel="noopener noreferrer">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={url}
+            alt={photo.original_filename}
+            className="h-full w-full object-cover rounded-md border border-gray-200 dark:border-gray-700"
+          />
+        </a>
+      ) : (
+        <div className="h-full w-full rounded-md border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 animate-pulse" />
+      )}
+      <button
+        type="button"
+        onClick={onDelete}
+        className="absolute -top-1.5 -right-1.5 h-6 w-6 flex items-center justify-center rounded-full bg-gray-900/80 text-white"
+        aria-label="Eliminar foto"
+      >
+        <FaTrash className="h-2.5 w-2.5" />
+      </button>
+    </div>
+  );
+}
 
 const STATUS_LABELS: Record<Service['status'], string> = {
   pending: 'Pendiente',
@@ -353,6 +385,7 @@ export default function ServiceExpediente({ service: initialService, authHeader,
   };
 
   const deletePhoto = async (documentId: number) => {
+    if (!confirm('¿Eliminar esta foto? El archivo se borrará también del servidor.')) return;
     const res = await apiFetch(`/admin/services/documents/${documentId}`, { method: 'DELETE' });
     if (res.ok) loadPhotos(service.id);
   };
@@ -768,24 +801,7 @@ export default function ServiceExpediente({ service: initialService, authHeader,
           {photos.length > 0 && (
             <div className="grid grid-cols-3 gap-2">
               {photos.map((photo) => (
-                <div key={photo.id} className="relative aspect-square">
-                  <a href={`${API_URL}/uploads/${photo.stored_filename}`} target="_blank" rel="noopener noreferrer">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={`${API_URL}/uploads/${photo.stored_filename}`}
-                      alt={photo.original_filename}
-                      className="h-full w-full object-cover rounded-md border border-gray-200 dark:border-gray-700"
-                    />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => deletePhoto(photo.id)}
-                    className="absolute -top-1.5 -right-1.5 h-6 w-6 flex items-center justify-center rounded-full bg-gray-900/80 text-white"
-                    aria-label="Eliminar foto"
-                  >
-                    <FaTrash className="h-2.5 w-2.5" />
-                  </button>
-                </div>
+                <PhotoThumbnail key={photo.id} apiFetch={apiFetch} photo={photo} onDelete={() => deletePhoto(photo.id)} />
               ))}
             </div>
           )}

@@ -1,10 +1,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
+from app.middleware import MaxBodySizeMiddleware
 from app.routers import admin, contact, customers, drivers, invoices, reviews, services, stats, vehicles
-from app.storage import UPLOADS_DIR
 
 app = FastAPI(title="Grúas Sánfer API")
 
@@ -14,10 +13,11 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["Content-Type", "Authorization"],
 )
+app.add_middleware(MaxBodySizeMiddleware)
 
-# Sirve los documentos y fotos subidos (backend/uploads/) como archivos estáticos.
-# Nombres de archivo aleatorios (uuid4), no listables: ver docs/database.md para el tradeoff.
-app.mount("/uploads", StaticFiles(directory=UPLOADS_DIR), name="uploads")
+# Los documentos/fotos subidos (backend/uploads/) ya no se sirven como archivos estáticos
+# públicos: ahora pasan por GET /admin/services/uploads/{archivo}, protegido por Basic Auth como
+# el resto de /admin (ver app/routers/services.py y docs/pre_launch_audit.md, punto 🟢 #3).
 
 app.include_router(contact.router)
 app.include_router(reviews.router)

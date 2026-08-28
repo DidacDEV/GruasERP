@@ -779,6 +779,18 @@ la calculadora de presupuestos ya no bloquea al cliente cuando su dirección no 
 le ofrece pedirlo por WhatsApp en su lugar; y los campos de teléfono/importe/kilómetros en toda la
 web fuerzan teclado numérico en móvil y filtran caracteres no numéricos al escribir.
 
+## Auditoría pre-lanzamiento: cierre de los puntos 🔴/🟡/🟢 (2026-08-28)
+
+Ver el detalle completo en `docs/CHANGELOG.md` (misma fecha) y el estado punto por punto en
+`docs/pre_launch_audit.md` ("Estado (2026-08-28)"). Resumen: de los 23 puntos de la auditoría del
+27-08, 19 quedaron corregidos esta sesión. Los 4 restantes son decisiones que no dependían de
+escribir código: reescribir el historial de git para quitar `node_modules/` (pendiente de que el
+propietario ejecute el comando indicado en el changelog — "todo el git stuff lo hace un humano",
+ver `AGENTS.md`), el plan de despliegue real y el backup de `backend/uploads/` (sin hosting
+decidido todavía — documentados como checklist en `docs/deployment_checklist.md`, nuevo), el
+desglose de IVA en factura (pendiente de una futura pestaña de datos fiscales del cliente), y los
+vídeos del hero (se dejaron tal cual a petición expresa del propietario).
+
 ---
 
-*Last updated: 2026-08-27*
+*Last updated: 2026-08-28*

@@ -13,8 +13,11 @@ export default function ReviewForm() {
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState('');
+  // Campo trampa antispam: invisible para una persona, pero los bots que rellenan formularios
+  // automáticamente sí lo detectan y completan (ver backend/app/routers/reviews.py).
+  const [website, setWebsite] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<'success' | 'error' | null>(null);
+  const [submitStatus, setSubmitStatus] = useState<'success' | 'error-network' | 'error-server' | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,26 +26,32 @@ export default function ReviewForm() {
     setIsSubmitting(true);
     setSubmitStatus(null);
 
+    let response: Response;
     try {
-      const response = await fetch(`${API_URL}/reviews`, {
+      response = await fetch(`${API_URL}/reviews`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ author_name: authorName, rating, comment }),
+        body: JSON.stringify({ author_name: authorName, rating, comment, website }),
       });
-
-      if (!response.ok) {
-        throw new Error('No se pudo enviar la reseña');
-      }
-
-      setSubmitStatus('success');
-      setAuthorName('');
-      setRating(0);
-      setComment('');
     } catch {
-      setSubmitStatus('error');
-    } finally {
+      // Igual que en ContactForm.tsx: fetch solo lanza cuando la petición ni siquiera llegó al
+      // servidor, no cuando el servidor responde con un error (docs/pre_launch_audit.md, punto 🟢 #7).
+      setSubmitStatus('error-network');
       setIsSubmitting(false);
+      return;
     }
+
+    if (!response.ok) {
+      setSubmitStatus('error-server');
+      setIsSubmitting(false);
+      return;
+    }
+
+    setSubmitStatus('success');
+    setAuthorName('');
+    setRating(0);
+    setComment('');
+    setIsSubmitting(false);
   };
 
   if (submitStatus === 'success') {
@@ -55,6 +64,18 @@ export default function ReviewForm() {
 
   return (
     <form onSubmit={handleSubmit} className="max-w-xl mx-auto space-y-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
+      {/* Campo trampa antispam: oculto de la vista y del tabulador, un humano nunca lo rellena. */}
+      <input
+        type="text"
+        name="website"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="absolute left-[-9999px] w-px h-px overflow-hidden"
+      />
+
       <div>
         <label htmlFor="authorName" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
           Tu nombre
@@ -123,9 +144,15 @@ export default function ReviewForm() {
         {isSubmitting ? 'Enviando...' : 'Enviar reseña'}
       </button>
 
-      {submitStatus === 'error' && (
+      {submitStatus === 'error-network' && (
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-md p-3 text-sm text-red-800 dark:text-red-300">
-          No se pudo enviar la reseña. Inténtalo de nuevo.
+          No se ha podido conectar. Comprueba tu conexión a internet e inténtalo de nuevo.
+        </div>
+      )}
+
+      {submitStatus === 'error-server' && (
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-md p-3 text-sm text-red-800 dark:text-red-300">
+          No se pudo enviar la reseña. Inténtalo de nuevo en unos minutos.
         </div>
       )}
     </form>

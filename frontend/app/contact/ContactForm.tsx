@@ -20,10 +20,13 @@ export default function ContactForm() {
   });
   const [location, setLocation] = useState<SelectedAddress>(EMPTY_LOCATION);
   const [destination, setDestination] = useState<SelectedAddress>(EMPTY_LOCATION);
+  // Campo trampa antispam: invisible para una persona, pero los bots que rellenan formularios
+  // automáticamente sí lo detectan y completan (ver backend/app/routers/contact.py).
+  const [website, setWebsite] = useState('');
   const isTransport = formData.issue === 'transporte-de-vehiculos';
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<string | null>(null);
+  const [submitStatus, setSubmitStatus] = useState<'success' | 'error-network' | 'error-server' | null>(null);
   const searchParams = useSearchParams();
   const serviceParam = searchParams.get('servicio');
 
@@ -46,8 +49,9 @@ export default function ContactForm() {
     setIsSubmitting(true);
     setSubmitStatus(null);
 
+    let response: Response;
     try {
-      const response = await fetch(`${API_URL}/contact-messages`, {
+      response = await fetch(`${API_URL}/contact-messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -59,34 +63,53 @@ export default function ContactForm() {
           location: isTransport && destination.label
             ? `Recogida: ${location.label} | Entrega: ${destination.label}`
             : location.label,
+          website,
         }),
       });
-
-      if (!response.ok) {
-        throw new Error('La solicitud no se pudo enviar');
-      }
-
-      setSubmitStatus('success');
-      setFormData({
-        name: '',
-        email: '',
-        phone: '',
-        vehicle: '',
-        issue: '',
-      });
-      setLocation(EMPTY_LOCATION);
-      setDestination(EMPTY_LOCATION);
     } catch {
-      setSubmitStatus('error');
-    } finally {
+      // fetch solo lanza si la petición nunca llegó a completarse (sin conexión, el backend
+      // caído...), no cuando el servidor responde con un error — distinción explícita para no
+      // dar un mensaje genérico que no ayuda a diagnosticar (docs/pre_launch_audit.md, punto 🟢 #7).
+      setSubmitStatus('error-network');
       setIsSubmitting(false);
+      return;
     }
+
+    if (!response.ok) {
+      setSubmitStatus('error-server');
+      setIsSubmitting(false);
+      return;
+    }
+
+    setSubmitStatus('success');
+    setFormData({
+      name: '',
+      email: '',
+      phone: '',
+      vehicle: '',
+      issue: '',
+    });
+    setLocation(EMPTY_LOCATION);
+    setDestination(EMPTY_LOCATION);
+    setIsSubmitting(false);
   };
 
   return (
     <>
       <div className="space-y-6">
         <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Campo trampa antispam: oculto de la vista y del tabulador, un humano nunca lo rellena. */}
+          <input
+            type="text"
+            name="website"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="absolute left-[-9999px] w-px h-px overflow-hidden"
+          />
+
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -222,9 +245,16 @@ export default function ContactForm() {
           </div>
         )}
 
-        {submitStatus === 'error' && (
+        {submitStatus === 'error-network' && (
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-md p-4 text-red-800 dark:text-red-300">
-            Hubo un error al enviar la solicitud. Por favor, inténtalo nuevamente.
+            No se ha podido conectar. Comprueba tu conexión a internet e inténtalo de nuevo, o
+            escríbenos por WhatsApp.
+          </div>
+        )}
+
+        {submitStatus === 'error-server' && (
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-md p-4 text-red-800 dark:text-red-300">
+            Hubo un error al enviar la solicitud. Por favor, inténtalo de nuevo en unos minutos.
           </div>
         )}
       </div>

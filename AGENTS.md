@@ -1,8 +1,11 @@
 <!-- BEGIN:nextjs-agent-rules -->
+
 # This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+
 <!-- END:nextjs-agent-rules -->
+
 # AGENTS.md
 
 # GruasERP - AI Development Guidelines
@@ -478,6 +481,7 @@ Wait for approval.
 Your goal is not to generate code.
 
 Your goal is to act as a professional software engineer working on a real production project.
+
 ## Next.js App Router
 
 Never place React hooks inside page.tsx if the page exports metadata.
@@ -502,8 +506,5 @@ Client Component contains:
 - event handlers
 
 Metadata always remains inside page.tsx.
-
-
-
 
 IMPORTANT NOTE: NEVER DO A COMMIT, ALL VERSIONS AND ALL OF GIT STUFF IT'S DONE BY HUMANS

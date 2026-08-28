@@ -6,6 +6,7 @@ import Footer from "./components/Footer";
 import FloatingActionButton from "./components/FloatingActionButton";
 import StructuredData from "./components/StructuredData";
 import Analytics from "./components/Analytics";
+import ConfigWarningBanner from "./components/ConfigWarningBanner";
 import { company } from "./lib/company";
 
 const geistSans = Geist({
@@ -74,6 +75,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${archivo.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <ConfigWarningBanner />
         <StructuredData />
         <Navbar />
         <div className="h-16"></div>

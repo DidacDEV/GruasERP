@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { FaChevronDown, FaChevronUp, FaEye, FaTrash } from 'react-icons/fa';
 import AddressAutocomplete, { type SelectedAddress } from '../components/AddressAutocomplete';
 import SearchSelect from '../components/SearchSelect';
-import { API_URL } from '../lib/api';
 import { services as serviceCatalog } from '../lib/company';
 import { normalize } from '../lib/text';
 import CustomerQuickCreateModal from './CustomerQuickCreateModal';
@@ -12,6 +11,7 @@ import type { Customer } from './CustomersSection';
 import type { Driver } from './DriversSection';
 import ServiceExpediente, { type Service } from './ServiceExpediente';
 import { useAdminApi } from './useAdminApi';
+import { useProtectedFileUrl } from './useProtectedFileUrl';
 
 type Vehicle = {
   id: number;
@@ -29,6 +29,21 @@ type Document = {
   stored_filename: string;
   uploaded_at: string;
 };
+
+type ApiFetch = (path: string, options?: RequestInit) => Promise<Response>;
+
+// El endpoint que sirve el archivo exige Basic Auth, así que no puede ser un <a href> directo
+// (ver useProtectedFileUrl.ts) — mientras se descarga el enlace queda deshabilitado.
+function DocumentLink({ apiFetch, doc }: { apiFetch: ApiFetch; doc: Document }) {
+  const url = useProtectedFileUrl(apiFetch, doc.stored_filename);
+  const label = `${doc.original_filename} ${doc.doc_type === 'photo' ? '(foto del conductor)' : ''}`;
+  if (!url) return <span className="text-gray-400 dark:text-gray-500">{label}</span>;
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className="text-red-600 dark:text-red-400 hover:underline">
+      {label}
+    </a>
+  );
+}
 
 const STATUS_LABELS: Record<Service['status'], string> = {
   pending: 'Pendiente',
@@ -178,6 +193,7 @@ export default function ServicesSection({ authHeader, onUnauthorized }: Props) {
   };
 
   const deleteDocument = async (serviceId: number, documentId: number) => {
+    if (!confirm('¿Eliminar este documento? El archivo se borrará también del servidor.')) return;
     const res = await apiFetch(`/admin/services/documents/${documentId}`, { method: 'DELETE' });
     if (res.ok) loadDocuments(serviceId);
   };
@@ -415,14 +431,7 @@ export default function ServicesSection({ authHeader, onUnauthorized }: Props) {
                     <ul className="space-y-1">
                       {(documentsByService[service.id] ?? []).map((doc) => (
                         <li key={doc.id} className="flex items-center justify-between text-sm">
-                          <a
-                            href={`${API_URL}/uploads/${doc.stored_filename}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-red-600 dark:text-red-400 hover:underline"
-                          >
-                            {doc.original_filename} {doc.doc_type === 'photo' ? '(foto del conductor)' : ''}
-                          </a>
+                          <DocumentLink apiFetch={apiFetch} doc={doc} />
                           <button onClick={() => deleteDocument(service.id, doc.id)} className="text-gray-400 hover:text-red-600 dark:hover:text-red-400">
                             <FaTrash className="h-3.5 w-3.5" />
                           </button>
