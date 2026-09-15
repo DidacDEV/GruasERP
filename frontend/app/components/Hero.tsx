@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { FaWhatsapp } from 'react-icons/fa';
 import { MdAccessTime } from 'react-icons/md';
 import { company } from '../lib/company';
+import ScrollHint from './ScrollHint';
 
 export default function Hero() {
   const ref = useRef<HTMLDivElement>(null);
@@ -82,6 +83,8 @@ export default function Hero() {
           </a>
         </div>
       </div>
+
+      <ScrollHint />
     </section>
   );
 }

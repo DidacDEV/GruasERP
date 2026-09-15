@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { FaTruck, FaUser, FaHeart, FaShieldAlt, FaBolt, FaHandsHelping, FaWhatsapp, FaPaw } from "react-icons/fa";
 import ThreeDModelViewer from "@/app/components/ThreeDModelViewer";
 import ImagePlaceholder from "@/app/components/ImagePlaceholder";
@@ -183,10 +184,16 @@ export default function AboutUs() {
 
               <AnimatedFeatureSection variant="fade-up">
               <div className="photo-grid flex flex-wrap justify-center gap-6">
-                {/* Truck Photo Placeholder */}
+                {/* Truck Photo */}
                 <div className="animate-item relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
-                  <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
-                    <ImagePlaceholder label="Foto de nuestro camión" className="w-full h-full" />
+                  <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 relative">
+                    <Image
+                      src="/images/grua.png"
+                      alt="Camión grúa de Grúas Sánfer"
+                      fill
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className="object-cover"
+                    />
                     <div className="absolute inset-0 bg-gradient-to-t from-transparent to-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
                       <div className="p-4">
                         <h3 className="text-white font-semibold mb-1">Nuestro Camión</h3>
@@ -209,46 +216,20 @@ export default function AboutUs() {
                   </div>
                 </div>
 
-                {/* Plataforma Photo Placeholder */}
+                {/* Plataforma Photo */}
                 <div className="animate-item relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
-                  <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
-                    <ImagePlaceholder
-                      label="Foto de la plataforma de dos pisos"
-                      className="w-full h-full"
+                  <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 relative">
+                    <Image
+                      src="/images/grua_2coches.png"
+                      alt="Grúa Sánfer transportando dos vehículos en la plataforma de dos pisos"
+                      fill
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className="object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-transparent to-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
                       <div className="p-4">
                         <h3 className="text-white font-semibold mb-1">Plataforma de dos pisos</h3>
                         <p className="text-sm text-white/90">Hasta 2 vehículos a la vez</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Cuchara Photo Placeholder */}
-                <div className="animate-item relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
-                  <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
-                    <ImagePlaceholder
-                      label="Foto de la cuchara de remolque"
-                      className="w-full h-full"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-transparent to-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
-                      <div className="p-4">
-                        <h3 className="text-white font-semibold mb-1">Cuchara de remolque</h3>
-                        <p className="text-sm text-white/90">Un tercer vehículo remolcado</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Road Photo Placeholder */}
-                <div className="animate-item relative group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
-                  <div className="aspect-4/3 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
-                    <ImagePlaceholder label="Foto en carretera" className="w-full h-full" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-transparent to-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
-                      <div className="p-4">
-                        <h3 className="text-white font-semibold mb-1">En la Carretera</h3>
-                        <p className="text-sm text-white/90">Donde sucede nuestro trabajo</p>
                       </div>
                     </div>
                   </div>
