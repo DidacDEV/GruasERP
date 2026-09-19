@@ -1,5 +1,68 @@
 # Changelog
 
+## Fix: insignia del icono recortada por la foto en /services (2026-09-19)
+
+El propietario reportó que los iconos de las tarjetas de servicio se veían "por debajo de las
+imágenes" y cortados. Causa: el contenedor de la foto usa `position: relative` (lo exige
+`next/image` con `fill`), mientras que el contenedor de texto donde vive la insignia no tenía
+ninguna posición (`static`). Por las reglas de pintado de CSS, un elemento posicionado se dibuja
+siempre por encima de cualquier contenido no posicionado dentro del mismo contexto de apilamiento
+— sin importar el orden en el HTML —, así que la foto tapaba la mitad superior del círculo aunque
+viniera antes en el markup. Arreglado añadiendo `relative z-10` a la propia insignia
+(`app/services/page.tsx`) para que también participe como elemento posicionado y se pinte después
+(encima) de la foto. Verificado visualmente en el navegador: el círculo ahora se muestra completo,
+en rojo sólido, superpuesto correctamente sobre el borde inferior de cada foto.
+
+## /services: rediseño visual de las tarjetas (2026-09-19)
+
+Seguimiento del punto anterior — las tarjetas seguían siendo planas (foto + texto + lista con
+viñetas por defecto) comparadas con el resto del sitio, que usa un lenguaje visual consistente
+(eyebrow en mayúsculas, iconos en círculo rojo, `AnimatedFeatureSection` para scroll-reveal,
+hover con elevación). `app/services/page.tsx` ahora reutiliza ese mismo lenguaje en vez de
+inventar uno nuevo (Rule 7 / Rule 11):
+
+- Eyebrow "TODOS LOS SERVICIOS" sobre el `<h1>`, mismo patrón que `WhyChooseUs.tsx`/`HowWeWork.tsx`.
+- Cada tarjeta muestra el mismo icono que ya se usa para ese servicio en `MainServices.tsx` (home),
+  como una insignia circular roja superpuesta sobre la foto — refuerzo visual, no información
+  nueva, y consistente entre ambas páginas.
+- La foto tiene un ligero zoom al pasar el ratón (`group-hover:scale-105`) y un degradado sutil,
+  igual que las fotos de `/about-us`.
+- "Qué incluye" pasó de una lista con viñetas a una lista con icono de check en rojo; "Cuándo lo
+  necesitas" ahora vive en una caja gris diferenciada, más fácil de escanear.
+- Toda la rejilla entra envuelta en `AnimatedFeatureSection` (ya usado en el resto del sitio) para
+  el mismo scroll-reveal que las demás secciones — antes era la única sección "estática" del sitio.
+- Verificado visualmente en el navegador (Playwright) y con `npm run lint` / `npm run build` limpios.
+
+## /services menos vacía: intro y CTA final (2026-09-19)
+
+`app/services/page.tsx` era solo un `<h1>` seguido de la rejilla de tarjetas, sin más contenido
+antes ni después — se sentía corta comparada con el resto de páginas del sitio. Dos añadidos
+mínimos, reutilizando lo que ya existía en vez de crear componentes nuevos (Rule 7):
+
+- Una frase corta bajo el título ("Disponibles 24/365: dinos cuándo y dónde lo necesitas y allí
+  estaremos."), usando `company.hoursShort` ya existente en `frontend/app/lib/company.ts`.
+- `FinalCTA.tsx` (el mismo componente que cierra la home) al final de la página, para que no
+  termine en seco justo después de la última tarjeta de servicio.
+No se copiaron otras secciones de la home (`HowWeWork`, `WhyChooseUs`, `TrustBar`) para no
+resultar repetitivo a quien ya las vio en `/`.
+
+## Fotos reales de servicios y zoom del mapa de cobertura (2026-09-19)
+
+- **Fotos de los 5 servicios**: el propietario añadió las fotografías reales a
+  `frontend/public/images/` (`asistenciaencarretera.jpg`, `arranquebateria.jpg`, `cambirodes.jpg`,
+  `transportedevehiculos.jpg`, `bajadel-vehiculo.jpg`). Cada `ServiceInfo` en
+  `frontend/app/lib/company.ts` ganó un campo `image` con su ruta, y `/services`
+  (`app/services/page.tsx`) las renderiza con `next/image` en vez del `ImagePlaceholder.tsx`
+  genérico que se usaba mientras no había fotos. Cierra el punto pendiente equivalente en
+  "Website content still pending from the owner" de `docs/current_state.md`.
+- **Mapa de "Zona de cobertura" (portada) menos ceñido a Linyola**: el zoom fijo en
+  `CoverageArea.tsx` (`zoom={11}`) dejaba el mapa tan cerca del pueblo que no comunicaba que el
+  servicio de transporte es internacional. Bajado a `zoom={4}` (nivel continental en la escala de
+  Google Maps) para que se vea toda Europa mientras el pin sigue marcando Linyola como sede — el
+  `GoogleMapEmbed` sigue centrando y marcando el mismo `query`, solo cambia el nivel de zoom. El
+  mapa de `/contact` no se tocó (usa el zoom por defecto, 13, correcto para mostrar la dirección
+  exacta).
+
 ## Auditoría pre-lanzamiento: cierre de los puntos 🔴/🟡/🟢 (2026-08-28)
 
 Repaso de `docs/pre_launch_audit.md` punto por punto con el propietario (estado detallado al

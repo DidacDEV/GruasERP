@@ -28,7 +28,7 @@ const CoverageArea = () => {
         <AnimatedFeatureSection variant="fade-up">
           {/* Mapa de cobertura centrado en Linyola */}
           <div className="animate-item aspect-video w-full overflow-hidden rounded-xl bg-gray-200 dark:bg-gray-600">
-            <GoogleMapEmbed className="h-full w-full" zoom={11} />
+            <GoogleMapEmbed className="h-full w-full" zoom={4} />
           </div>
         </AnimatedFeatureSection>
       </div>

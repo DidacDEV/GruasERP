@@ -398,8 +398,10 @@ installable as a PWA.
 ### Website content still pending from the owner
 - Replace placeholder images with real photos of the truck, founder, and the 5 services once
   provided. As of 2026-08-17, the ones that had a real file use it (`/media/placeholder-*.jpg`
-  for truck/owner/road); the ones with no file at all (plataforma, cuchara, and the 5 service
-  photos in `/services`) render a clean `ImagePlaceholder.tsx` instead of a broken image icon.
+  for truck/owner/road); the ones with no file at all (plataforma, cuchara) still render a clean
+  `ImagePlaceholder.tsx` instead of a broken image icon. As of 2026-09-19, the 5 service photos
+  in `/services` are done — real files in `frontend/public/images/`, wired via `service.image` in
+  `frontend/app/lib/company.ts` (see `docs/CHANGELOG.md`).
 - Name the insurance companies once confirmed (`docs/company_information.md` — "Pendiente de confirmar")
 - Add real customer testimonials to ReviewsCarousel once available
 - Create a GA4 property and set `NEXT_PUBLIC_GA_MEASUREMENT_ID` (see `frontend/.env.example`) to

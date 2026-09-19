@@ -42,6 +42,7 @@ export type ServiceInfo = {
   shortDescription: string;
   whenNeeded: string;
   includes: string[];
+  image: string;
 };
 
 // Los 5 servicios reales ofrecidos actualmente (docs/company_information.md).
@@ -56,6 +57,7 @@ export const services: ServiceInfo[] = [
       "Diagnóstico básico de la avería",
       "Solución en el lugar cuando es posible",
     ],
+    image: "/images/asistenciaencarretera.jpg",
   },
   {
     slug: "arranque-de-bateria",
@@ -67,6 +69,7 @@ export const services: ServiceInfo[] = [
       "Comprobación del estado de la batería",
       "Puesta en marcha en el propio lugar",
     ],
+    image: "/images/arranquebateria.jpg",
   },
   {
     slug: "cambio-de-ruedas",
@@ -78,6 +81,7 @@ export const services: ServiceInfo[] = [
       "Herramientas adecuadas para tu vehículo",
       "Revisión rápida antes de continuar viaje",
     ],
+    image: "/images/cambirodes.jpg",
   },
   {
     slug: "transporte-de-vehiculos",
@@ -91,6 +95,7 @@ export const services: ServiceInfo[] = [
       "Hasta 7 metros de longitud y 3.500 kg en orden de marcha",
       "Cabina pet friendly, con espacio para hasta 2 acompañantes además del conductor",
     ],
+    image: "/images/transportedevehiculos.jpg",
   },
   {
     slug: "baja-de-vehiculos",
@@ -102,5 +107,6 @@ export const services: ServiceInfo[] = [
       "Traslado al punto autorizado de reciclaje o destrucción",
       "Gestión completa del proceso",
     ],
+    image: "/images/bajadel-vehiculo.jpg",
   },
 ];

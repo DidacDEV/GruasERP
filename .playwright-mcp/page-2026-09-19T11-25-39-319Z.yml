@@ -1,0 +1,182 @@
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - generic [ref=e4]:
+      - link [ref=e6] [cursor=pointer]:
+        - /url: /
+        - img "Logo Grúas Sánfer" [ref=e7]
+      - generic [ref=e8]:
+        - link "Inicio" [ref=e9] [cursor=pointer]:
+          - /url: /
+        - link "Servicios" [ref=e10] [cursor=pointer]:
+          - /url: /services
+        - link "Presupuestos" [ref=e11] [cursor=pointer]:
+          - /url: /presupuestos
+        - link "Nosotros" [ref=e12] [cursor=pointer]:
+          - /url: /about-us
+        - link "Contacto" [ref=e13] [cursor=pointer]:
+          - /url: /contact
+      - link "WhatsApp" [ref=e15] [cursor=pointer]:
+        - /url: https://wa.me/34682415369
+  - generic [ref=e19]:
+    - heading "Nuestros Servicios" [level=1] [ref=e20]
+    - generic [ref=e21]:
+      - generic [ref=e22]:
+        - img "Auxilio en carretera" [ref=e24]
+        - generic [ref=e26]:
+          - heading "Auxilio en carretera" [level=3] [ref=e27]
+          - paragraph [ref=e28]: Ayuda inmediata para vehículos averiados en la vía.
+          - generic [ref=e29]:
+            - heading "Cuándo lo necesitas" [level=4] [ref=e30]
+            - paragraph [ref=e31]: Cuando tu vehículo sufre una avería y no puede continuar la marcha por sus propios medios.
+          - generic [ref=e32]:
+            - heading "Qué incluye" [level=4] [ref=e33]
+            - list [ref=e34]:
+              - listitem [ref=e35]: Desplazamiento hasta tu ubicación
+              - listitem [ref=e36]: Diagnóstico básico de la avería
+              - listitem [ref=e37]: Solución en el lugar cuando es posible
+          - link "Solicitar" [ref=e39] [cursor=pointer]:
+            - /url: /contact?servicio=auxilio-en-carretera
+      - generic [ref=e40]:
+        - img "Arranque por batería descargada" [ref=e42]
+        - generic [ref=e44]:
+          - heading "Arranque por batería descargada" [level=3] [ref=e45]
+          - paragraph [ref=e46]: Ponemos en marcha tu vehículo cuando la batería se ha quedado sin carga.
+          - generic [ref=e47]:
+            - heading "Cuándo lo necesitas" [level=4] [ref=e48]
+            - paragraph [ref=e49]: Cuando giras la llave y el vehículo no arranca por falta de batería.
+          - generic [ref=e50]:
+            - heading "Qué incluye" [level=4] [ref=e51]
+            - list [ref=e52]:
+              - listitem [ref=e53]: Cables de arranque profesionales
+              - listitem [ref=e54]: Comprobación del estado de la batería
+              - listitem [ref=e55]: Puesta en marcha en el propio lugar
+          - link "Solicitar" [ref=e57] [cursor=pointer]:
+            - /url: /contact?servicio=arranque-de-bateria
+      - generic [ref=e58]:
+        - img "Cambio de ruedas" [ref=e60]
+        - generic [ref=e62]:
+          - heading "Cambio de ruedas" [level=3] [ref=e63]
+          - paragraph [ref=e64]: Sustitución de ruedas directamente en carretera.
+          - generic [ref=e65]:
+            - heading "Cuándo lo necesitas" [level=4] [ref=e66]
+            - paragraph [ref=e67]: Cuando sufres un pinchazo o una rueda dañada que impide seguir circulando.
+          - generic [ref=e68]:
+            - heading "Qué incluye" [level=4] [ref=e69]
+            - list [ref=e70]:
+              - listitem [ref=e71]: Sustitución de la rueda dañada
+              - listitem [ref=e72]: Herramientas adecuadas para tu vehículo
+              - listitem [ref=e73]: Revisión rápida antes de continuar viaje
+          - link "Solicitar" [ref=e75] [cursor=pointer]:
+            - /url: /contact?servicio=cambio-de-ruedas
+      - generic [ref=e76]:
+        - img "Transporte de vehículos" [ref=e78]
+        - generic [ref=e80]:
+          - heading "Transporte de vehículos" [level=3] [ref=e81]
+          - paragraph [ref=e82]: Trasladamos tu vehículo desde donde se encuentra hasta el destino que necesites.
+          - generic [ref=e83]:
+            - heading "Cuándo lo necesitas" [level=4] [ref=e84]
+            - paragraph [ref=e85]: Cuando tu vehículo no puede o no debe circular y necesita ser trasladado a otro lugar.
+          - generic [ref=e86]:
+            - heading "Qué incluye" [level=4] [ref=e87]
+            - list [ref=e88]:
+              - listitem [ref=e89]: Carga, transporte y descarga
+              - listitem [ref=e90]: Automóviles, 4x4, motos, quads, furgonetas, furgones y maquinaria
+              - listitem [ref=e91]: Hasta 3 vehículos simultáneos (2 en plataforma + 1 en cuchara)
+              - listitem [ref=e92]: Hasta 7 metros de longitud y 3.500 kg en orden de marcha
+              - listitem [ref=e93]: Cabina pet friendly, con espacio para hasta 2 acompañantes además del conductor
+          - generic [ref=e94]:
+            - link "Solicitar" [ref=e95] [cursor=pointer]:
+              - /url: /contact?servicio=transporte-de-vehiculos
+            - link "Calcular presupuesto" [ref=e96] [cursor=pointer]:
+              - /url: /presupuestos
+      - generic [ref=e99]:
+        - img "Baja de vehículos" [ref=e101]
+        - generic [ref=e103]:
+          - heading "Baja de vehículos" [level=3] [ref=e104]
+          - paragraph [ref=e105]: Tramitamos la baja de tu vehículo y su traslado al punto autorizado.
+          - generic [ref=e106]:
+            - heading "Cuándo lo necesitas" [level=4] [ref=e107]
+            - paragraph [ref=e108]: Cuando necesitas dar de baja un vehículo y trasladarlo a un centro de reciclaje o destrucción.
+          - generic [ref=e109]:
+            - heading "Qué incluye" [level=4] [ref=e110]
+            - list [ref=e111]:
+              - listitem [ref=e112]: Tramitación de la baja del vehículo
+              - listitem [ref=e113]: Traslado al punto autorizado de reciclaje o destrucción
+              - listitem [ref=e114]: Gestión completa del proceso
+          - link "Solicitar" [ref=e116] [cursor=pointer]:
+            - /url: /contact?servicio=baja-de-vehiculos
+  - contentinfo [ref=e117]:
+    - generic [ref=e118]:
+      - generic [ref=e119]:
+        - generic [ref=e120]:
+          - generic [ref=e121]:
+            - img "Logo Grúas Sánfer" [ref=e122]
+            - generic [ref=e123]:
+              - heading "Grúas Sánfer" [level=3] [ref=e124]
+              - paragraph [ref=e125]: Auxilio en carretera y transporte de vehículos
+          - paragraph [ref=e126]: "Disponibles 24/365. Tratamos cada vehículo como si fuera nuestra joya más preciada: dinos cuándo y dónde lo necesitas, y allí estaremos."
+          - link "WhatsApp" [ref=e127] [cursor=pointer]:
+            - /url: https://wa.me/34682415369
+        - generic [ref=e130]:
+          - heading "Enlaces rápidos" [level=4] [ref=e131]
+          - list [ref=e132]:
+            - listitem [ref=e133]:
+              - link "Inicio" [ref=e134] [cursor=pointer]:
+                - /url: /
+            - listitem [ref=e135]:
+              - link "Servicios" [ref=e136] [cursor=pointer]:
+                - /url: /services
+            - listitem [ref=e137]:
+              - link "Presupuestos" [ref=e138] [cursor=pointer]:
+                - /url: /presupuestos
+            - listitem [ref=e139]:
+              - link "Nosotros" [ref=e140] [cursor=pointer]:
+                - /url: /about-us
+            - listitem [ref=e141]:
+              - link "Contacto" [ref=e142] [cursor=pointer]:
+                - /url: /contact
+        - generic [ref=e143]:
+          - heading "Servicios" [level=4] [ref=e144]
+          - list [ref=e145]:
+            - listitem [ref=e146]:
+              - link "Auxilio en carretera" [ref=e147] [cursor=pointer]:
+                - /url: /services#auxilio-en-carretera
+            - listitem [ref=e148]:
+              - link "Arranque por batería descargada" [ref=e149] [cursor=pointer]:
+                - /url: /services#arranque-de-bateria
+            - listitem [ref=e150]:
+              - link "Cambio de ruedas" [ref=e151] [cursor=pointer]:
+                - /url: /services#cambio-de-ruedas
+            - listitem [ref=e152]:
+              - link "Transporte de vehículos" [ref=e153] [cursor=pointer]:
+                - /url: /services#transporte-de-vehiculos
+            - listitem [ref=e154]:
+              - link "Baja de vehículos" [ref=e155] [cursor=pointer]:
+                - /url: /services#baja-de-vehiculos
+        - generic [ref=e156]:
+          - heading "Contacto" [level=4] [ref=e157]
+          - generic [ref=e161]:
+            - paragraph [ref=e162]: Horario de atención
+            - paragraph [ref=e163]: 24 horas, 365 días al año
+          - generic [ref=e167]:
+            - paragraph [ref=e168]: WhatsApp / Teléfono
+            - link "682 41 53 69" [ref=e169] [cursor=pointer]:
+              - /url: https://wa.me/34682415369
+          - generic [ref=e173]:
+            - paragraph [ref=e174]: Correo electrónico
+            - link "gruassanfer@gmail.com" [ref=e175] [cursor=pointer]:
+              - /url: mailto:gruassanfer@gmail.com
+          - generic [ref=e179]:
+            - paragraph [ref=e180]: Ubicación
+            - link "Linyola (Lleida)" [ref=e181] [cursor=pointer]:
+              - /url: https://maps.google.com/?q=C%2F%20Clot%20de%20la%20Llacuna%201%2F8%2C%20Linyola%2C%20Lleida
+      - generic [ref=e182]:
+        - generic [ref=e183]:
+          - link "Política de privacidad" [ref=e184] [cursor=pointer]:
+            - /url: /privacy-policy
+          - link "Términos y condiciones" [ref=e185] [cursor=pointer]:
+            - /url: /terms-conditions
+        - paragraph [ref=e186]: © 2026 Grúas Sánfer. Todos los derechos reservados.
+  - link "Escríbenos por WhatsApp" [ref=e187] [cursor=pointer]:
+    - /url: https://wa.me/34682415369
+  - button "Open Next.js Dev Tools" [ref=e195] [cursor=pointer]
