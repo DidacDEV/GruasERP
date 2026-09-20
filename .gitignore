@@ -37,3 +37,10 @@ backend/uploads/
 
 .DS_Store
 Thumbs.db
+
+# -------------------------
+# Capturas y logs de sesiones de prueba en navegador (Claude in Chrome / Playwright MCP) — se
+# regeneran en cada sesión, no son parte del código.
+# -------------------------
+
+.playwright-mcp/

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { FaTruck, FaUser, FaHeart, FaShieldAlt, FaBolt, FaHandsHelping, FaWhatsapp, FaPaw } from "react-icons/fa";
-import ThreeDModelViewer from "@/app/components/ThreeDModelViewer";
+import ModelViewerComingSoon from "@/app/components/ModelViewerComingSoon";
 import ImagePlaceholder from "@/app/components/ImagePlaceholder";
 import { AnimatedFeatureSection } from "@/app/components/AnimatedFeatureSection";
 import { company } from "../lib/company";
@@ -244,18 +244,9 @@ export default function AboutUs() {
         <section className="py-20 bg-gray-50 dark:bg-gray-900/50">
           <div className="content-constrained">
             <div className="space-y-6">
-              {/* Lazy load the 3D model viewer - it will only load when it enters the viewport */}
+              {/* Visor 3D pausado hasta tener los modelos .glb definitivos - ver ModelViewerComingSoon.tsx */}
               <div className="relative">
-                <ThreeDModelViewer
-                  title="Así es nuestra grúa"
-                  description="Explora nuestro modelo 3D desde todos los ángulos. Además de la capacidad de carga, la cabina es apta para mascotas y admite hasta 2 acompañantes además del conductor."
-                  levels={[
-                    { id: "estandar", label: "Estándar", modelPath: "/models/grua.glb" },
-                    { id: "techo", label: "+ Plataforma superior", modelPath: "/models/grua-techo.glb" },
-                    { id: "cuchara", label: "+ Cuchara de remolque", modelPath: "/models/grua-techo-cuchara.glb" },
-                  ]}
-                  className="min-h-[500px]"
-                />
+                <ModelViewerComingSoon className="min-h-[500px]" />
               </div>
             </div>
           </div>

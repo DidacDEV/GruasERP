@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* La web tiene un único diseño (claro); nunca se ha construido un tema oscuro real, así que las
+   clases dark: existentes no deben activarse solas cuando el móvil del cliente esté en modo
+   oscuro. Esto cambia la variante `dark:` de Tailwind para que solo se active con una clase
+   ".dark" explícita en un antecesor - como nada en el proyecto añade esa clase, dark: queda
+   inactivo en todas partes sin tener que tocar cada componente uno a uno. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -37,13 +44,6 @@
   /* Fuente de titulares (h1/h2, cifras destacadas): app/layout.tsx carga Archivo
      y expone --font-archivo; esto genera automáticamente la clase font-display. */
   --font-display: var(--font-archivo);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
@@ -106,12 +106,23 @@ html {
   animation: floatFast 4s ease-in-out infinite;
 }
 
+/* Icono de llave inglesa "apretando un tornillo" en ModelViewerComingSoon.tsx (aviso de que el
+   visor 3D está en construcción). */
+@keyframes wrenchTighten {
+  0%, 100% { transform: rotate(-18deg); }
+  50% { transform: rotate(18deg); }
+}
+.animate-wrench-tighten {
+  animation: wrenchTighten 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-float-slow,
-  .animate-float-fast {
+  .animate-float-fast,
+  .animate-wrench-tighten {
     animation: none;
   }
 }

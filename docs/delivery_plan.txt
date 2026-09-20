@@ -1,0 +1,200 @@
+PLAN DE DESPLIEGUE (DELIVERY PLAN) - Gruas Sanfer
+Fecha: 2026-09-20
+Estado del proyecto: todo funciona en local (tu ordenador). Nada esta publicado en internet
+todavia. Este documento explica, en lenguaje sencillo, que hay que hacer para publicarlo de
+verdad, quien puede hacer cada parte, y si la web esta lista de seguridad para ese momento.
+
+No hace falta decidir nada hoy. Esto es la chuleta para cuando quieras dar el paso.
+
+
+========================================================
+1. QUE SIGNIFICA "DESPLEGAR" (EN PALABRAS SENCILLAS)
+========================================================
+
+Ahora mismo, cuando ves la web en tu ordenador, en realidad hay 3 programas tuyos funcionando
+a la vez, solo visibles para ti:
+
+  1. La web (frontend, Next.js) - lo que ve el cliente en el navegador.
+  2. El motor (backend, FastAPI) - el que recibe los formularios, gestiona el panel /admin,
+     guarda fotos, calcula precios, etc.
+  3. La base de datos (PostgreSQL) - donde se guardan clientes, servicios, facturas, fotos...
+
+"Desplegar" es simplemente mover esas 3 piezas de tu ordenador a un ordenador de otra empresa
+que esta encendido 24 horas al dia y conectado a internet, para que cualquiera pueda entrar a
+la web desde su movil. No cambia el codigo ni como funciona la app - solo cambia DONDE vive.
+
+Las 3 piezas pueden vivir en el mismo sitio o en sitios distintos. Hoy en dia lo normal (y mas
+sencillo) es usar servicios especializados en cada una, en vez de montar tu propio servidor
+desde cero.
+
+
+========================================================
+2. QUE NECESITA CADA PIEZA
+========================================================
+
+FRONTEND (la web):
+  - Un sitio que sepa ejecutar Next.js. No necesita disco duro propio ni base de datos.
+  - Necesita saber la direccion real del backend (variable NEXT_PUBLIC_API_URL).
+
+BACKEND (el motor):
+  - Un sitio que sepa ejecutar Python/FastAPI, encendido siempre.
+  - Necesita conexion a la base de datos real (DATABASE_URL).
+  - Necesita "disco persistente": un espacio de almacenamiento que NO se borre si el servidor
+    se reinicia. Ahi se guardan las fotos y documentos que suben los clientes/el conductor
+    desde el panel. Esto es importante: muchos hostings baratos borran los archivos cada vez
+    que reinician el servicio si no se configura bien.
+
+BASE DE DATOS (los datos):
+  - Un PostgreSQL real, con copias de seguridad automaticas (backups). Esto es fotos, clientes,
+    facturas... si se pierde, se pierde el negocio en digital.
+
+
+========================================================
+3. DONDE ALOJARLO - OPCIONES SENCILLAS
+========================================================
+
+No hace falta un servidor propio ni saber administrar Linux. Hoy existen servicios donde
+conectas tu cuenta de GitHub y ellos hacen el resto. Comparativa simple:
+
+OPCION RECOMENDADA (la mas facil para empezar):
+  - Frontend en VERCEL (la empresa que crea Next.js; gratis para un proyecto de este tamano,
+    HTTPS automatico, dominio propio facil de conectar).
+  - Backend + Base de datos en RAILWAY (o Render como alternativa muy parecida): detecta el
+    proyecto Python solo, crea la base de datos Postgres con un clic, y permite anadir un
+    "volumen" (disco persistente) para las fotos. Precio aproximado para este tamano de
+    negocio: entre 5 y 15 euros al mes en total, segun uso.
+
+  Por que esta combinacion: es la que menos conocimientos tecnicos exige, se actualiza sola
+  cada vez que se sube codigo nuevo a GitHub (como ya haces ahora), y separa claramente
+  "la web" de "el motor + los datos", que es como esta ya organizado el proyecto.
+
+ALTERNATIVA (mas barata a largo plazo, mas trabajo manual):
+  - Un unico servidor propio (VPS) en un proveedor como Hetzner o DigitalOcean (5-7 euros al
+    mes, todo incluido: web + motor + base de datos en la misma maquina).
+  - Mas barato, pero TU (o yo, guiandote) tenes que encargarte de mantenerlo actualizado,
+    configurar copias de seguridad a mano, y renovar el certificado de seguridad (HTTPS).
+  - Solo recomendable si en el futuro quieres aprender esa parte o alguien se va a encargar de
+    mantenerlo.
+
+En cualquiera de las dos opciones, el dominio (por ejemplo gruassanfer.com) se compra aparte,
+normalmente en el mismo sitio donde ya tengas o quieras el correo (Google Domains, Namecheap,
+IONOS...). Cuesta unos 10-15 euros al ano.
+
+
+========================================================
+4. PUEDO HACERLO YO (LA IA) POR TI?
+========================================================
+
+En parte si, en parte no. Para que quede claro desde ya:
+
+LO QUE SI PUEDO HACER:
+  - Explicarte cada paso en el momento, en espanol sencillo, mientras lo haces.
+  - Preparar todos los archivos tecnicos necesarios (configuracion de despliegue, variables
+    de entorno de ejemplo, instrucciones de arranque del backend en modo produccion, etc.).
+  - Si me das acceso a una terminal con las herramientas de esos servicios ya instaladas y
+    conectadas (tu inicias sesion tu mismo, yo no veo tu contraseña), puedo ejecutar los
+    comandos de despliegue por ti.
+  - Ejecutar las migraciones de base de datos, revisar que todo funcione tras el despliegue,
+    y detectar errores de configuracion (como ya hicimos con el aviso amarillo que anadimos).
+  - Escribir la lista exacta de variables que hay que rellenar en cada sitio.
+
+LO QUE NO PUEDO (NI DEBO) HACER POR TI:
+  - Crear las cuentas en Vercel/Railway/donde sea: piden tu correo, tu nombre y normalmente una
+    tarjeta de pago. Eso lo tienes que hacer tu.
+  - Introducir datos de pago o comprar el dominio: son acciones con dinero real e
+    irreversibles, deben quedar siempre en tus manos.
+  - Tomar la decision final de que proveedor usar: te doy la comparativa y una recomendacion,
+    pero la decision (y el gasto mensual que conlleva) es tuya.
+
+Resumiendo: yo hago la parte tecnica y te acompano paso a paso; tu haces los clics que
+implican tu identidad o tu dinero. Cuando quieras arrancar, dimelo y lo hacemos juntos en
+tiempo real, sin prisa.
+
+
+========================================================
+5. PLAN PASO A PASO (PARA EL DIA QUE TE DECIDAS)
+========================================================
+
+  1. Elegir el hosting (te ayudo a comparar precios reales ese dia; la cuenta la creas tu).
+  2. Comprar el dominio (ej. gruassanfer.com), si no lo tienes ya.
+  3. Crear la base de datos PostgreSQL de produccion en el proveedor elegido.
+  4. Rellenar las variables de entorno reales (ya estan listadas y explicadas en
+     docs/deployment_checklist.md - te las explico una a una cuando llegue el momento):
+       - Backend: DATABASE_URL, CORS_ORIGINS, ADMIN_USERNAME, ADMIN_PASSWORD.
+       - Frontend: NEXT_PUBLIC_API_URL.
+  5. Ejecutar las migraciones (crear las tablas) contra la base de datos real.
+  6. Desplegar el backend, activando disco persistente para las fotos/documentos.
+  7. Desplegar el frontend, apuntando al backend real.
+  8. Conectar el dominio propio a la web (y un subdominio tipo api.gruassanfer.com al backend).
+  9. Configurar copias de seguridad automaticas: de la base de datos y de las fotos/documentos.
+  10. Repasar los puntos de seguridad pendientes (ver seccion 6) antes de anunciar la web.
+  11. Prueba final real: enviar el formulario de contacto, subir una foto desde el panel,
+      reiniciar el servicio una vez y comprobar que la foto sigue ahi, revisar que NO aparece
+      ningun aviso de error de configuracion.
+  12. Lanzamiento: compartir la direccion real con clientes.
+
+
+========================================================
+6. LA WEB, TAL COMO ESTA HOY: ANALISIS DE SEGURIDAD
+========================================================
+
+He revisado el codigo real del backend (no es una suposicion generica) para responder con
+honestidad. Resumen corto: para el tamano de este negocio (una empresa familiar, sin pagos con
+tarjeta dentro de la web, sin datos bancarios), el nivel de seguridad del codigo es bueno y
+esta por encima de lo habitual en un proyecto de este tamano. Lo que falta es sobre todo
+"tareas del dia del despliegue" (copias de seguridad, disco persistente, HTTPS), no fallos de
+programacion.
+
+LO QUE YA ESTA BIEN (comprobado en el codigo):
+
+  - Las contraseñas de administrador se comparan de forma segura (proteccion contra ataques
+    de "medir el tiempo de respuesta" para adivinar la contraseña letra a letra).
+  - Las fotos y documentos de clientes YA NO son publicos: hace falta iniciar sesion en /admin
+    para verlos (antes de una revision anterior, cualquiera con el enlace podia verlos).
+  - Los formularios publicos (contacto, reseñas) tienen proteccion basica contra bots: un
+    limite de 5 envios por hora por visitante, y un campo trampa invisible que detecta robots.
+  - Hay un limite de tamano en cualquier peticion a la API (15 MB) y en cada archivo subido
+    (10 MB, y solo se aceptan fotos y PDF - no cualquier tipo de archivo).
+  - Las contraseñas y claves reales (backend/.env) nunca se han subido a git: confirmado
+    revisando el repositorio, solo esta la plantilla de ejemplo sin datos reales.
+  - Cada consulta a la base de datos pasa por SQLAlchemy, que protege automaticamente contra
+    "inyeccion SQL" (una de las formas mas comunes de robar datos de una base de datos).
+  - La numeracion de las facturas ya no se puede duplicar (importante para que sean validas
+    fiscalmente en España).
+
+LO QUE FALTA ANTES DE MANEJAR DATOS REALES DE CLIENTES EN PRODUCCION:
+
+  - El panel /admin usa un unico usuario y contraseña compartidos, sin limite de intentos de
+    login. Esto ya se hablo contigo antes y se decidio dejarlo asi por ahora (es aceptable a
+    este tamano), pero para el lanzamiento real conviene una contraseña larga y unica que no
+    se use en ningun otro sitio.
+  - Las fotos y documentos de servicios (backend/uploads) todavia no tienen copia de seguridad
+    automatica, y necesitan que el hosting elegido tenga disco persistente activado - si no,
+    un reinicio del servidor las borraria todas. Esto se resuelve al elegir el hosting (punto
+    6 del plan de arriba), no es un fallo de codigo.
+  - HTTPS (el candado verde del navegador) hay que activarlo en el hosting real. Los
+    proveedores recomendados en la seccion 3 lo hacen automaticamente y gratis, pero hay que
+    confirmarlo el dia del despliegue.
+  - Todavia no hay copias de seguridad automaticas programadas de la base de datos. Casi todos
+    los hostings de base de datos ofrecen esto con una casilla que activar.
+  - El limite antispam vive en la memoria del propio proceso del backend; si en el futuro se
+    usan varios "procesos" a la vez para mas velocidad, cada uno lleva su propia cuenta (el
+    limite real se multiplica). Sin importancia al volumen actual de esta empresa.
+  - Aviso legal: al manejar datos personales de clientes (nombre, DNI, direccion, firma), la
+    politica de privacidad de la web debe describir exactamente que se hace con esos datos.
+    Merece una relectura final contigo antes del lanzamiento, para confirmar que sigue
+    reflejando la realidad del negocio.
+
+CONCLUSION: no hay ningun fallo grave de seguridad en el codigo que impida desplegar. Los
+puntos pendientes son normales para cualquier proyecto que todavia no ha elegido hosting, y se
+resuelven durante el propio proceso de despliegue (secciones 3 y 5 de este documento), no
+antes.
+
+
+========================================================
+7. QUE DECIDIR PRIMERO, CUANDO QUIERAS EMPEZAR
+========================================================
+
+Solo hace falta una decision para arrancar: Vercel + Railway (recomendado, mas facil), o un
+servidor propio (mas barato, mas mantenimiento). En cuanto la tengas clara, dimelo y montamos
+el plan de esa sesion paso a paso, sin dar nada por hecho.

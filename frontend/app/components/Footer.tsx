@@ -26,7 +26,7 @@ const Footer = () => {
               </div>
             </div>
             <p className="text-gray-400 max-w-xl">
-              Disponibles {company.hoursShort}. Tratamos cada vehículo como si fuera nuestra joya más preciada:
+              Tratamos cada vehículo como si fuera nuestra joya más preciada:
               dinos cuándo y dónde lo necesitas, y allí estaremos.
             </p>
             <a

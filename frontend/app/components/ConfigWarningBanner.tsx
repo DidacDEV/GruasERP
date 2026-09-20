@@ -22,7 +22,11 @@ export default function ConfigWarningBanner() {
   if (!misconfigured) return null;
 
   return (
-    <div className="fixed top-0 inset-x-0 z-[100] bg-yellow-400 text-yellow-950 text-center text-sm font-medium px-4 py-2 shadow-md">
+    // z-40 y top-16 (justo debajo del navbar, que es h-16 y z-50): antes este aviso estaba en
+    // top-0 con z-[100], por encima del navbar - lo tapaba por completo (incluido el botón del
+    // menú móvil) en cualquier visita que no fuera desde "localhost". El navbar debe seguir
+    // siendo siempre visible y pulsable aunque el aviso esté activo.
+    <div className="fixed top-16 inset-x-0 z-40 bg-yellow-400 text-yellow-950 text-center text-sm font-medium px-4 py-2 shadow-md">
       ⚠️ Error de configuración: la web no puede conectar con el servidor (falta
       NEXT_PUBLIC_API_URL en el hosting). El formulario de contacto, las reseñas y la calculadora
       de presupuestos no van a funcionar hasta corregirlo.
