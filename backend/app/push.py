@@ -1,0 +1,49 @@
+import json
+import logging
+
+import requests
+from pywebpush import WebPushException, webpush
+from sqlalchemy.orm import Session
+
+from app import crud, models
+from app.config import settings
+
+logger = logging.getLogger("uvicorn.error")
+
+
+def send_push_to_all(db: Session, title: str, body: str) -> None:
+    """Envía una notificación push real (Fase 4, ver docs/roadmap.md) a todos los dispositivos
+    suscritos — en la práctica, el móvil del conductor. Llamada en segundo plano: si falla, no
+    debe romper la petición que la disparó (p. ej. el envío del formulario público)."""
+    if not settings.vapid_configured:
+        return
+
+    payload = json.dumps({"title": title, "body": body})
+    for subscription in crud.get_all_push_subscriptions(db):
+        _send_one(db, subscription, payload)
+
+
+def _send_one(db: Session, subscription: models.PushSubscription, payload: str) -> None:
+    try:
+        webpush(
+            subscription_info={
+                "endpoint": subscription.endpoint,
+                "keys": {"p256dh": subscription.p256dh, "auth": subscription.auth},
+            },
+            data=payload,
+            vapid_private_key=settings.vapid_private_key,
+            vapid_claims={"sub": settings.vapid_subject},
+            # Este envío ocurre en medio de la petición del formulario público: un timeout corto
+            # evita que un servicio push lento deje esperando al cliente que lo está rellenando.
+            timeout=5,
+        )
+    except WebPushException as exc:
+        status_code = exc.response.status_code if exc.response is not None else None
+        if status_code in (404, 410):
+            # El navegador ha invalidado esta suscripción (desinstalada, permiso revocado...):
+            # ya no sirve reintentar, así que la limpiamos para no acumular basura.
+            crud.delete_push_subscription_by_endpoint(db, subscription.endpoint)
+        else:
+            logger.warning("No se pudo enviar la notificación push: %s", exc)
+    except requests.RequestException as exc:
+        logger.warning("No se pudo contactar con el servicio push: %s", exc)

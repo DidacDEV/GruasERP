@@ -1,9 +1,14 @@
+import logging
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app import crud, schemas
 from app.database import get_db
+from app.push import send_push_to_all
 from app.rate_limit import RateLimiter
+
+logger = logging.getLogger("uvicorn.error")
 
 router = APIRouter(prefix="/contact-messages", tags=["contact"])
 
@@ -22,9 +27,16 @@ def create_contact_message(
     data: schemas.ContactMessageSubmit,
     db: Session = Depends(get_db),
 ) -> schemas.ContactMessageOut | None:
-    if data.website:
-        # El campo trampa ("website") es invisible en el formulario real: si llega relleno, es
-        # casi seguro un bot. Respondemos 201 sin guardar nada, para no darle pistas de que fue
-        # detectado en vez de simplemente rechazado.
+    if data.hp_check:
+        # El campo trampa (invisible en el formulario real) llegó relleno: casi siempre un bot,
+        # pero también podría ser un falso positivo del autocompletado del navegador (ya pasó una
+        # vez con un campo que antes se llamaba "website" — ver docs/CHANGELOG.md). Se avisa en
+        # los logs del servidor para poder detectarlo si vuelve a pasar, pero se sigue respondiendo
+        # 201 sin guardar nada, para no darle pistas a un bot real de que fue detectado.
+        logger.warning("Formulario de contacto descartado por el campo trampa (hp_check relleno).")
         return None
-    return crud.create_contact_message(db, schemas.ContactMessageCreate(**data.model_dump(exclude={"website"})))
+    message = crud.create_contact_message(db, schemas.ContactMessageCreate(**data.model_dump(exclude={"hp_check"})))
+    # Aviso al conductor en tiempo real (Fase 4, ver docs/roadmap.md). No debe poder tumbar el
+    # envío del formulario del cliente si algo falla al enviar el push.
+    send_push_to_all(db, "Nuevo formulario de contacto", message.name)
+    return message

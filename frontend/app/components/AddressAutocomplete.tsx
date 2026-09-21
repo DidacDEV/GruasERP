@@ -45,15 +45,21 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
-  // Cierra el desplegable al hacer clic fuera del campo.
+  // Cierra el desplegable al hacer clic fuera del campo. Escucha "click" y no "mousedown": si se
+  // cierra en "mousedown", la lista desaparece (y todo lo que hay debajo, como el botón "Enviar",
+  // sube de posición) entre el "mousedown" y el "mouseup" del propio clic que el usuario está
+  // haciendo sobre ese botón — el navegador no llega a completar el clic porque el elemento ya no
+  // está donde empezó el gesto, y el formulario parece no enviarse. Con "click", el gesto sobre el
+  // botón ya se ha resuelto del todo (y ha disparado su propio evento) antes de que este listener,
+  // que se ejecuta después al burbujear hasta document, cierre la lista.
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setIsOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
   }, []);
 
   const fetchSuggestions = (query: string) => {
@@ -205,10 +211,15 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
       )}
 
       {isOpen && (isLoading || suggestions.length > 0 || searchError) && (
+        // No "absolute": un desplegable flotante aquí quedaba por encima de los campos y del
+        // botón "Enviar" siguientes, y en móvil el toque para enviar el formulario caía sobre esta
+        // lista en vez de sobre el botón real que tapaba — el formulario parecía no enviarse nunca.
+        // En flujo normal, el propio desplegable empuja el resto del formulario hacia abajo en vez
+        // de taparlo, así que ese toque ya no puede perderse.
         <ul
           id={`${id}-suggestions`}
           role="listbox"
-          className="absolute z-20 mt-1 w-full max-h-64 overflow-auto rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg"
+          className="relative mt-1 w-full max-h-64 overflow-auto rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg"
         >
           {isLoading && (
             <li className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">Buscando direcciones...</li>

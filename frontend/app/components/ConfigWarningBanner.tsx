@@ -9,10 +9,14 @@ import { API_URL } from '../lib/api';
 // reseñas y la calculadora de presupuestos dejan de funcionar sin ningún error visible. Esta
 // comprobación solo se dispara cuando la web NO se está viendo en localhost pero la API sí
 // apunta a localhost — esa combinación solo puede significar que se olvidó la variable de entorno.
+// Solo se comprueba en producción: en desarrollo, `getClientApiUrl()` (app/lib/api.ts) ya resuelve
+// esta misma situación automáticamente al probar la web desde el móvil por IP local, así que
+// mostrar el aviso ahí sería un falso positivo confuso sin ningún problema real detrás.
 export default function ConfigWarningBanner() {
   const [misconfigured, setMisconfigured] = useState(false);
 
   useEffect(() => {
+    if (process.env.NODE_ENV !== 'production') return;
     const apiIsLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)/.test(API_URL);
     const pageIsLocalhost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
     // eslint-disable-next-line react-hooks/set-state-in-effect

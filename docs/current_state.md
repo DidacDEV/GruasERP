@@ -25,10 +25,10 @@ This document summarizes the work completed on the GruasERP project. The project
 - **New services are assigned automatically.** When there's exactly one active driver (the normal
   case for this company), a new service — created directly or converted from a contact message —
   is assigned to them immediately instead of needing a manual assignment step.
-- **A popup appears when a new contact-form submission arrives** while the panel is open (in-app
-  toast, plus a native browser notification if permission is granted). This is polling-based, not
-  a true push notification that would also arrive with the tab closed — that needs a service
-  worker and is part of Phase 4 (PWA), not built yet.
+- **The driver gets a real push notification when a new contact-form submission arrives** (Web
+  Push / VAPID + service worker, 2026-09-21), even with the panel or browser closed — the old
+  polling-based in-app/browser notification is gone. `/admin` is also now installable on a phone
+  (`app/manifest.ts`). See `docs/CHANGELOG.md`.
 - **The public contact form feeds the ERP.** A "Crear servicio" button on each contact message in
   `/admin → Formularios` converts it into a real `Customer` + `Service` (matched/created by phone
   number, auto-assigned per above), keeping a link back to the original message
@@ -49,8 +49,8 @@ This document summarizes the work completed on the GruasERP project. The project
   driver workflow consolidated into `/admin` (Phase 3), SEO basics, real company content
   integration.
 - **What's left (in priority order, per `docs/roadmap.md`):** refinement of Phase 2/3 (PDF
-  invoices, richer document handling), and turning the ERP into an installable PWA (Phase 4,
-  which would also enable true push notifications). No native mobile app will be built — see
+  invoices, richer document handling), and offline support to finish Phase 4 (installability and
+  push notifications are already done, see below). No native mobile app will be built — see
   `docs/decisions.md` ("Mobile Access").
 
 ## Technology Stack Implemented
@@ -384,10 +384,11 @@ As of 2026-08-04, customer/vehicle/driver/service management, document uploads, 
 stats, and the `/driver` panel (accept, status, photos, signature, navigation link) all exist —
 see the "ERP and Driver Panel" entry below and the repo root `README.md`.
 
-### Next priority: PWA (Phase 4)
-See `docs/roadmap.md` for scope. Note the definitive decision in `docs/decisions.md`: no native
-Android app will be built — the driver panel is part of the same ERP web app, to be made
-installable as a PWA.
+### Next priority: PWA (Phase 4) — partly done
+See `docs/roadmap.md` for scope. Push notifications and installability are done as of 2026-09-21
+(see `docs/CHANGELOG.md`); offline support is the remaining piece. Note the definitive decision in
+`docs/decisions.md`: no native Android app will be built — the driver panel is part of the same
+ERP web app, made installable as a PWA rather than a second codebase.
 
 ### Refinement still pending within Phase 2/3
 - An `expenses` table (not built yet)
@@ -793,6 +794,75 @@ decidido todavía — documentados como checklist en `docs/deployment_checklist.
 desglose de IVA en factura (pendiente de una futura pestaña de datos fiscales del cliente), y los
 vídeos del hero (se dejaron tal cual a petición expresa del propietario).
 
+## Fix: los formularios no se enviaban, ni en móvil ni en local (2026-09-21)
+
+Ver el detalle completo en `docs/CHANGELOG.md` (misma fecha). Resumen: cuatro problemas
+apilados — un desplegable de sugerencias (`AddressAutocomplete.tsx`, `SearchSelect.tsx`) que
+tapaba o desplazaba el botón siguiente y se tragaba el clic/toque; `next.config.ts` con una IP de
+red fija que ya no coincidía con la WiFi real; `uvicorn` escuchando solo en `127.0.0.1` (no
+alcanzable desde el móvil); y la URL del backend/CORS asumiendo siempre `localhost`. Los cuatro
+quedaron corregidos y verificados en el navegador (Playwright) simulando el acceso real por IP de
+red local. Relevante de cara al lanzamiento: esto también afectaba a los selectores de
+cliente/vehículo del panel `/admin`, usado en el móvil por el conductor en campo.
+
+**Seguimiento el mismo día** (ver `docs/CHANGELOG.md`, entrada más reciente): el propietario seguía
+sin recibir nada. La causa real era el límite antispam en memoria (5 envíos/hora por IP) agotado
+por las propias pruebas — ya corregido en código (exime IPs de red local), **pendiente de que el
+propietario reinicie el backend** para que cargue el cambio. Además, "ni conecta" desde el móvil
+por la IP de red parece ser aislamiento de cliente de la red `eduroam` en uso, no un problema de
+esta app — usar Tailscale (ya instalado) o un hotspot del móvil como alternativa de red para
+probar.
+
+## Notificaciones push reales al conductor (Fase 4, parcial) (2026-09-21)
+
+Ver el detalle completo en `docs/CHANGELOG.md` (misma fecha). Resumen: el aviso de formulario
+nuevo dependía hasta ahora de tener `/admin` abierto en una pestaña (polling + `Notification` del
+navegador) — con el conductor trabajando fuera del panel, nunca podía llegarle nada, algo que ya
+estaba documentado como limitación conocida pero que el propietario no sabía que seguía sin
+resolver. Se implementó Web Push real (VAPID + service worker): el conductor pulsa "Activar
+notificaciones" una vez desde `/admin` (Android/Chrome) y a partir de ahí recibe el aviso aunque el
+panel o el navegador estén cerrados — verificado end-to-end en el navegador real (login → activar
+→ suscripción guardada en `push_subscriptions`, con endpoint real de `fcm.googleapis.com` → envío
+de un formulario real → notificación recibida por el service worker). De paso, `/admin` queda
+instalable como app en el móvil (`app/manifest.ts`). Pendiente para cerrar del todo la Fase 4:
+soporte offline (no incluido en esta tarea).
+
+## Fix real: el formulario de contacto decía "enviado" pero el mensaje no llegaba (2026-09-21)
+
+Ver el detalle completo en `docs/CHANGELOG.md` (misma fecha, entrada más reciente). Resumen: el
+arreglo del campo controlado por React (entrada anterior) era real pero no era la causa de este
+síntoma concreto. La causa real: el campo trampa antispam (invisible, detecta bots) se llamaba
+`website` — un nombre que el autocompletado del navegador puede reconocer y rellenar por su
+cuenta, disparando la trampa con un envío legítimo. Cuando eso pasa, el backend responde "éxito"
+sin guardar nada a propósito (para no avisar a un bot real de que fue detectado), así que el
+formulario decía "enviado" de forma indistinguible de un envío que sí llegó. Renombrado a
+`hp_check` (frontend y backend) — la protección antispam sigue funcionando igual contra bots
+reales, pero ya no colisiona con autocompletados legítimos. Verificado con un envío real llegando
+a la base de datos y un envío con el campo trampa relleno a propósito siguiendo descartado como
+antes.
+
+## Fix: el autocompletado del navegador rompía el envío del formulario de contacto (2026-09-21)
+
+Ver el detalle completo en `docs/CHANGELOG.md` (misma fecha). Resumen: `name`/`email`/`phone` del
+formulario público eran campos controlados por React; cuando el autocompletado de contactos del
+navegador rellenaba uno sin disparar el evento que React necesita para enterarse, el siguiente
+render (p. ej. al elegir el tipo de vehículo) borraba ese texto de la pantalla, y el envío quedaba
+bloqueado por la validación nativa del navegador o llegaba incompleto al backend. Arreglado
+dejando esos campos sin controlar por React (se leen del DOM directamente al enviar) en vez de
+depender de que el evento de autocompletado llegue siempre. Verificado end-to-end en el navegador
+reproduciendo el fallo original y confirmando que ya no ocurre.
+
+## Fix: login de /admin expulsaba con "Sesión caducada" con credenciales correctas (2026-09-21)
+
+Ver el detalle completo en `docs/CHANGELOG.md` (misma fecha). Resumen: efecto secundario del
+cambio anterior (mismo día) a notificaciones push reales — tras un login válido, la llamada a
+`subscribeToPush()` usaba una función construida antes de que `setAuthHeader` surtiera efecto, así
+que viajaba con la cabecera `Authorization` vacía, el backend la rechazaba con 401 y eso se
+interpretaba como "sesión caducada", devolviendo al usuario al login. No era un problema de
+credenciales, backend caído ni base de datos — el login en sí siempre funcionó. Arreglado pasando
+la cabecera recién construida explícitamente en vez de depender del hook. Verificado end-to-end en
+el navegador real con las credenciales de `backend/.env`.
+
 ---
 
-*Last updated: 2026-08-28*
+*Last updated: 2026-09-21*

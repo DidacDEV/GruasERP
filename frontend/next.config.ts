@@ -1,13 +1,38 @@
+import { networkInterfaces } from "os";
 import type { NextConfig } from "next";
 
+// IPs locales del ordenador (todas las interfaces de red, no solo WiFi) — para permitir probar
+// `next dev` desde el móvil por la misma red, p. ej. http://172.16.130.213:3000. Sin esto,
+// Next.js bloquea en silencio las peticiones a sus recursos internos (hot reload, JS del cliente)
+// para cualquier origen que no sea "localhost" (protección de seguridad por defecto): la página
+// parece cargar pero nunca se hidrata del todo, y los formularios no responden a los clics.
+// Se calcula automáticamente en vez de escribir una IP fija, porque esa IP cambia con la red WiFi
+// (así fallaba antes: la IP estaba fijada a un rango que ya no era el de esta red).
+function getLocalNetworkIps(): string[] {
+  const interfaces = networkInterfaces();
+  const ips: string[] = [];
+  for (const addresses of Object.values(interfaces)) {
+    for (const address of addresses ?? []) {
+      if (address.family === "IPv4" && !address.internal) {
+        ips.push(address.address);
+      }
+    }
+  }
+  return ips;
+}
+
 const nextConfig: NextConfig = {
-  // Permite probar `next dev` desde el móvil conectándose por IP local (misma WiFi que el
-  // ordenador), p. ej. http://192.168.1.38:3000. Sin esto, Next.js bloquea en silencio el
-  // WebSocket de Hot Reload para cualquier origen que no sea "localhost" (protección de
-  // seguridad por defecto) - la página carga con normalidad pero, en cuanto el hot-reload se
-  // desincroniza durante una sesión de desarrollo, la interactividad del cliente (botones,
-  // menús) puede quedar rota sin ningún error visible. Ajusta el rango si tu red usa otro.
-  allowedDevOrigins: ["192.168.1.*"],
+  allowedDevOrigins: getLocalNetworkIps(),
+  async headers() {
+    return [
+      {
+        // Sin esto, el navegador puede quedarse sirviendo una versión vieja del service worker
+        // en caché indefinidamente y las notificaciones push dejarían de actualizarse con él.
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -19,9 +19,9 @@ orientarte y arrancarlo todo.
   la dirección), Resumen, Servicios, Clientes, Vehículos, Conductores, Facturas, Formularios de
   contacto y Reseñas. Es la única herramienta de trabajo, tanto para gestionar el negocio como
   para el día a día en la carretera.
-- **Avisa de formularios nuevos**: mientras el panel está abierto, un aviso emergente (y una
-  notificación del navegador si se concede permiso) aparece al llegar un mensaje de contacto
-  nuevo.
+- **Avisa de formularios nuevos con una notificación push real**: al pulsar "Activar
+  notificaciones" en `/admin` una vez, el conductor recibe el aviso aunque tenga el panel o el
+  navegador cerrados (Web Push, ver `docs/CHANGELOG.md`).
 
 No hay ni habrá una app Android nativa, ni un panel de conductor separado: Jorge es el
 administrador y el único conductor, así que un segundo login para la misma persona no aportaba
@@ -77,7 +77,7 @@ Ver `backend/README.md` para el detalle (primer arranque, migraciones). Resumen 
 ```
 cd backend
 .venv\Scripts\activate
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 API en `http://localhost:8000` (documentación interactiva en `/docs`).

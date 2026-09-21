@@ -1,5 +1,243 @@
 # Changelog
 
+## Fix real: el formulario de contacto decía "enviado" pero el mensaje no llegaba (2026-09-21)
+
+Seguimiento de la entrada de más abajo (mismo día, "el autocompletado rompía el envío"): el
+propietario probó de nuevo y seguía sin funcionar. Con más detalle del síntoma real — el
+formulario mostraba el mensaje de éxito, pero el mensaje nunca llegaba al panel — la causa era otra
+distinta, no la del campo controlado por React (esa era una mejora real que se queda, pero no era
+la culpable de este síntoma en concreto).
+
+- **Causa real**: el campo trampa antispam (invisible, para detectar bots) se llamaba `website`
+  tanto en el frontend como en el backend (`ContactForm.tsx`, `ReviewForm.tsx`, `schemas.py`,
+  `routers/contact.py`, `routers/reviews.py`). Si ese campo llega relleno, `routers/contact.py`
+  responde 201 (éxito) **sin guardar nada**, a propósito, para no darle pistas a un bot de que fue
+  detectado — pero eso significa que si el campo se rellena por error (no por un bot), el
+  formulario dice "enviado" de forma indistinguible de un envío real que sí se guardó. Un nombre de
+  campo como `website` es precisamente el tipo de nombre que el autocompletado del navegador (o
+  alguna extensión de gestión de contactos/CRM instalada) puede reconocer como un campo real y
+  rellenar por su cuenta, disparando la trampa con un envío legítimo del propietario.
+- **Arreglo**: el campo trampa se renombra a `hp_check` en los cinco sitios de arriba — un nombre
+  sin significado real que ningún autocompletado va a intentar rellenar por iniciativa propia, pero
+  que un bot que rellena "todos los campos que encuentre" sigue disparando igual (la protección
+  antispam sigue funcionando exactamente igual contra eso). Además, ahora se deja un aviso en los
+  logs del servidor cada vez que la trampa se dispara (`logger.warning`, mismo patrón que los
+  avisos de `CORS_ORIGINS`/VAPID en `config.py`) — antes era 100% silencioso, así que si esto volviera
+  a pasar por cualquier otro motivo, quedaría constancia en vez de perderse sin dejar rastro.
+- **Verificado end-to-end en el navegador real y directamente contra el backend**: un envío normal
+  por el formulario real llega y aparece en `/admin → Formularios` (confirmado en la base de
+  datos); un envío con el campo trampa relleno a propósito (simulando un bot) sigue respondiendo
+  201 sin guardar nada, exactamente igual que antes — la protección antispam no ha cambiado de
+  comportamiento, solo el nombre del campo que la dispara. Datos de prueba borrados al terminar.
+
+## Fix: el autocompletado de contactos del navegador rompía el envío del formulario público (2026-09-21)
+
+El propietario reportó que al usar el autocompletado de Chrome en el campo "Nombre completo" del
+formulario de contacto (la sugerencia que junta nombre y correo), el correo no se rellenaba —
+detalle que no le preocupaba — pero que, más importante, el formulario dejaba de enviarse
+correctamente después de eso. Reproducido a mano en el navegador simulando el mismo fallo que
+provoca el autocompletado real (ver más abajo) y confirmado con la petición de red real antes y
+después del arreglo.
+
+- **Causa real**: `name`, `email` y `phone` en `ContactForm.tsx` eran campos controlados por React
+  (`value={formData.name}`). El autocompletado del navegador a veces rellena un campo escribiendo
+  directamente en el DOM sin disparar el evento `input` que React necesita para enterarse —le pasa
+  sobre todo al campo que se rellena "de refilón" (típicamente el correo, cuando el usuario hace
+  clic en Nombre) más que al que se clica directamente. Eso ya era un problema en sí, pero el fallo
+  real iba más allá: en cuanto el usuario tocaba **cualquier otro campo** del formulario (elegir el
+  tipo de vehículo, por ejemplo), React volvía a renderizar y, como su estado interno seguía
+  pensando que el campo estaba vacío, **borraba el texto que el navegador acababa de rellenar** —
+  visible en pantalla, no solo un problema al enviar. Reproducido de forma controlada: poner un
+  valor en el campo saltándose el evento de React (igual que hace a veces el autocompletado) y
+  luego interactuar con el desplegable de "Tipo de vehículo" borraba Nombre y Correo antes incluso
+  de llegar al botón de enviar.
+- **Arreglo**: `name`, `email`, `phone` y el campo trampa antispam (`website`) dejan de ser campos
+  controlados por React — ya no tienen `value={...}` ligado al estado, así que React nunca vuelve a
+  escribir (ni borrar) su contenido en cada render, venga de donde venga (a mano o autocompletado).
+  El teléfono conserva el filtrado de caracteres no numéricos mientras se escribe, pero ahora de
+  forma imperativa sobre el propio campo. Al enviar, `handleSubmit` lee los cuatro directamente del
+  DOM (`new FormData(formulario)`) en vez de depender del estado de React — así el valor enviado es
+  siempre el que se ve en pantalla en el momento de pulsar "Enviar", sin ninguna ventana en la que
+  puedan desincronizarse. De paso se añadieron los atributos `autoComplete="name"/"email"/"tel"`
+  correctos (antes no tenían ninguno), que es lo que hace que el navegador use su autocompletado
+  estándar (más fiable disparando eventos) en vez de sus heurísticas genéricas.
+- **Verificado end-to-end en el navegador real**: reproducido el fallo original (campo rellenado
+  saltándose el evento de React + interacción con otro campo → Nombre y Correo se quedaban vacíos y
+  el navegador bloqueaba el envío por validación nativa) antes del arreglo, y confirmado que tras el
+  arreglo el mismo escenario ya no borra nada y la petición real a `POST /contact-messages` llega
+  con los datos correctos (201, guardado en la base de datos, sin activar la trampa antispam). Dato
+  de prueba borrado al terminar.
+- **`ReviewForm.tsx` usa el mismo patrón de campo trampa pero no tiene campo de correo** (solo
+  nombre, sin `name` HTML ni autocompletado activado) — no está expuesto al mismo escenario
+  reportado, así que no se ha tocado en esta sesión.
+
+## Fix: el login de /admin expulsaba con "Sesión caducada" aunque las credenciales fueran correctas (2026-09-21)
+
+El propietario reportó que no podía entrar en `/admin`: escribía usuario y contraseña correctos y
+el panel lo devolvía al login con "Sesión caducada, vuelve a iniciar sesión." Reproducido en el
+navegador real (no simulado) con las credenciales reales de `backend/.env`, capturando las
+peticiones de red reales de la sesión de login.
+
+- **Causa real: efecto secundario del cambio a notificaciones push real de más abajo (mismo día),
+  no un problema del login en sí.** `handleLogin` (`AdminContent.tsx`), justo después de guardar la
+  sesión con `setAuthHeader(header)`, llamaba a `subscribeToPush()` para pedir permiso de
+  notificaciones. Pero `subscribeToPush` es una función ya construida en el render *anterior* — el
+  de la pantalla de login, donde `authHeader` todavía era `null` — y `setAuthHeader` solo programa
+  un nuevo render, no actualiza esa función ya creada en el momento en que se la llama. El resultado:
+  `POST /admin/push/subscribe` viajaba con una cabecera `Authorization` vacía, el backend la
+  rechazaba correctamente con 401, y ese 401 pasaba por el mismo manejador compartido que usan
+  todas las peticiones de `/admin` para detectar "la sesión ha caducado" — que borraba la sesión
+  recién creada y devolvía al usuario al login, aunque el login original (con las credenciales
+  correctas) hubiera funcionado perfectamente unas líneas antes.
+- **Arreglo**: `usePushNotifications.ts`'s `subscribe()` acepta ahora una cabecera de autorización
+  explícita opcional, que sustituye a la que trae por defecto. `AdminContent.tsx` se la pasa
+  (`subscribeToPush(header)`) usando la cabecera recién construida en el propio `handleLogin`, en
+  vez de depender de que el hook ya se haya actualizado. Nada más cambió del flujo de notificaciones
+  (permiso, suscripción, guardado en `push_subscriptions`).
+- **Verificado end-to-end en el navegador real**: login con las credenciales de `backend/.env`
+  confirmando en la petición de red que `/admin/contact-messages` responde 200 (login válido) y que
+  `/admin/push/subscribe` ya no responde 401; el panel se queda dentro en vez de expulsar al login,
+  y la suscripción push se crea correctamente (`registration.pushManager.getSubscription()` no
+  vacío, permiso `granted`).
+
+## Notificaciones push reales al conductor (Fase 4, parcial) (2026-09-21)
+
+El propietario reportó que al conductor no le llegaba ningún aviso al recibir un formulario de
+contacto. La causa no era de despliegue: lo que existía (`AdminContent.tsx`) era un polling cada
+45 s + `Notification` del navegador, que solo funciona con el panel `/admin` abierto en una
+pestaña — exactamente lo que ya advertían `docs/roadmap.md` y una entrada anterior de este mismo
+Changelog ("no es lo mismo que una notificación push real"). Con el conductor trabajando y sin la
+pestaña abierta, era imposible que saltara nada. Se sustituye por Web Push real (VAPID + Service
+Worker) — la Fase 4 del roadmap, hasta ahora sin empezar — acotada a notificaciones + instalación,
+dejando el soporte offline fuera de esta tarea.
+
+- **Backend**: nueva tabla `push_subscriptions` (migración `42f2c615cdd7`) y `app/push.py`
+  (`pywebpush`, nueva dependencia en `requirements.txt`) que envía el push a todos los dispositivos
+  suscritos — en la práctica, el móvil del conductor. `POST /contact-messages` (`app/routers/
+  contact.py`) dispara el aviso justo después de guardar el mensaje, sin poder tumbar el envío del
+  formulario si el push falla (timeout corto, excepciones capturadas). Nuevos endpoints
+  `POST /admin/push/subscribe` y `/unsubscribe`. Claves VAPID en `VAPID_PUBLIC_KEY`/
+  `VAPID_PRIVATE_KEY`/`VAPID_SUBJECT` (`backend/.env`, `config.py` avisa en los logs si faltan en
+  vez de fallar — igual que el aviso ya existente de `CORS_ORIGINS`).
+- **Frontend**: `app/manifest.ts` (Next.js genera `/manifest.webmanifest` solo) hace instalable el
+  panel `/admin` como app — icono generado con `next/og` desde `Logo.png` (`app/lib/pwaIcon.tsx`,
+  mismo enfoque que `app/apple-icon.tsx` ya usaba), `start_url` apunta directo a `/admin`. Nuevo
+  `public/sw.js` (mínimo: muestra la notificación al recibir el push, enfoca/abre `/admin` al
+  tocarla) y `app/admin/usePushNotifications.ts` (registra el service worker, pide permiso y
+  suscribe con la clave pública `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, reutilizando `useAdminApi` para
+  mandar la suscripción al backend). Sustituye por completo el polling + `Notification` antiguo en
+  `AdminContent.tsx` — el indicador de campana ("Activar notificaciones" / "bloqueadas") se
+  mantiene, ahora respaldado por push real. `next.config.ts` añade `Cache-Control: no-cache` a
+  `/sw.js` para que el navegador no sirva una versión vieja del service worker indefinidamente.
+- **Verificado end-to-end en el navegador** (Playwright/Chrome real, no simulado): login →
+  "Activar notificaciones" → permiso concedido → suscripción creada y guardada en
+  `push_subscriptions` (endpoint real de `fcm.googleapis.com`, confirmando que esto es
+  efectivamente "el push de Google" al que se refería el propietario) → envío de un formulario de
+  contacto real vía la API pública → el service worker recibe el push y muestra la notificación
+  ("Nuevo formulario de contacto" / nombre del cliente), confirmado con
+  `registration.getNotifications()`. Datos de prueba borrados al terminar.
+- **Nota de seguridad de esta sesión**: el par de claves VAPID generado para desarrollo local se
+  mostró en texto plano en una salida de terminal de esta conversación (para poder copiarlo a
+  `backend/.env`). No es una contraseña ni da acceso a nada por sí sola (solo firma los envíos push
+  de esta app), pero si se quiere evitar cualquier duda, regenerar un par nuevo es tan sencillo
+  como repetir el comando de `backend/.env.example` y sustituir los tres valores en
+  `backend/.env` + `frontend/.env.local`.
+- **Pendiente para completar la Fase 4** (ver `docs/roadmap.md`): soporte offline. La instalación
+  en el móvil y las notificaciones push ya están cubiertas.
+
+## Fix: seguía "sin llegar nada" tras el arreglo anterior — límite antispam agotado (2026-09-21)
+
+El propietario reportó que, tras el arreglo de más abajo (mismo día), seguía sin llegarle nada al
+enviar el formulario, y que probando desde fuera de `localhost` (por la IP de red local) ni
+siquiera conectaba con el backend. Investigación end-to-end (backend directo, base de datos, y el
+formulario real en el navegador con Playwright) encontró la causa real de la primera parte y deja
+documentada, pero sin poder arreglarse desde código, la segunda:
+
+- **Causa real de "no llega nada": el límite antispam (5 envíos/hora por IP, `RateLimiter` en
+  `app/rate_limit.py`) se agota con las pruebas repetidas del propio desarrollo**, no con tráfico
+  real. Es un contador en memoria del proceso — no se reinicia hasta reiniciar el backend o esperar
+  una hora completa — así que después de las varias pruebas de la sesión anterior (y de esta), tanto
+  el propietario como yo nos quedamos bloqueados durante horas aunque el código funcionara
+  perfectamente. Confirmado end-to-end: un envío real desde el navegador SÍ llegó a la base de datos
+  (`contact_messages` id 38) cuando el límite aún tenía hueco; los intentos siguientes devolvían
+  `429` con el mensaje correcto ("demasiadas solicitudes..."), pero un propietario probando varias
+  veces seguidas lo sigue viendo como "sigue roto".
+  **Arreglo**: `app/rate_limit.py` ahora exime de este límite a cualquier IP de red local/loopback
+  (`ipaddress.ip_address(...).is_private` — cubre `127.0.0.1`, `192.168.x.x`, `10.x.x.x`,
+  `172.16-31.x.x`), el mismo criterio de "red local = desarrollo" que ya usaba el
+  `allow_origin_regex` de CORS en `app/main.py`. En producción no cambia nada (ningún visitante
+  real llega con una IP privada). **Pendiente de que el arreglo surta efecto**: requiere reiniciar
+  el proceso de backend (parar y volver a lanzar `start-server.bat`) para que cargue el código
+  nuevo — no pude reiniciarlo yo mismo: el proceso que tenía el puerto 8000 ocupado seguía
+  respondiendo pero no aparecía en ninguna herramienta de gestión de procesos que probé (`Get-Process`,
+  `tasklist`, `taskkill`, WMI), aunque sí era visible a nivel de socket (`netstat`/`Get-NetTCPConnection`)
+  — consistente con un proceso lanzado desde la sesión de escritorio real del propietario, fuera del
+  alcance de la sesión en la que se ejecutan mis herramientas de terminal.
+- **"Ni siquiera conecta" desde el móvil por la IP de red local — probable aislamiento de red, no
+  de código**: la Wi-Fi activa en el ordenador de pruebas es una red `eduroam` (categorizada como
+  red "Pública" por Windows). Las redes eduroam suelen tener "aislamiento de cliente" (AP/client
+  isolation) activado a propósito, que bloquea la conexión directa entre dos dispositivos de la
+  misma red — el backend y el frontend están correctamente configurados y accesibles desde el
+  propio ordenador por su IP de red (verificado con `curl`), y el firewall de Windows ya permite
+  Node/Python en ambos perfiles de red, así que si el móvil no puede ni conectar, lo más probable es
+  que sea la propia red Wi-Fi bloqueando el tráfico entre dispositivos, algo que no se puede
+  arreglar desde el código de este proyecto. El ordenador tiene Tailscale instalado — conectar
+  también el móvil a la misma red Tailscale y probar con esa IP en vez de la de la Wi-Fi evitaría el
+  aislamiento; alternativa más simple para una prueba puntual: usar el propio móvil como punto de
+  acceso (hotspot) para el ordenador en vez de la red eduroam.
+- **Se revisó también, sin encontrar problema**: el `honeypot` antispam (`website`) de ambos
+  formularios — riesgo teórico de que un gestor de contraseñas lo rellene solo y tire el mensaje en
+  silencio (devuelve 201 sin guardar) — no se reprodujo en pruebas reales en el navegador. Y el
+  arreglo de "el desplegable de sugerencias tapa el botón Enviar" del punto de más abajo sigue
+  funcionando correctamente en pruebas limpias y verificadas.
+
+## Fix: los formularios no se enviaban (móvil y localhost) (2026-09-21)
+
+El propietario reportó que ningún formulario se enviaba, ni desde el móvil ni en el ordenador en
+local. Investigación encontró **cuatro problemas distintos** apilados; los cuatro estaban
+contribuyendo a la vez y hacía falta corregir los cuatro para que "funcione de verdad":
+
+- **Bug real de interfaz, afectaba también al ordenador**: el desplegable de sugerencias de
+  `AddressAutocomplete.tsx` (usado en el campo de ubicación de `ContactForm.tsx` y
+  `TransportQuoteForm.tsx`) y el de `SearchSelect.tsx` (selector de cliente/vehículo en
+  `/admin`) se dibujaban con `position: absolute`, flotando por encima del resto del formulario.
+  Si el desplegable seguía abierto al pulsar el botón siguiente (p. ej. "Enviar Solicitud"
+  justo después de escribir la ubicación, el caso más normal de uso), el toque/clic caía
+  físicamente sobre el desplegable, no sobre el botón — el formulario no hacía nada. Al quitar el
+  `position: absolute` (el desplegable ahora empuja el resto del formulario hacia abajo, no lo
+  tapa) apareció un segundo problema relacionado: cerrar el desplegable en el evento `mousedown`
+  desplazaba el botón de sitio a mitad del propio clic, y el navegador tampoco completaba el clic.
+  Solución final: desplegable en flujo normal (no `absolute`) **y** cierre en el evento `click`
+  (que llega después de que el clic sobre el botón ya se haya resuelto), en ambos componentes.
+  Verificado en el navegador (Playwright): escribir una ubicación, dejar el desplegable abierto y
+  pulsar "Enviar Solicitud" en el mismo gesto ahora completa la petición (`201 Created`) a la
+  primera, antes fallaba de forma silenciosa.
+- **El móvil no encontraba el backend**: `frontend/next.config.ts` fijaba `allowedDevOrigins` a
+  `192.168.1.*`, pero la IP real de esta red es de otro rango (`172.16.x.x`) — Next.js bloqueaba
+  en desarrollo las peticiones a sus recursos internos desde el móvil, así que la página nunca
+  terminaba de hidratarse. Ahora `next.config.ts` calcula esa lista automáticamente a partir de
+  las interfaces de red del ordenador (`os.networkInterfaces()`), así que no hay que volver a
+  tocarla cuando cambie de red.
+- **El backend no escuchaba fuera del propio ordenador**: `uvicorn` arrancaba con su host por
+  defecto (`127.0.0.1`), que rechaza cualquier conexión que no venga de la misma máquina — el
+  móvil no podía llegar a la API aunque todo lo demás estuviera bien. `backend/README.md`,
+  `backend/start-server.bat` y la raíz `README.md` ahora arrancan con `--host 0.0.0.0`.
+- **CORS y la URL del backend asumían siempre "localhost"**: `frontend/app/lib/api.ts` añade
+  `getClientApiUrl()`, usada por los formularios y el panel `/admin` — sin
+  `NEXT_PUBLIC_API_URL` configurado, en desarrollo resuelve la API con el mismo host desde el que
+  se cargó la página (funciona igual en el ordenador que desde el móvil por IP local) en vez de
+  asumir siempre `localhost` (que en un móvil apunta al propio móvil). `ConfigWarningBanner.tsx`
+  se limitó a producción para no dar un falso aviso durante estas pruebas en local.
+  `backend/app/main.py` añade un `allow_origin_regex` que admite cualquier IP de red local
+  (192.168.x.x, 10.x.x.x, 172.16-31.x.x) en el puerto 3000, para no tener que editar
+  `CORS_ORIGINS` a mano cada vez que cambia de WiFi.
+- **Efecto colateral detectado durante las pruebas, no un bug**: el límite antispam (5
+  envíos/hora por IP, ver `docs/pre_launch_audit.md`) se agota fácilmente probando el formulario
+  varias veces seguidas durante el desarrollo, y hasta ahora se mostraba con el mismo mensaje
+  genérico que un fallo real ("inténtalo de nuevo en unos minutos", cuando la espera real puede
+  ser de hasta una hora) — parecía que el formulario seguía roto. `ContactForm.tsx` y
+  `ReviewForm.tsx` ahora distinguen la respuesta `429` con un mensaje propio.
+
 ## Fix: insignia del icono recortada por la foto en /services (2026-09-19)
 
 El propietario reportó que los iconos de las tarjetas de servicio se veían "por debajo de las

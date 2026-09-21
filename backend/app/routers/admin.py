@@ -42,3 +42,19 @@ def delete_review(review_id: int, db: Session = Depends(get_db)) -> Response:
     if not crud.delete_review(db, review_id):
         raise HTTPException(status_code=404, detail="Reseña no encontrada")
     return Response(status_code=204)
+
+
+# Notificaciones push (Fase 4, ver docs/roadmap.md). El conductor se suscribe una vez desde
+# /admin (frontend/app/admin/usePushNotifications.ts) y a partir de ahí recibe avisos reales,
+# incluso con la pestaña o el navegador cerrados.
+
+@router.post("/push/subscribe", status_code=204)
+def subscribe_to_push(data: schemas.PushSubscriptionCreate, db: Session = Depends(get_db)) -> Response:
+    crud.upsert_push_subscription(db, data)
+    return Response(status_code=204)
+
+
+@router.post("/push/unsubscribe", status_code=204)
+def unsubscribe_from_push(data: schemas.PushUnsubscribe, db: Session = Depends(get_db)) -> Response:
+    crud.delete_push_subscription_by_endpoint(db, data.endpoint)
+    return Response(status_code=204)

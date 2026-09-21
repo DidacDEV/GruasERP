@@ -84,6 +84,34 @@ def delete_contact_message(db: Session, message_id: int) -> bool:
     return True
 
 
+# Push subscriptions (Fase 4, ver docs/roadmap.md)
+
+def upsert_push_subscription(db: Session, data: schemas.PushSubscriptionCreate) -> models.PushSubscription:
+    """Guarda una suscripción, o la actualiza si ese endpoint ya estaba registrado (el navegador
+    puede rotar las claves de una suscripción existente sin cambiar el endpoint)."""
+    subscription = db.scalar(
+        select(models.PushSubscription).where(models.PushSubscription.endpoint == data.endpoint)
+    )
+    if subscription is None:
+        subscription = models.PushSubscription(endpoint=data.endpoint, p256dh=data.keys.p256dh, auth=data.keys.auth)
+        db.add(subscription)
+    else:
+        subscription.p256dh = data.keys.p256dh
+        subscription.auth = data.keys.auth
+    db.commit()
+    db.refresh(subscription)
+    return subscription
+
+
+def delete_push_subscription_by_endpoint(db: Session, endpoint: str) -> None:
+    db.query(models.PushSubscription).filter(models.PushSubscription.endpoint == endpoint).delete()
+    db.commit()
+
+
+def get_all_push_subscriptions(db: Session) -> list[models.PushSubscription]:
+    return list(db.scalars(select(models.PushSubscription)))
+
+
 # --- ERP (Fase 2 y 3 de docs/roadmap.md) ---
 
 

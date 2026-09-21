@@ -10,6 +10,14 @@ app = FastAPI(title="Grúas Sánfer API")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
+    # Además de los orígenes explícitos de arriba, admite cualquier IP de red local (192.168.x.x,
+    # 10.x.x.x, 172.16-31.x.x) hablando con el frontend de desarrollo en el puerto 3000. Esto es lo
+    # que permite probar la web desde el móvil por la misma WiFi que el ordenador (ver
+    # frontend/next.config.ts) sin tener que añadir la IP a mano cada vez que cambia de red — esas
+    # IPs solo son alcanzables desde dentro de la propia red local, así que no amplía el acceso
+    # público real. En producción esto no coincide con ningún origen real (un dominio público no
+    # tiene forma de IP privada), así que no afecta a la seguridad de CORS ese día.
+    allow_origin_regex=r"^http://(192\.168|10\.\d{1,3}|172\.(1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}:3000$",
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["Content-Type", "Authorization"],
 )

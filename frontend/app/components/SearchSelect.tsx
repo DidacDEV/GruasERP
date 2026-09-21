@@ -30,14 +30,18 @@ export default function SearchSelect({ id, label, placeholder, options, selected
 
   const selectedOption = options.find((o) => o.value === selectedValue);
 
+  // Escucha "click" y no "mousedown": ver la explicación en AddressAutocomplete.tsx (mismo
+  // patrón) — cerrar en "mousedown" desplaza lo que hay debajo (el desplegable deja de ocupar
+  // sitio) a mitad del propio clic que el usuario está haciendo sobre ese elemento, y el navegador
+  // no llega a completar el clic.
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setIsOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
   }, []);
 
   const normalizedQuery = normalize(query);
@@ -117,10 +121,14 @@ export default function SearchSelect({ id, label, placeholder, options, selected
       </div>
 
       {isOpen && (
+        // No "absolute": ver la explicación en AddressAutocomplete.tsx — un desplegable flotante
+        // aquí podía quedar por encima de un campo o botón siguiente y tragarse el toque/clic
+        // dirigido a él. En flujo normal, empuja el resto del formulario hacia abajo en vez de
+        // taparlo.
         <ul
           id={`${id}-options`}
           role="listbox"
-          className="absolute z-20 mt-1 w-full max-h-64 overflow-auto rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg"
+          className="relative mt-1 w-full max-h-64 overflow-auto rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg"
         >
           {filteredOptions.length === 0 && !extraAction && (
             <li className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">Sin resultados</li>

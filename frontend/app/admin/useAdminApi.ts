@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback } from 'react';
-import { API_URL } from '../lib/api';
+import { getClientApiUrl } from '../lib/api';
 
 // Envuelve fetch con la cabecera Authorization y el manejo común de "sesión caducada" (401),
 // para no repetir esa lógica en cada sección de /admin.
@@ -10,7 +10,7 @@ export function useAdminApi(authHeader: string, onUnauthorized: () => void) {
     async (path: string, options: RequestInit = {}) => {
       let res: Response;
       try {
-        res = await fetch(`${API_URL}${path}`, {
+        res = await fetch(`${getClientApiUrl()}${path}`, {
           ...options,
           headers: { Authorization: authHeader, ...(options.headers ?? {}) },
         });

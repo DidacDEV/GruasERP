@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { FaStar } from 'react-icons/fa';
-import { API_URL } from '../lib/api';
+import { getClientApiUrl } from '../lib/api';
 
 // Deben coincidir con Field(max_length=...) en backend/app/schemas.py (ReviewCreate).
 const AUTHOR_NAME_MAX_LENGTH = 120;
@@ -14,10 +14,11 @@ export default function ReviewForm() {
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState('');
   // Campo trampa antispam: invisible para una persona, pero los bots que rellenan formularios
-  // automáticamente sí lo detectan y completan (ver backend/app/routers/reviews.py).
-  const [website, setWebsite] = useState('');
+  // automáticamente sí lo detectan y completan (ver backend/app/routers/reviews.py). Se llama
+  // "hp_check" y no "website" a propósito — ver el mismo comentario en ContactForm.tsx.
+  const [hpCheck, setHpCheck] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<'success' | 'error-network' | 'error-server' | null>(null);
+  const [submitStatus, setSubmitStatus] = useState<'success' | 'error-network' | 'error-server' | 'error-rate-limit' | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,10 +29,10 @@ export default function ReviewForm() {
 
     let response: Response;
     try {
-      response = await fetch(`${API_URL}/reviews`, {
+      response = await fetch(`${getClientApiUrl()}/reviews`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ author_name: authorName, rating, comment, website }),
+        body: JSON.stringify({ author_name: authorName, rating, comment, hp_check: hpCheck }),
       });
     } catch {
       // Igual que en ContactForm.tsx: fetch solo lanza cuando la petición ni siquiera llegó al
@@ -42,7 +43,8 @@ export default function ReviewForm() {
     }
 
     if (!response.ok) {
-      setSubmitStatus('error-server');
+      // 429: mismo límite antispam que ContactForm.tsx (ver backend/app/routers/reviews.py).
+      setSubmitStatus(response.status === 429 ? 'error-rate-limit' : 'error-server');
       setIsSubmitting(false);
       return;
     }
@@ -67,9 +69,9 @@ export default function ReviewForm() {
       {/* Campo trampa antispam: oculto de la vista y del tabulador, un humano nunca lo rellena. */}
       <input
         type="text"
-        name="website"
-        value={website}
-        onChange={(e) => setWebsite(e.target.value)}
+        name="hp_check"
+        value={hpCheck}
+        onChange={(e) => setHpCheck(e.target.value)}
         tabIndex={-1}
         autoComplete="off"
         aria-hidden="true"
@@ -153,6 +155,13 @@ export default function ReviewForm() {
       {submitStatus === 'error-server' && (
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-md p-3 text-sm text-red-800 dark:text-red-300">
           No se pudo enviar la reseña. Inténtalo de nuevo en unos minutos.
+        </div>
+      )}
+
+      {submitStatus === 'error-rate-limit' && (
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-md p-3 text-sm text-red-800 dark:text-red-300">
+          Se han enviado demasiadas reseñas seguidas desde esta conexión. Espera un poco antes de
+          volver a intentarlo.
         </div>
       )}
     </form>

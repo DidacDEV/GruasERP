@@ -23,11 +23,16 @@ sistema, así que normalmente no necesitas tocarlo. Solo hacen falta 2 pasos:
 2. Arranca el servidor:
 
    ```
-   uvicorn app.main:app --reload --port 8000
+   uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
    ```
 
    Alternativa: haz doble clic en `backend/start-server.bat`, que activa el entorno virtual
    y arranca uvicorn automáticamente en su propia ventana.
+
+   `--host 0.0.0.0` (en vez del `127.0.0.1` por defecto de uvicorn) es necesario para poder
+   probar la web desde el móvil por la misma WiFi que el ordenador — con solo `127.0.0.1`, el
+   backend rechaza cualquier conexión que no venga del propio ordenador, aunque el frontend y el
+   CORS estén bien configurados (ver `frontend/next.config.ts` y `app/main.py`).
 
 La API queda disponible en `http://localhost:8000` (docs interactivas en `/docs`,
 comprobación rápida de que todo va bien en `/health`). Para parar el servidor, `Ctrl+C`.

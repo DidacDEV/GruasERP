@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FaBell, FaSignOutAlt } from 'react-icons/fa';
-import { API_URL } from '../lib/api';
+import { getClientApiUrl } from '../lib/api';
 import ContactMessagesSection from './ContactMessagesSection';
 import CustomersSection from './CustomersSection';
 import DriversSection from './DriversSection';
@@ -11,10 +11,11 @@ import MyServicesSection from './MyServicesSection';
 import ReviewsSection from './ReviewsSection';
 import ServicesSection from './ServicesSection';
 import StatsSection from './StatsSection';
+import { useAdminApi } from './useAdminApi';
+import { usePushNotifications } from './usePushNotifications';
 import VehiclesSection from './VehiclesSection';
 
 export const AUTH_STORAGE_KEY = 'admin_auth';
-const NEW_MESSAGE_CHECK_INTERVAL_MS = 45_000;
 
 const TABS = [
   { id: 'my-services', label: 'Mis servicios' },
@@ -37,10 +38,6 @@ export default function AdminContent() {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>('my-services');
-  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | 'unsupported'>(
-    'unsupported'
-  );
-  const lastMessageIdRef = useRef<number | null>(null);
 
   // Si ya había una sesión guardada en este navegador, la reutilizamos.
   useEffect(() => {
@@ -49,53 +46,7 @@ export default function AdminContent() {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setAuthHeader(stored);
     }
-    setNotificationPermission(typeof Notification !== 'undefined' ? Notification.permission : 'unsupported');
   }, []);
-
-  // Pide permiso del navegador para las notificaciones nativas de escritorio ("las típicas de
-  // Google"). Debe llamarse desde un gesto del usuario (un click), no solo al cargar la página:
-  // así el aviso del navegador aparece de forma fiable en vez de quedar bloqueado en silencio.
-  const requestNotificationPermission = async () => {
-    if (typeof Notification === 'undefined') return;
-    const permission = await Notification.requestPermission();
-    setNotificationPermission(permission);
-  };
-
-  // Avisa con una notificación nativa del navegador (no un aviso dentro de la propia web) cuando
-  // llega un formulario de contacto nuevo, comprobando periódicamente mientras el panel está
-  // abierto. Esto no es lo mismo que una notificación push real (que llega aunque la pestaña esté
-  // cerrada): eso es trabajo de Fase 4 (PWA), ver docs/roadmap.md.
-  useEffect(() => {
-    if (!authHeader) return;
-
-    const checkForNewMessages = async () => {
-      try {
-        const res = await fetch(`${API_URL}/admin/contact-messages`, { headers: { Authorization: authHeader } });
-        if (!res.ok) return;
-        const messages: { id: number; name: string; service_type: string }[] = await res.json();
-        const newest = messages[0];
-
-        if (lastMessageIdRef.current === null) {
-          // Primera comprobación de la sesión: solo establece la referencia, no avisa de mensajes
-          // que ya existían antes de abrir el panel.
-          lastMessageIdRef.current = newest?.id ?? 0;
-          return;
-        }
-        if (newest && newest.id > lastMessageIdRef.current) {
-          lastMessageIdRef.current = newest.id;
-          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-            new Notification('Nuevo formulario de contacto', { body: newest.name });
-          }
-        }
-      } catch {
-        // Aviso en segundo plano: si falla, simplemente no se notifica, no bloquea el panel.
-      }
-    };
-
-    checkForNewMessages();
-    const interval = setInterval(checkForNewMessages, NEW_MESSAGE_CHECK_INTERVAL_MS);
-    return () => clearInterval(interval);
-  }, [authHeader]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,7 +56,7 @@ export default function AdminContent() {
     const header = `Basic ${btoa(`${username}:${password}`)}`;
 
     try {
-      const res = await fetch(`${API_URL}/admin/contact-messages`, { headers: { Authorization: header } });
+      const res = await fetch(`${getClientApiUrl()}/admin/contact-messages`, { headers: { Authorization: header } });
       if (res.status === 401) {
         setLoginError('Usuario o contraseña incorrectos.');
         return;
@@ -116,8 +67,15 @@ export default function AdminContent() {
       }
       sessionStorage.setItem(AUTH_STORAGE_KEY, header);
       setAuthHeader(header);
-      // El propio submit del formulario es el gesto del usuario que permite pedir permiso.
-      if (notificationPermission === 'default') requestNotificationPermission();
+      // El propio submit del formulario es el gesto del usuario que permite pedir permiso. No se
+      // condiciona a pushStatus porque justo aquí puede no haberse resuelto todavía (viene de un
+      // efecto async): subscribeToPush() ya comprueba soporte y es segura de llamar aunque ya
+      // hubiera una suscripción activa (el navegador devuelve la misma en vez de duplicarla).
+      // Se le pasa `header` explícito (en vez de dejar que use el authHeader ya guardado): en
+      // este mismo evento React todavía no ha vuelto a renderizar tras el setAuthHeader de
+      // arriba, así que sin esto viajaría con la cabecera vacía de antes del login (ver
+      // usePushNotifications.ts).
+      subscribeToPush(header);
     } catch {
       setLoginError('No se pudo conectar con el backend.');
     } finally {
@@ -136,6 +94,11 @@ export default function AdminContent() {
     setAuthHeader(null);
     setLoginError('Sesión caducada, vuelve a iniciar sesión.');
   };
+
+  // Notificaciones push reales (Fase 4, ver docs/roadmap.md): llegan al conductor aunque el
+  // panel esté cerrado, a diferencia del antiguo aviso por polling + Notification API.
+  const adminRequest = useAdminApi(authHeader ?? '', handleUnauthorized);
+  const { status: pushStatus, subscribe: subscribeToPush } = usePushNotifications(adminRequest);
 
   if (!authHeader) {
     return (
@@ -186,16 +149,16 @@ export default function AdminContent() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Panel de administración</h1>
         <div className="flex items-center gap-4">
-          {notificationPermission === 'default' && (
+          {pushStatus === 'default' && (
             <button
-              onClick={requestNotificationPermission}
-              title="Recibe un aviso del sistema cuando llegue un formulario de contacto nuevo"
+              onClick={() => subscribeToPush()}
+              title="Recibe un aviso en el móvil cuando llegue un formulario de contacto nuevo, aunque el panel esté cerrado"
               className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
             >
               <FaBell className="h-4 w-4" /> Activar notificaciones
             </button>
           )}
-          {notificationPermission === 'denied' && (
+          {pushStatus === 'denied' && (
             <span
               title="Bloqueadas en los ajustes del navegador: actívalas ahí para recibir aviso de formularios nuevos"
               className="inline-flex items-center gap-2 text-sm text-gray-400 dark:text-gray-500"

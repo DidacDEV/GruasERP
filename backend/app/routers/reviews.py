@@ -1,9 +1,13 @@
+import logging
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app import crud, schemas
 from app.database import get_db
 from app.rate_limit import RateLimiter
+
+logger = logging.getLogger("uvicorn.error")
 
 router = APIRouter(prefix="/reviews", tags=["reviews"])
 
@@ -21,11 +25,12 @@ def create_review(
     data: schemas.ReviewSubmit,
     db: Session = Depends(get_db),
 ) -> schemas.ReviewOut | None:
-    if data.website:
+    if data.hp_check:
         # Ver el mismo campo trampa en app/routers/contact.py.
+        logger.warning("Reseña descartada por el campo trampa (hp_check relleno).")
         return None
     # Se guarda sin publicar: el propietario la revisa antes de que aparezca en la web.
-    return crud.create_review(db, schemas.ReviewCreate(**data.model_dump(exclude={"website"})))
+    return crud.create_review(db, schemas.ReviewCreate(**data.model_dump(exclude={"hp_check"})))
 
 
 @router.get("", response_model=list[schemas.ReviewOut])

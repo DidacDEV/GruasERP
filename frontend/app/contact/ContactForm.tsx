@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { API_URL } from '../lib/api';
+import { getClientApiUrl } from '../lib/api';
 import AddressAutocomplete, { type SelectedAddress } from '../components/AddressAutocomplete';
 import { sanitizePhoneInput } from '../lib/phone';
 
@@ -11,22 +11,26 @@ const LOCATION_MAX_LENGTH = 500;
 const EMPTY_LOCATION: SelectedAddress = { label: '' };
 
 export default function ContactForm() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    vehicle: '',
-    issue: '',
-  });
+  // Nombre, correo y teléfono NO se guardan en el estado de React (ver handleSubmit: se leen
+  // directamente del formulario al enviar). Antes sí estaban aquí, controlados con
+  // value={formData.name} — pero eso choca con el autocompletado de contactos del navegador (el
+  // que sugiere "Nombre + correo" al hacer clic en el campo Nombre): cuando el navegador rellena
+  // un campo sin disparar el evento `input` que React necesita para enterarse (le pasa sobre todo
+  // a los campos que se rellenan "de refilón", no al que se hace clic directamente — típicamente
+  // el correo), React seguía pensando que el campo estaba vacío. El problema no terminaba ahí:
+  // en cuanto el usuario tocaba OTRO campo (p. ej. elegía el tipo de vehículo), React volvía a
+  // renderizar el formulario y, como seguía creyendo que el campo estaba vacío, BORRABA el texto
+  // que el navegador acababa de rellenar — visible y reproducido a mano. El propietario lo
+  // describió como "esta autocompletación hace que no se envíe el formulario correctamente".
+  // Dejarlos sin controlar evita el choque de raíz: React ya no vuelve a escribir su valor en
+  // cada render, así que no hay nada que "borrar" pase lo que pase con el autocompletado.
+  const [formData, setFormData] = useState({ vehicle: '', issue: '' });
   const [location, setLocation] = useState<SelectedAddress>(EMPTY_LOCATION);
   const [destination, setDestination] = useState<SelectedAddress>(EMPTY_LOCATION);
-  // Campo trampa antispam: invisible para una persona, pero los bots que rellenan formularios
-  // automáticamente sí lo detectan y completan (ver backend/app/routers/contact.py).
-  const [website, setWebsite] = useState('');
   const isTransport = formData.issue === 'transporte-de-vehiculos';
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<'success' | 'error-network' | 'error-server' | null>(null);
+  const [submitStatus, setSubmitStatus] = useState<'success' | 'error-network' | 'error-server' | 'error-rate-limit' | null>(null);
   const searchParams = useSearchParams();
   const serviceParam = searchParams.get('servicio');
 
@@ -38,32 +42,47 @@ export default function ContactForm() {
     }
   }, [serviceParam]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const { name, value } = e.target;
-    const nextValue = name === 'phone' ? sanitizePhoneInput(value) : value;
-    setFormData(prev => ({ ...prev, [name]: nextValue }));
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // El teléfono sigue filtrando caracteres no numéricos mientras se escribe, pero de forma
+  // imperativa sobre el propio campo (sin pasar por el estado de React) — mismo motivo que arriba:
+  // así no hay ningún `value` controlado que el autocompletado del navegador pueda chocar.
+  const handlePhoneInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    e.target.value = sanitizePhoneInput(e.target.value);
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
     setSubmitStatus(null);
 
+    // Se captura el formulario ya aquí (antes del primer `await`): pasado ese punto,
+    // e.currentTarget deja de estar disponible.
+    const formEl = e.currentTarget;
+    const domData = new FormData(formEl);
+    const name = String(domData.get('name') ?? '');
+    const email = String(domData.get('email') ?? '');
+    const phone = sanitizePhoneInput(String(domData.get('phone') ?? ''));
+    const honeypot = String(domData.get('hp_check') ?? '');
+
     let response: Response;
     try {
-      response = await fetch(`${API_URL}/contact-messages`, {
+      response = await fetch(`${getClientApiUrl()}/contact-messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
+          name,
+          email,
+          phone,
           vehicle_type: formData.vehicle,
           service_type: formData.issue,
           location: isTransport && destination.label
             ? `Recogida: ${location.label} | Entrega: ${destination.label}`
             : location.label,
-          website,
+          hp_check: honeypot,
         }),
       });
     } catch {
@@ -76,19 +95,17 @@ export default function ContactForm() {
     }
 
     if (!response.ok) {
-      setSubmitStatus('error-server');
+      // 429: el límite antispam (5 envíos/hora por IP, ver backend/app/routers/contact.py) se
+      // trata aparte del resto de errores de servidor — el mensaje genérico ("inténtalo en unos
+      // minutos") es engañoso aquí, porque la espera real puede ser de hasta una hora.
+      setSubmitStatus(response.status === 429 ? 'error-rate-limit' : 'error-server');
       setIsSubmitting(false);
       return;
     }
 
     setSubmitStatus('success');
-    setFormData({
-      name: '',
-      email: '',
-      phone: '',
-      vehicle: '',
-      issue: '',
-    });
+    formEl.reset();
+    setFormData({ vehicle: '', issue: '' });
     setLocation(EMPTY_LOCATION);
     setDestination(EMPTY_LOCATION);
     setIsSubmitting(false);
@@ -98,12 +115,14 @@ export default function ContactForm() {
     <>
       <div className="space-y-6">
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Campo trampa antispam: oculto de la vista y del tabulador, un humano nunca lo rellena. */}
+          {/* Campo trampa antispam: oculto de la vista y del tabulador, un humano nunca lo
+              rellena. Se llama "hp_check" y no algo como "website" a propósito — un nombre que
+              suena a campo real es justo lo que el autocompletado del navegador puede intentar
+              rellenar por su cuenta, disparando la trampa con un envío legítimo (ver
+              docs/CHANGELOG.md). */}
           <input
             type="text"
-            name="website"
-            value={website}
-            onChange={(e) => setWebsite(e.target.value)}
+            name="hp_check"
             tabIndex={-1}
             autoComplete="off"
             aria-hidden="true"
@@ -119,8 +138,7 @@ export default function ContactForm() {
                 type="text"
                 id="name"
                 name="name"
-                value={formData.name}
-                onChange={handleChange}
+                autoComplete="name"
                 required
                 maxLength={120}
                 className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-red-400"
@@ -136,8 +154,7 @@ export default function ContactForm() {
                 type="email"
                 id="email"
                 name="email"
-                value={formData.email}
-                onChange={handleChange}
+                autoComplete="email"
                 required
                 className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-red-400"
                 placeholder="ejemplo@email.com"
@@ -154,8 +171,8 @@ export default function ContactForm() {
               inputMode="tel"
               id="phone"
               name="phone"
-              value={formData.phone}
-              onChange={handleChange}
+              autoComplete="tel"
+              onChange={handlePhoneInput}
               required
               maxLength={30}
               className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-red-400"
@@ -255,6 +272,13 @@ export default function ContactForm() {
         {submitStatus === 'error-server' && (
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-md p-4 text-red-800 dark:text-red-300">
             Hubo un error al enviar la solicitud. Por favor, inténtalo de nuevo en unos minutos.
+          </div>
+        )}
+
+        {submitStatus === 'error-rate-limit' && (
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-md p-4 text-red-800 dark:text-red-300">
+            Se han enviado demasiadas solicitudes seguidas desde esta conexión. Espera un poco
+            antes de volver a intentarlo, o escríbenos directamente por WhatsApp.
           </div>
         )}
       </div>

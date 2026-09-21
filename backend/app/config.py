@@ -17,9 +17,19 @@ class Settings(BaseSettings):
     admin_username: str
     admin_password: str
 
+    # Claves VAPID para las notificaciones push reales (Fase 4, ver docs/roadmap.md). Opcionales:
+    # sin ellas la app sigue funcionando igual, solo no se envían pushes (ver el warning abajo).
+    vapid_public_key: str | None = None
+    vapid_private_key: str | None = None
+    vapid_subject: str | None = None
+
     @property
     def cors_origins_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def vapid_configured(self) -> bool:
+        return bool(self.vapid_public_key and self.vapid_private_key and self.vapid_subject)
 
 
 settings = Settings()
@@ -33,4 +43,10 @@ if settings.cors_origins == _DEFAULT_CORS_ORIGINS:
         "CORS_ORIGINS no está configurado (usando el valor por defecto %r). "
         "Si esto es producción, el frontend real no podrá hacer peticiones a esta API.",
         _DEFAULT_CORS_ORIGINS,
+    )
+
+if not settings.vapid_configured:
+    logger.warning(
+        "VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY/VAPID_SUBJECT no están configurados: las "
+        "notificaciones push al conductor no se enviarán hasta rellenarlos en .env."
     )

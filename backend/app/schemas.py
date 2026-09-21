@@ -43,9 +43,14 @@ class ContactMessageCreate(BaseModel):
 class ContactMessageSubmit(ContactMessageCreate):
     """Lo que envía realmente el formulario público: los mismos campos más un campo trampa para
     bots, oculto en el formulario real y que un humano nunca rellena (ver
-    frontend/app/contact/ContactForm.tsx y app/routers/contact.py)."""
+    frontend/app/contact/ContactForm.tsx y app/routers/contact.py).
 
-    website: str = Field(default="", max_length=200)
+    El campo se llama "hp_check" (no "website", "url", "company"...) a propósito: un nombre que
+    suena a un campo real de verdad es justo lo que el autocompletado del navegador puede intentar
+    rellenar por su cuenta, disparando la trampa con un envío legítimo y perdiéndolo en silencio
+    sin que nadie se entere (ver docs/CHANGELOG.md, "el formulario decía enviado pero no llegaba")."""
+
+    hp_check: str = Field(default="", max_length=200)
 
 
 class ContactMessageOut(ContactMessageCreate):
@@ -64,7 +69,7 @@ class ReviewCreate(BaseModel):
 class ReviewSubmit(ReviewCreate):
     """Igual que ReviewCreate más el mismo campo trampa para bots que ContactMessageSubmit."""
 
-    website: str = Field(default="", max_length=200)
+    hp_check: str = Field(default="", max_length=200)
 
 
 class ReviewOut(BaseModel):
@@ -85,6 +90,23 @@ class ReviewAdminOut(ReviewOut):
 
 class ReviewPublishUpdate(BaseModel):
     is_published: bool
+
+
+class PushSubscriptionKeys(BaseModel):
+    p256dh: str = Field(min_length=1, max_length=255)
+    auth: str = Field(min_length=1, max_length=255)
+
+
+class PushSubscriptionCreate(BaseModel):
+    """Misma forma que devuelve `PushSubscription.toJSON()` en el navegador, para poder enviarla
+    tal cual desde el frontend (ver frontend/app/admin/usePushNotifications.ts)."""
+
+    endpoint: str = Field(min_length=1, max_length=2000)
+    keys: PushSubscriptionKeys
+
+
+class PushUnsubscribe(BaseModel):
+    endpoint: str = Field(min_length=1, max_length=2000)
 
 
 # --- ERP (Fase 2 y 3 de docs/roadmap.md) ---

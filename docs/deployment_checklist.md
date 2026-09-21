@@ -31,14 +31,16 @@ no se puede cambiar después sin rebuildar):
 |---|---|
 | `NEXT_PUBLIC_API_URL` | URL pública real del backend (ej. `https://api.gruassanfer.com`). **Nunca dejar el valor por defecto de `frontend/app/lib/api.ts` (`localhost:8000`)** — es el fallo más probable del lanzamiento (docs/pre_launch_audit.md, punto 🔴 #1). Desde esta sesión, si se olvida, aparece un aviso amarillo visible en toda la web (`ConfigWarningBanner.tsx`) en vez de fallar en silencio. |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Opcional. Solo si se ha creado la propiedad de GA4 (ver `docs/current_state.md`, "Website content still pending"). Sin esto, no se carga analítica ni aparece el banner de cookies. |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Clave pública de las notificaciones push (Fase 4). Debe ser exactamente la misma `VAPID_PUBLIC_KEY` que en `backend/.env` — no es secreta. Sin ella, el botón "Activar notificaciones" de `/admin` no hace nada (ver `docs/CHANGELOG.md`, 2026-09-21). **Importante**: el Web Push API exige HTTPS real (salvo `localhost`) — sin certificado, el service worker no se puede registrar y las notificaciones no funcionarán en producción hasta que el punto 3 (HTTPS) de este checklist esté resuelto. |
 
 **Backend** (`backend/.env`, nunca commiteado a git):
 
 | Variable | Valor en producción |
 |---|---|
 | `DATABASE_URL` | Cadena de conexión a la Postgres real de producción. |
-| `CORS_ORIGINS` | Dominio(s) reales del frontend, separados por coma (ej. `https://gruassanfer.com`). **Nunca dejar el valor por defecto** (`localhost:3000`) — desde esta sesión, si se olvida, queda un warning en los logs del servidor al arrancar (`app/config.py`), pero sigue rompiendo todas las peticiones del frontend real hasta corregirlo. |
+| `CORS_ORIGINS` | Dominio(s) reales del frontend, separados por coma (ej. `https://gruassanfer.com`). **Nunca dejar el valor por defecto** (`localhost:3000`) — desde esta sesión, si se olvida, queda un warning en los logs del servidor al arrancar (`app/config.py`), pero sigue rompiendo todas las peticiones del frontend real hasta corregirlo. (`app/main.py` también admite por regex cualquier IP de red local en el puerto 3000, para pruebas desde el móvil en desarrollo — un dominio público real nunca coincide con esa forma, así que no sustituye a configurar esta variable en producción.) |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Credenciales reales del panel `/admin`, distintas de cualquier valor usado en desarrollo. |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | Claves de las notificaciones push (Fase 4) — generar un par propio para producción, no reutilizar el de desarrollo (ver `backend/.env.example`). Sin ellas, la app sigue funcionando igual, solo no se envían pushes (aviso en los logs al arrancar, igual que `CORS_ORIGINS`). |
 
 ## 3. Proceso del backend
 

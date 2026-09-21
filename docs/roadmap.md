@@ -59,9 +59,8 @@ separation of concerns. See "Panel único" in `docs/decisions.md` for the full r
 - ✅ Navigation — a Google Maps directions link, not turn-by-turn navigation built into the app
 - ✅ Service status tracking (`in_progress` → `completed`)
 - ✅ Service history (recent past services shown on the same tab)
-- ✅ In-app popup (+ browser notification, if permission granted) when a new contact-form
-  submission arrives while the panel is open — polling-based, not a real push notification
-  (that needs a service worker; see Phase 4)
+- ✅ Real push notifications when a new contact-form submission arrives, even with the panel
+  closed (superseded the old polling-based in-app/browser notification — see Phase 4, 2026-09-21)
 
 - ✅ Full service file ("expediente"): opening a service now shows a complete report — customer
   (with DNI/address), insurance (company/policy reused from the vehicle, claim number per
@@ -76,12 +75,13 @@ handling, offline support) rather than new capability, and naturally overlaps wi
 
 ## Phase 4 — Progressive Web App (PWA)
 
-Status: **Pending**
+Status: **Partly done** (2026-09-21, see `docs/CHANGELOG.md`)
 
-- Convert the ERP into a Progressive Web App
-- Push notifications
-- Installation on mobile devices
-- Offline improvements
+- ✅ Push notifications (Web Push / VAPID + service worker, `public/sw.js`) — verified end-to-end,
+  works with the panel/browser closed
+- ✅ Installation on mobile devices (`app/manifest.ts` makes `/admin` installable)
+- ✅ Convert the ERP into a Progressive Web App — scoped to the above; no offline support yet
+- ⬜ Offline improvements — not built
 
 ### Important architecture decision
 

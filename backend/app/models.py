@@ -21,6 +21,20 @@ class ContactMessage(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class PushSubscription(Base):
+    """Una suscripción a notificaciones push (Fase 4, ver docs/roadmap.md) de un navegador donde
+    se ha iniciado sesión en /admin — normalmente el móvil del conductor. `endpoint` identifica de
+    forma única cada dispositivo/navegador suscrito ante el servicio push (p. ej. FCM de Google)."""
+
+    __tablename__ = "push_subscriptions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    endpoint: Mapped[str] = mapped_column(Text, unique=True)
+    p256dh: Mapped[str] = mapped_column(String(255))
+    auth: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class Review(Base):
     """Una reseña enviada por un cliente. No se muestra en la web hasta ser moderada (is_published)."""
 
