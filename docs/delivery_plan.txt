@@ -76,7 +76,7 @@ ALTERNATIVA (mas barata a largo plazo, mas trabajo manual):
   - Solo recomendable si en el futuro quieres aprender esa parte o alguien se va a encargar de
     mantenerlo.
 
-En cualquiera de las dos opciones, el dominio (por ejemplo gruassanfer.com) se compra aparte,
+En cualquiera de las dos opciones, el dominio (gruassanfer.es, elegido el 23-09-2026) se compra aparte,
 normalmente en el mismo sitio donde ya tengas o quieras el correo (Google Domains, Namecheap,
 IONOS...). Cuesta unos 10-15 euros al ano.
 
@@ -116,7 +116,7 @@ tiempo real, sin prisa.
 ========================================================
 
   1. Elegir el hosting (te ayudo a comparar precios reales ese dia; la cuenta la creas tu).
-  2. Comprar el dominio (ej. gruassanfer.com), si no lo tienes ya.
+  2. Comprar el dominio gruassanfer.es, si no lo tienes ya.
   3. Crear la base de datos PostgreSQL de produccion en el proveedor elegido.
   4. Rellenar las variables de entorno reales (ya estan listadas y explicadas en
      docs/deployment_checklist.md - te las explico una a una cuando llegue el momento):
@@ -125,7 +125,7 @@ tiempo real, sin prisa.
   5. Ejecutar las migraciones (crear las tablas) contra la base de datos real.
   6. Desplegar el backend, activando disco persistente para las fotos/documentos.
   7. Desplegar el frontend, apuntando al backend real.
-  8. Conectar el dominio propio a la web (y un subdominio tipo api.gruassanfer.com al backend).
+  8. Conectar el dominio propio a la web (y un subdominio tipo api.gruassanfer.es al backend).
   9. Configurar copias de seguridad automaticas: de la base de datos y de las fotos/documentos.
   10. Repasar los puntos de seguridad pendientes (ver seccion 6) antes de anunciar la web.
   11. Prueba final real: enviar el formulario de contacto, subir una foto desde el panel,

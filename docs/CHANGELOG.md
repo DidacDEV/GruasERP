@@ -1,5 +1,126 @@
 # Changelog
 
+## Página por servicio, URLs en español, encabezados SEO y textos legales (2026-09-23)
+
+Segunda parte de la revisión SEO del mismo día (entrada de más abajo): las 4 propuestas grandes
+aprobadas por el propietario (1, 2, 3 y 7 de esa revisión), más el dominio definitivo. Verificado
+con `npm run lint` y `npm run build` sin avisos, el HTML real de las 12 páginas públicas servido
+por `next start` (título, canónica, imagen de vista previa y h1 de cada una), las redirecciones y
+pruebas en el navegador (Playwright) en escritorio y móvil, sin errores de consola.
+
+- **Dominio**: `company.domain` pasa a `https://gruassanfer.es` (elegido, pendiente de compra).
+  Canónicas, sitemap, robots, vistas previas y datos estructurados ya salen con él.
+- **Una página por servicio** (`app/servicios/[slug]/page.tsx`, 5 páginas generadas como HTML
+  estático con `generateStaticParams`; cualquier otro slug da 404). Cada una tiene su título y
+  descripción para Google, h1, presentación, "¿Cuándo lo necesitas?", "Qué incluye", datos
+  prácticos (disponibilidad, zona, pagos, teléfono), preguntas frecuentes propias, enlaces al resto
+  de servicios y botones de WhatsApp (con el mensaje ya escrito), formulario y, en transporte,
+  calculadora. El contenido vive en `services` (`app/lib/company.ts`, nuevos campos `seoTitle`,
+  `seoDescription`, `heading`, `intro`, `faqs`) y sale solo de datos de
+  `docs/company_information.md` — **conviene que el propietario lo lea antes del lanzamiento**.
+  La portada, `/servicios`, el pie y cada página de servicio enlazan a ellas.
+- **Iconos de servicio compartidos** (`app/components/serviceIcons.ts`, por slug): antes la misma
+  lista de iconos estaba repetida en dos componentes y dependía del orden de `services`; ahora la
+  usan la portada, `/servicios` y las páginas de servicio.
+- **URLs en español**: `/services` → `/servicios`, `/about-us` → `/sobre-nosotros`, `/contact` →
+  `/contacto`, `/privacy-policy` → `/politica-de-privacidad`. Las antiguas redirigen con 308
+  (`redirects()` en `next.config.ts`, conservando `?servicio=...`). Actualizados todos los enlaces
+  internos, el sitemap y los datos estructurados; "Servicios" queda marcado en el menú también en
+  las páginas de cada servicio.
+- **Encabezados con palabras clave**: el h1 de la portada mantiene la marca igual de grande y añade
+  "Grúa y auxilio en carretera en Lleida" debajo; "Nuestros Servicios" → "Servicios de grúa y
+  asistencia en carretera" (portada y `/servicios`); "Zona de cobertura" → "Grúa en Lleida,
+  Cataluña y toda España"; "Contáctanos" → "Pide tu grúa 24 horas" (con una frase de
+  introducción); "Presupuestos" → "Presupuesto de grúa y transporte de vehículos"; antetítulo
+  "Empresa familiar de grúas · Linyola (Lleida)" en `/sobre-nosotros`; y "¿Necesitas una grúa
+  ahora mismo?" en el bloque final de llamada a la acción.
+- **Legal**:
+  - Nuevo **Aviso legal** (`/aviso-legal`) con los datos identificativos que exige el art. 10 de la
+    LSSI-CE. Sustituye a "Términos y condiciones" (`/terms-conditions` redirige aquí), cuyo contenido
+    se conserva; la cláusula de jurisdicción ya no excluye el fuero del consumidor.
+  - **Política de privacidad** reescrita según el RGPD: responsable, datos tratados (incluidos los del
+    ERP: DNI, vehículo, fotos, firma), finalidades con su base legal, plazos de conservación,
+    destinatarios (aseguradora, DGT/centro autorizado en las bajas, Agencia Tributaria, proveedores
+    técnicos, servicios de mapas de OpenStreetMap), derechos y reclamación ante la AEPD. El apartado
+    de cookies (enlazable como `#cookies`) ahora menciona también las cookies que puede instalar el
+    mapa de Google Maps incrustado.
+  - **Información básica de protección de datos** bajo los formularios de contacto y de reseñas
+    (la "primera capa" que exige el RGPD donde se recogen los datos).
+  - Pie de página: "Aviso legal · Política de privacidad · Cookies"; el aviso de cookies enlaza al
+    apartado de cookies.
+  - Los textos legales son una base sólida, pero no sustituyen la revisión de un profesional; y el
+    apartado de proveedores debe revisarse cuando se elija el hosting (ver
+    `docs/deployment_checklist.md`).
+
+## Revisión SEO completa antes del lanzamiento y pequeños arreglos (2026-09-23)
+
+Revisión de todo el proyecto (docs, web pública, `/admin` y backend) con el SEO local como
+prioridad. Solo se aplicaron cambios pequeños que no alteran el diseño ni el funcionamiento; los
+cambios grandes quedan como propuestas pendientes de decisión (ver `docs/seo.md`). Verificado con
+`npm run lint` (sin avisos), `npm run build` y el HTML real de cada página servido por `next start`,
+más pruebas en el navegador (Playwright) de las páginas y flujos tocados.
+
+**SEO**
+
+- **Títulos con la marca duplicada**: cada página ponía "... - Grúas Sánfer" en su título y el
+  layout le añadía otra vez " | Grúas Sánfer" ("Contacto - Grúas Sánfer | Grúas Sánfer"). Ahora cada
+  página pública tiene un título y una descripción propios, sin repetir la marca y orientados a lo
+  que se busca ("Grúa 24 horas en Lleida y auxilio en carretera | Grúas Sánfer", etc.).
+- **URL canónica** (`alternates.canonical`) en todas las páginas públicas: antes no había ninguna,
+  y `/contact?servicio=...` contaba para Google como una página distinta de `/contact`.
+- **Vista previa al compartir**: todas las páginas se compartían con el título, la descripción y la
+  URL de la portada (el `openGraph` del layout se heredaba entero). El layout ya solo define lo común
+  y Next.js rellena el título/descripción de cada página. No se define `openGraph` por página a
+  propósito: Next.js lo sustituiría entero y la página perdería la imagen de
+  `app/opengraph-image.tsx` (comprobado en el código de Next.js y en la build).
+- **`sitemap.xml` y `robots.txt` generados** (`app/sitemap.ts`, `app/robots.ts`) a partir de
+  `company.domain`, en vez de ficheros escritos a mano en `public/` con el dominio repetido. El
+  dominio real se cambia ahora en un solo sitio. El sitemap ya no lleva fechas `lastmod` manuales
+  (se habían quedado desactualizadas).
+- **Datos estructurados ampliados** (`StructuredData.tsx`): logo, fotos reales de la grúa,
+  fundador, zona de servicio estructurada, formas de pago, los 5 servicios (salen de `services` en
+  `company.ts`) y un bloque `WebSite` para el nombre del sitio en Google. Se escapa `<` en el JSON
+  como recomienda Next.js.
+- **El formulario de contacto ya llega en el HTML inicial**: usaba `useSearchParams()`, que en una
+  página estática hace que el componente se pinte solo en el navegador; Google y el visitante veían
+  un "Cargando..." que después empujaba el resto de la página hacia abajo. El servicio preseleccionado
+  (`?servicio=...`) se lee ahora de `window.location`. Probado entrando directamente y con navegación
+  interna desde `/services`.
+- En `/services`, los nombres de los servicios pasan de `h3` a `h2` (y sus subapartados de `h4` a
+  `h3`), sin cambio visual: eran encabezados principales de la página colgando directamente del `h1`.
+- La portada espera como máximo 3 s a las reseñas del backend (`ReviewsCarousel.tsx`): sin límite,
+  un backend lento o arrancando en frío dejaba la página más importante cargando indefinidamente.
+- Enlaces internos que recargaban la página entera (`<a>`) pasan a `<Link>`: botón "Ver servicios"
+  del hero, "Solicitar" en `/services`, "Contáctanos" en `/about-us`, enlaces legales del footer y
+  del aviso de cookies. `Footer.tsx` deja de ser componente de cliente (no lo necesitaba).
+- `data-scroll-behavior="smooth"` en `<html>`: desde Next.js 16, sin él cada cambio de página hacía
+  un scroll animado hasta arriba por el `scroll-behavior: smooth` de `globals.css`.
+
+**Arreglos**
+
+- `/admin`: el aviso de "sin conexión" de `useAdminApi.ts` creaba `new Response(null, { status: 0 })`,
+  que lanza un `RangeError` (solo se admiten estados 200-599), así que volvía a lanzar la excepción
+  que pretendía evitar. Ahora usa `Response.error()`.
+- Firma del cliente (`SignaturePad.tsx`): en móviles estrechos el canvas se muestra más pequeño que
+  su tamaño interno (320 px) y el trazo salía desplazado respecto al dedo. Ahora se escala.
+- `/about-us`: el recuadro rojo que aparece al pasar el ratón por una tarjeta de "Lo que nos mueve"
+  tapaba la rejilla entera en vez de su tarjeta cuando no había animación (p. ej. con "reducir
+  movimiento" activado), porque la tarjeta no tenía `position: relative`.
+- Calculadora de presupuestos (`/api/route-distance`): la petición a OSRM no tenía timeout ni
+  captura de errores (un fallo de red daba un 500 genérico) y un cuerpo JSON inválido también daba
+  500. Ahora usa `fetchWithRetry` como el resto de servicios de mapas y responde 400/502 con mensaje.
+- Errata en `/terms-conditions` ("consequenciales"), títulos de pestaña de `/admin` con la marca
+  duplicada, y los 3 avisos de ESLint por `<img>` dentro de `ImageResponse` (ahí no existe
+  `next/image`).
+- `frontend/.gitignore` ignoraba `frontend/.env.example` (regla `.env*`), aunque la documentación
+  remite a ese archivo: ahora se versiona (no contiene valores reales). **Pendiente de añadirlo a
+  git a mano.**
+
+**Limpieza**: borrados archivos sin ninguna referencia: los 5 SVG de ejemplo de `create-next-app`
+en `public/`, las 6 imágenes `public/media/placeholder-*.jpg` (cajas grises sustituidas por
+`ImagePlaceholder.tsx` el 2026-08-27), el script que las generaba (`create-placeholders.js`) y el
+`.env.example` vacío de la raíz.
+
 ## Fix real: el formulario de contacto decía "enviado" pero el mensaje no llegaba (2026-09-21)
 
 Seguimiento de la entrada de más abajo (mismo día, "el autocompletado rompía el envío"): el

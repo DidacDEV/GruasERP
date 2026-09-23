@@ -9,9 +9,11 @@ orientarte y arrancarlo todo.
 
 ## Qué hay hoy
 
-- **Web corporativa** (`frontend/app`, fuera de `/admin`): Inicio, Servicios, Presupuestos
-  (calculadora de distancia/precio con autocompletado de direcciones), Sobre Nosotros, Contacto,
-  páginas legales. Terminada salvo contenido pendiente del propietario (fotos reales, aseguradoras).
+- **Web corporativa** (`frontend/app`, fuera de `/admin`): Inicio, Servicios (con una página
+  propia por servicio en `/servicios/[slug]`), Presupuestos (calculadora de distancia/precio con
+  autocompletado de direcciones), Sobre Nosotros, Contacto, Aviso legal y Política de privacidad.
+  URLs en español y SEO local preparado (ver `docs/seo.md`). Terminada salvo contenido pendiente del
+  propietario (fotos reales, aseguradoras).
 - **Backend API** (`backend/`, FastAPI + PostgreSQL): recibe lo que la web pública genera
   (formulario de contacto, reseñas) y expone todo el ERP.
 - **Panel de administración** (`/admin`), un único login: pestañas para **Mis servicios** (la

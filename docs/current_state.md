@@ -1,5 +1,8 @@
 # Current State Documentation
 
+> **Todo lo pendiente está en la sección "What's Left" (actualizada 2026-09-23).** Próxima
+> sesión: despliegue.
+
 ## Overview
 This document summarizes the work completed on the GruasERP project. The project includes a corporate website (frontend) with plans for an internal ERP, backend API, PostgreSQL database, and future mobile features. The current focus has been on completing the corporate website with proper Next.js App Router architecture, SEO optimization, and responsive design.
 
@@ -374,49 +377,91 @@ Real photos of the truck/founder, official logo colors, and insurance company na
 the owner ("Pendiente de confirmar" in `docs/company_information.md`) — placeholders remain clearly
 marked until that content is provided.
 
-## What's Left
+## What's Left — todo lo pendiente (actualizado 2026-09-23)
 
-The full breakdown and phase order live in `docs/roadmap.md`; this section only lists what's
-pending in terms of this file's day-to-day tracking.
+Lista única y ordenada de lo que falta. **Próxima sesión: despliegue** (empezar por el punto 1 y
+seguir `docs/deployment_checklist.md`). Las fases del proyecto siguen en `docs/roadmap.md`.
 
-### Done: ERP core (Phase 2) and first driver panel (Phase 3)
-As of 2026-08-04, customer/vehicle/driver/service management, document uploads, basic invoicing,
-stats, and the `/driver` panel (accept, status, photos, signature, navigation link) all exist —
-see the "ERP and Driver Panel" entry below and the repo root `README.md`.
+### 1. Antes de desplegar (tareas humanas)
+- [ ] Comprar el dominio `gruassanfer.es` (ya está puesto en `company.domain`, `frontend/app/lib/company.ts`).
+- [ ] Elegir hosting y crear las cuentas. Recomendado: Vercel (frontend) + Railway (backend y
+      base de datos) — comparativa en `docs/delivery_plan.txt`.
+- [ ] Hacer commit de los cambios del 2026-09-23. Hay carpetas renombradas (URLs en español) y
+      archivos nuevos: `git add -A` detecta los renombrados. `frontend/.env.example` ya no está
+      ignorado y hay que añadirlo.
+- [ ] (Opcional, solo antes de compartir el repo) Reescribir el historial de git para quitar
+      `node_modules/` — comando en `docs/CHANGELOG.md` (entrada del 2026-08-28).
+- [ ] Que el propietario lea los textos de las 5 páginas de servicio (`services` en
+      `frontend/app/lib/company.ts`).
+- [ ] Que una gestoría o un abogado revise `/aviso-legal` y `/politica-de-privacidad`.
 
-### Next priority: PWA (Phase 4) — partly done
-See `docs/roadmap.md` for scope. Push notifications and installability are done as of 2026-09-21
-(see `docs/CHANGELOG.md`); offline support is the remaining piece. Note the definitive decision in
-`docs/decisions.md`: no native Android app will be built — the driver panel is part of the same
-ERP web app, made installable as a PWA rather than a second codebase.
+### 2. Despliegue
+Pasos y variables en `docs/deployment_checklist.md`. Lo que no se puede olvidar:
+- [ ] Variables de entorno: `NEXT_PUBLIC_API_URL`, `CORS_ORIGINS`, credenciales de `/admin`
+      nuevas, claves VAPID propias de producción.
+- [ ] Disco persistente para `backend/uploads/` y copias de seguridad automáticas (base de datos
+      y fotos).
+- [ ] uvicorn con `--proxy-headers --forwarded-allow-ips` si hay proxy delante (si no, el
+      antispam deja de funcionar o bloquea a todos a la vez).
+- [ ] HTTPS (también lo necesitan las notificaciones push).
+- [ ] `alembic upgrade head` contra la base de datos de producción.
+- [ ] Redirigir `www` a la versión sin `www` (o al revés).
+- [ ] Actualizar en `/politica-de-privacidad` el apartado de proveedores con el hosting elegido.
+- [ ] Verificación post-despliegue (sección 5 del checklist).
 
-### Refinement still pending within Phase 2/3
-- An `expenses` table (not built yet)
-- Richer document/photo handling if the current plain file upload proves limiting in practice
-- Real payment collection (card reader/datáfono integration) — `payment_method` is currently a
-  manual field on the service, see "Factura imprimible..." in `docs/CHANGELOG.md` (2026-08-12)
+### 3. Justo después de desplegar: SEO fuera de la web (lo que más pesa para salir primero)
+Detalle en `docs/seo.md` → "Checklist del lanzamiento".
+- [ ] Perfil de Empresa de Google (ficha de Google Maps) creado y verificado.
+- [ ] Google Search Console y Bing Webmaster Tools, enviando `/sitemap.xml`.
+- [ ] Validar los datos estructurados en https://search.google.com/test/rich-results.
+- [ ] Pedir reseñas en Google a cada cliente.
+- [ ] Mismos nombre, dirección y teléfono en Apple Maps, Bing Places, Páginas Amarillas, etc.
+- [ ] Cuando existan la ficha de Google y las redes sociales, añadirlas como `sameAs` en
+      `frontend/app/components/StructuredData.tsx`.
 
-### Website content still pending from the owner
-- Replace placeholder images with real photos of the truck, founder, and the 5 services once
-  provided. As of 2026-08-17, the ones that had a real file use it (`/media/placeholder-*.jpg`
-  for truck/owner/road); the ones with no file at all (plataforma, cuchara) still render a clean
-  `ImagePlaceholder.tsx` instead of a broken image icon. As of 2026-09-19, the 5 service photos
-  in `/services` are done — real files in `frontend/public/images/`, wired via `service.image` in
-  `frontend/app/lib/company.ts` (see `docs/CHANGELOG.md`).
-- Name the insurance companies once confirmed (`docs/company_information.md` — "Pendiente de confirmar")
-- Add real customer testimonials to ReviewsCarousel once available
-- Create a GA4 property and set `NEXT_PUBLIC_GA_MEASUREMENT_ID` (see `frontend/.env.example`) to
-  turn on analytics — the cookie-consent banner and the script stay off until this is set.
+### 4. Propuestas pendientes de aprobación (repaso del 2026-09-23)
+- [ ] Poblaciones cercanas y preguntas frecuentes en la portada (falta la lista de poblaciones del
+      propietario; no inventarla).
+- [ ] Versión en catalán de la web.
+- [ ] Vídeo del hero más ligero (hoy 14 MB) con imagen de portada, y quitar la animación de entrada
+      del hero (el texto aparece, desaparece y vuelve a aparecer al cargar).
+- [ ] Portada con caché (ISR) en vez de generarse en cada visita por las reseñas.
+- [ ] Manifest de la PWA solo en `/admin`: hoy un cliente con Android podría instalar
+      "Grúas Sánfer - Panel" desde la web pública.
+- [ ] `/sobre-nosotros`: ocultar "Visor 3D en construcción" y las fotos "próximamente" hasta tener
+      el contenido.
+- [ ] Formulario de reseñas → botón "Déjanos tu reseña en Google" cuando exista la ficha.
+- [ ] Mapa de Google Maps que solo se cargue al pulsarlo (evita sus cookies sin consentimiento).
+- [ ] Borrar o sacar de `public/` los archivos pesados sin uso: 3 modelos `.glb` (70 MB), la imagen
+      de Gemini (`.jfif`) y `media/00000.mp4`.
+- [ ] "Ver ruta" en *Mis servicios* (`MyServicesSection.tsx`, `ServiceExpediente.tsx`): pasar
+      primero por la recogida; hoy navega directamente a la entrega.
+- [ ] Desactivar en producción la documentación pública de la API (`/docs` de FastAPI).
+- [ ] Fotos de la grúa: usar fotos reales sin retocar (las dos actuales muestran matrículas
+      distintas, 5241/6241 FRC) y difuminar la matrícula del coche del cliente que se ve encima.
 
-### Ongoing, not a separate phase
-Per the roadmap, visual polish, SEO refinement, accessibility (WCAG/ARIA/keyboard nav), and
-performance/Lighthouse passes happen continuously as part of whichever phase is active — they are
-not tracked as their own milestone.
+### 5. Contenido pendiente del propietario
+- [ ] Fotos reales del fundador, la plataforma y la cuchara (hoy se muestra `ImagePlaceholder.tsx`).
+- [ ] Nombres de las aseguradoras (`docs/company_information.md`, "Pendiente de confirmar").
+- [ ] Precio por km definitivo de la calculadora: `pricing.transportPricePerKm` en
+      `frontend/app/lib/company.ts` (hoy 0,90 €/km, provisional).
+- [ ] Modelos 3D `.glb` definitivos para el visor de `/sobre-nosotros`.
+- [ ] Crear la propiedad de GA4 y poner `NEXT_PUBLIC_GA_MEASUREMENT_ID` (opcional; sin ella no hay
+      analítica ni aviso de cookies).
+- [ ] Reseñas reales de clientes.
 
-### Documentation
-- Document future changes in this file following the same daily-entry format
-- Update `docs/architecture.md` and `docs/database.md` once ERP tables/endpoints are designed
-- Update `docs/business.md` with actual company details as they become available
+### 6. ERP (roadmap, sin fecha)
+- [ ] Soporte offline de la PWA (lo que falta de la Fase 4).
+- [ ] Tabla de gastos (`expenses`).
+- [ ] Pestaña de datos fiscales del cliente, desglose de IVA en la factura y anulación de facturas
+      en vez de borrado (`docs/pre_launch_audit.md`, 🟡 #6).
+- [ ] Cobro con datáfono (hoy `payment_method` se anota a mano).
+- [ ] Manejo más completo de fotos y documentos, si el actual se queda corto.
+
+### Continuo
+Pulido visual, SEO, accesibilidad y rendimiento se hacen dentro de cada fase, no como hito aparte.
+Documentar cada cambio con una entrada fechada en este archivo y en `docs/CHANGELOG.md`.
+`docs/business.md` todavía lista servicios genéricos: actualizarlo con los reales cuando se toque.
 
 ## Presupuestos Page and Coverage Map Simplification (2026-08-03)
 
@@ -863,6 +908,24 @@ credenciales, backend caído ni base de datos — el login en sí siempre funcio
 la cabecera recién construida explícitamente en vez de depender del hook. Verificado end-to-end en
 el navegador real con las credenciales de `backend/.env`.
 
+## Revisión SEO antes del lanzamiento (2026-09-23)
+
+Ver el detalle completo en `docs/CHANGELOG.md` (misma fecha) y el estado SEO en `docs/seo.md`.
+Resumen: títulos y descripciones propios por página (antes llevaban la marca duplicada), URLs
+canónicas, vistas previas al compartir correctas en cada página, `sitemap.xml`/`robots.txt`
+generados desde `company.domain` (ya no hay ficheros en `public/`), datos estructurados ampliados,
+y el formulario de contacto incluido en el HTML inicial. Más varios arreglos pequeños (panel,
+firma, calculadora) y limpieza de archivos sin uso.
+
+Segunda parte del mismo día, aprobada por el propietario: dominio definitivo `gruassanfer.es` en
+`company.domain` (pendiente de compra), una página propia por servicio (`/servicios/[slug]`), URLs
+públicas en español con redirección desde las antiguas en inglés (`/servicios`, `/sobre-nosotros`,
+`/contacto`, `/politica-de-privacidad`), encabezados con palabras clave, y textos legales: nuevo
+`/aviso-legal` (sustituye a "Términos y condiciones"), política de privacidad según el RGPD e
+información de protección de datos en los formularios. Siguen solo propuestas (ver `docs/seo.md`):
+poblaciones y FAQ en la portada, versión en catalán, vídeo del hero más ligero, portada con caché,
+entre otras.
+
 ---
 
-*Last updated: 2026-09-21*
+*Last updated: 2026-09-23*

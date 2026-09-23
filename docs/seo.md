@@ -37,3 +37,92 @@ Generate metadata.
 Use structured data when appropriate.
 
 Prioritize performance.
+
+---
+
+# Estado actual (2026-09-23)
+
+Repaso SEO completo antes del lanzamiento. Detalle de los cambios en `docs/CHANGELOG.md` (misma
+fecha).
+
+## Qué está implementado
+
+| Qué | Dónde |
+|---|---|
+| URLs en español (`/servicios`, `/sobre-nosotros`, `/contacto`, `/aviso-legal`, `/politica-de-privacidad`); las antiguas en inglés redirigen con 308 | carpetas de `app/` + `redirects()` en `next.config.ts` |
+| Una página por servicio (`/servicios/[slug]`), generada como HTML estático, con título, descripción, h1, presentación y preguntas frecuentes propios | `app/servicios/[slug]/page.tsx`, contenido en `services` de `app/lib/company.ts` |
+| Título y descripción propios en cada página pública, orientados a búsquedas locales ("grúa 24 horas", "Lleida", "Linyola", nombre de cada servicio) | `metadata` de cada `page.tsx` (`generateMetadata` en las de servicio) |
+| h1 y encabezados principales con las palabras clave (marca + "Grúa y auxilio en carretera en Lleida" en la portada, etc.) | cada página y `Hero.tsx`, `MainServices.tsx`, `CoverageArea.tsx` |
+| URL canónica en cada página pública (evita duplicados como `/contacto?servicio=...`) | `alternates.canonical` de cada `page.tsx` |
+| Enlaces internos a cada servicio desde la portada, `/servicios`, el pie y las demás páginas de servicio | `MainServices.tsx`, `app/servicios/page.tsx`, `Footer.tsx` |
+| Vista previa al compartir (WhatsApp, redes): título y descripción de la propia página + imagen de marca | `app/layout.tsx` (`openGraph`/`twitter` comunes) + `app/opengraph-image.tsx` |
+| `sitemap.xml` (con las 5 páginas de servicio) y `robots.txt` generados a partir de `company.domain` | `app/sitemap.ts`, `app/robots.ts` |
+| Datos estructurados: negocio local (`AutomotiveBusiness`) con dirección, teléfono, horario 24/7, zona de servicio, formas de pago y los 5 servicios (con la URL de su página); y `WebSite` (nombre del sitio en Google) | `app/components/StructuredData.tsx` |
+| Aviso legal (LSSI-CE), política de privacidad (RGPD) con apartado de cookies, e información básica de protección de datos en los formularios de contacto y reseñas | `app/aviso-legal`, `app/politica-de-privacidad`, `ContactForm.tsx`, `ReviewForm.tsx` |
+| Todo el contenido público llega en el HTML inicial (incluido el formulario de contacto) | — |
+
+**El dominio real se cambia en un único sitio**: `company.domain` en `frontend/app/lib/company.ts`
+(`https://gruassanfer.es`, elegido el 2026-09-23 y pendiente de compra). Canónicas, sitemap,
+robots, Open Graph y datos estructurados salen de ahí.
+
+## Palabras clave por página
+
+| Página | Búsqueda principal |
+|---|---|
+| `/` | grúa 24 horas Lleida, auxilio en carretera Lleida, grúa Linyola |
+| `/servicios` | servicios de grúa y asistencia en carretera |
+| `/servicios/auxilio-en-carretera` | auxilio en carretera 24 horas Lleida |
+| `/servicios/arranque-de-bateria` | arranque de batería / batería descargada Lleida |
+| `/servicios/cambio-de-ruedas` | cambio de ruedas en carretera, pinchazo Lleida |
+| `/servicios/transporte-de-vehiculos` | transporte de vehículos en grúa, traslado de coches Lleida |
+| `/servicios/baja-de-vehiculos` | baja de vehículos, desguace Lleida |
+| `/presupuestos` | presupuesto / precio de grúa, transporte de vehículos |
+| `/sobre-nosotros` | empresa de grúas familiar Linyola (Lleida) |
+| `/contacto` | teléfono / WhatsApp de grúa 24 horas |
+
+## Reglas para mantenerlo
+
+- **Página pública nueva**: URL en español, `title` sin la marca (el layout añade
+  " | Grúas Sánfer"), `description` de 120-155 caracteres, `alternates: { canonical: "/ruta" }`, y
+  añadir la ruta a `app/sitemap.ts`.
+- **Servicio nuevo**: basta con añadirlo a `services` en `app/lib/company.ts` (con su contenido
+  SEO y preguntas frecuentes) y su icono en `app/components/serviceIcons.ts`: la página, el sitemap,
+  los enlaces y los datos estructurados salen solos. Si se cambia el `slug` de un servicio ya
+  publicado, añadir una redirección en `next.config.ts` desde la URL antigua.
+- **Textos de los servicios**: salen de `docs/company_information.md`. No añadir datos (precios,
+  tiempos de llegada, marcas...) que el propietario no haya confirmado.
+- **No definir `openGraph` dentro de una página**: Next.js no lo fusiona con el del layout, lo
+  sustituye entero y la página se quedaría sin imagen de vista previa. El título y la descripción de
+  la vista previa ya se rellenan solos con los de la página.
+- **No añadir valoraciones (`AggregateRating`) de las reseñas de la propia web a los datos
+  estructurados**: Google no muestra estrellas para reseñas que publica el propio negocio sobre sí
+  mismo y puede considerarlo marcado engañoso. Las reseñas que cuentan para Google Maps son las de
+  Google.
+- Validar los datos estructurados tras cada cambio en https://search.google.com/test/rich-results.
+
+## Checklist del lanzamiento (fuera del código)
+
+Lo que más pesa para salir el primero en "grúa + zona" no es la web, sino la ficha de Google Maps.
+
+1. **Dominio** `gruassanfer.es` comprado antes de desplegar (ya está puesto en `company.domain`).
+   Si al final fuera otro, cambiarlo ahí.
+2. **Perfil de Empresa de Google (Google Business Profile)**: crearlo y verificarlo con el mismo
+   nombre, dirección y teléfono que la web; categoría principal "Servicio de grúa"; horario 24 horas;
+   zona de servicio; fotos reales de la grúa; enlace a la web.
+3. **Google Search Console y Bing Webmaster Tools**: verificar el dominio y enviar
+   `https://<dominio>/sitemap.xml`.
+4. **Reseñas en Google**: pedírselas a cada cliente satisfecho (enlace directo a la reseña de la
+   ficha). Es el factor más influyente en el mapa de Google después de la distancia.
+5. **Mismos datos (nombre, dirección, teléfono) en directorios**: Apple Maps (Apple Business
+   Connect), Bing Places, Páginas Amarillas, etc., y en las redes sociales cuando existan.
+6. Cuando existan perfiles sociales o la ficha de Google, añadirlos como `sameAs` en
+   `StructuredData.tsx`.
+
+## Propuestas pendientes de decisión
+
+Propuestas del 2026-09-23 todavía sin aprobar (aprobadas y hechas ese mismo día: página por
+servicio, URLs en español, encabezados con palabras clave y textos legales): sección de
+poblaciones y preguntas frecuentes en la portada (falta que el propietario confirme las
+poblaciones), versión en catalán, vídeo del hero más ligero, portada con caché (ISR), manifest de
+la PWA solo en `/admin`, ocultar lo "en construcción" de `/sobre-nosotros`, botón de reseñas en
+Google cuando exista la ficha, y limpieza de archivos pesados sin usar.
