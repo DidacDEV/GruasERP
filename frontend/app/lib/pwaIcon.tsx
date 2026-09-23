@@ -21,6 +21,8 @@ export async function renderPwaIcon(size: number): Promise<ImageResponse> {
           background: "white",
         }}
       >
+        {/* ImageResponse genera un PNG en el servidor: aquí no existe next/image, solo <img>. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={logoSrc} alt="" width={size * 0.75} height={size * 0.75} />
       </div>
     ),

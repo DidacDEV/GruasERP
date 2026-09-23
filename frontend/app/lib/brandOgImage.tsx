@@ -37,6 +37,8 @@ export async function renderBrandOgImage() {
             justifyContent: "center",
           }}
         >
+          {/* ImageResponse genera un PNG en el servidor: aquí no existe next/image, solo <img>. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={logoSrc} alt="" width={150} height={150} />
         </div>
         <div

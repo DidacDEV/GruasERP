@@ -26,6 +26,8 @@ export default async function AppleIcon() {
           background: "white",
         }}
       >
+        {/* ImageResponse genera un PNG en el servidor: aquí no existe next/image, solo <img>. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={logoSrc} alt="" width={140} height={140} />
       </div>
     ),
