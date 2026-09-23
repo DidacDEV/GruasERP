@@ -386,11 +386,15 @@ seguir `docs/deployment_checklist.md`). Las fases del proyecto siguen en `docs/r
 - [ ] Comprar el dominio `gruassanfer.es` (ya está puesto en `company.domain`, `frontend/app/lib/company.ts`).
 - [ ] Elegir hosting y crear las cuentas. Recomendado: Vercel (frontend) + Railway (backend y
       base de datos) — comparativa en `docs/delivery_plan.txt`.
-- [ ] Hacer commit de los cambios del 2026-09-23. Hay carpetas renombradas (URLs en español) y
-      archivos nuevos: `git add -A` detecta los renombrados. `frontend/.env.example` ya no está
-      ignorado y hay que añadirlo.
-- [ ] (Opcional, solo antes de compartir el repo) Reescribir el historial de git para quitar
-      `node_modules/` — comando en `docs/CHANGELOG.md` (entrada del 2026-08-28).
+- [x] Commit de los cambios del 2026-09-23 (hecho ese día en `main`, sin push).
+- [ ] **Subir `main` a GitHub con `git push --force-with-lease`** (decidido no hacerlo el
+      2026-09-23). El historial local ya está limpio de `node_modules/` (la reescritura del
+      2026-08-28 se hizo en local), pero GitHub conserva el antiguo con `node_modules/`, así que un
+      push normal es rechazado. Comprobado ese día: GitHub solo tiene la rama `main` y no contiene
+      ningún cambio que no esté en local (el último commit remoto, "STUFF fixed", tiene el mismo
+      contenido que el local); en local hay 10 commits más (4 del 15 al 21 de septiembre y 6 del
+      2026-09-23). Antes de forzar, confirmar que no hay otra copia del repo con trabajo sin subir.
+      **No hacer merge del remoto**: volvería a meter `node_modules/` en el historial.
 - [ ] Que el propietario lea los textos de las 5 páginas de servicio (`services` en
       `frontend/app/lib/company.ts`).
 - [ ] Que una gestoría o un abogado revise `/aviso-legal` y `/politica-de-privacidad`.
