@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { fetchWithRetry } from "../../lib/httpRetry";
 import { geocodeOne, GeoSuggestion } from "../../lib/nominatim";
 
 // Servicio público gratuito de OSRM, sin API key (mismo enfoque que GoogleMapEmbed).
@@ -25,11 +26,16 @@ async function resolvePoint(input: AddressInput | undefined): Promise<GeoSuggest
   return geocodeOne(input.label);
 }
 
+const ROUTE_ERROR = "No se pudo calcular la ruta entre esas direcciones.";
+
 export async function POST(request: NextRequest) {
-  const { origin, destination } = (await request.json()) as {
-    origin?: AddressInput;
-    destination?: AddressInput;
-  };
+  let body: { origin?: AddressInput; destination?: AddressInput };
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Petición no válida." }, { status: 400 });
+  }
+  const { origin, destination } = body;
 
   if (!origin?.label?.trim() || !destination?.label?.trim()) {
     return NextResponse.json(
@@ -56,24 +62,22 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // Mismo timeout + reintento que el resto de servicios gratuitos sin SLA (lib/httpRetry.ts): sin
+  // él, un OSRM lento dejaba la calculadora "Calculando..." indefinidamente, y un fallo de red
+  // acababa en un error 500 genérico en vez de este mensaje.
   const routeUrl = `${OSRM_URL}/${originPoint.lon},${originPoint.lat};${destinationPoint.lon},${destinationPoint.lat}?overview=false`;
-  const routeResponse = await fetch(routeUrl);
-
-  if (!routeResponse.ok) {
-    return NextResponse.json(
-      { error: "No se pudo calcular la ruta entre esas direcciones." },
-      { status: 502 }
-    );
+  let routeData: { routes?: { distance?: number }[] };
+  try {
+    const routeResponse = await fetchWithRetry(routeUrl);
+    routeData = await routeResponse.json();
+  } catch {
+    return NextResponse.json({ error: ROUTE_ERROR }, { status: 502 });
   }
 
-  const routeData = await routeResponse.json();
   const distanceMeters = routeData?.routes?.[0]?.distance;
 
   if (typeof distanceMeters !== "number") {
-    return NextResponse.json(
-      { error: "No se pudo calcular la ruta entre esas direcciones." },
-      { status: 502 }
-    );
+    return NextResponse.json({ error: ROUTE_ERROR }, { status: 502 });
   }
 
   return NextResponse.json({
