@@ -1,21 +1,18 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { FaCalculator, FaCheckCircle, FaRoad, FaCarBattery, FaTruck, FaRecycle } from "react-icons/fa";
-import { GiCarWheel } from "react-icons/gi";
+import { FaCalculator, FaCheckCircle } from "react-icons/fa";
 import { company, services } from "../lib/company";
 import { AnimatedFeatureSection } from "../components/AnimatedFeatureSection";
 import FinalCTA from "../components/FinalCTA";
+import { serviceIcons } from "../components/serviceIcons";
 
 export const metadata: Metadata = {
-  title: "Nuestros Servicios - Grúas Sánfer",
-  description: "Auxilio en carretera, arranque de batería, cambio de ruedas, transporte de vehículos y baja de vehículos. Servicio 24/365 en Linyola (Lleida).",
+  title: "Servicios de grúa y auxilio en carretera",
+  description: "Auxilio en carretera, arranque de batería, cambio de ruedas, transporte y baja de vehículos. Grúa 24 horas, 365 días al año, en Lleida y toda España.",
+  alternates: { canonical: "/servicios" },
   keywords: "servicios de grúa, auxilio en carretera, transporte de vehículos, cambio de ruedas, arranque de batería, baja de vehículos",
 };
-
-// Mismos iconos que MainServices.tsx (home), en el mismo orden que `services`,
-// para que un mismo servicio se reconozca visualmente en toda la web.
-const icons = [FaRoad, FaCarBattery, GiCarWheel, FaTruck, FaRecycle];
 
 export default function Services() {
   return (
@@ -26,16 +23,18 @@ export default function Services() {
             Todos los servicios
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-center mb-4 text-gray-900 dark:text-white">
-            Nuestros Servicios
+            Servicios de grúa y asistencia en carretera
           </h1>
           <p className="text-center text-gray-600 dark:text-gray-300 max-w-2xl mx-auto mb-16">
-            Disponibles {company.hoursShort}: dinos cuándo y dónde lo necesitas y allí estaremos.
+            En {company.address.city}, {company.address.province} y toda España, las 24 horas de los 365 días del año:
+            dinos cuándo y dónde lo necesitas y allí estaremos.
           </p>
 
           <AnimatedFeatureSection variant="fade-up">
             <div className="flex flex-wrap justify-center gap-8">
-              {services.map((service, idx) => {
-                const Icon = icons[idx];
+              {services.map((service) => {
+                const Icon = serviceIcons[service.slug];
+                const servicePath = `/servicios/${service.slug}`;
                 return (
                   <div
                     key={service.slug}
@@ -59,26 +58,30 @@ export default function Services() {
                       </div>
 
                       <div className="flex-1 flex flex-col">
-                        <h3 className="font-display text-lg font-bold text-gray-900 dark:text-white mb-2">
-                          {service.title}
-                        </h3>
+                        {/* h2 (no h3): en esta página cada servicio es una sección principal bajo el
+                            h1, y así Google lee sus nombres como los encabezados de la página. */}
+                        <h2 className="font-display text-lg font-bold text-gray-900 dark:text-white mb-2">
+                          <Link href={servicePath} className="hover:text-red-600 dark:hover:text-red-400 transition-colors">
+                            {service.title}
+                          </Link>
+                        </h2>
                         <p className="text-gray-600 dark:text-gray-300 mb-4">
                           {service.shortDescription}
                         </p>
 
                         {/* Cuando lo necesitas */}
                         <div className="mb-4 rounded-lg bg-gray-50 dark:bg-gray-900/40 px-4 py-3">
-                          <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">
+                          <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">
                             Cuándo lo necesitas
-                          </h4>
+                          </h3>
                           <p className="text-gray-600 dark:text-gray-300 text-sm">{service.whenNeeded}</p>
                         </div>
 
                         {/* Qué incluye */}
                         <div className="mb-4">
-                          <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
+                          <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
                             Qué incluye
-                          </h4>
+                          </h3>
                           <ul className="space-y-1.5">
                             {service.includes.map((item, index) => (
                               <li key={index} className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-300">
@@ -89,14 +92,21 @@ export default function Services() {
                           </ul>
                         </div>
 
+                        <Link
+                          href={servicePath}
+                          className="self-start mb-2 text-sm font-medium text-red-600 dark:text-red-400 hover:underline"
+                        >
+                          Más información →
+                        </Link>
+
                         {/* CTA */}
                         <div className="mt-auto flex flex-wrap gap-2 pt-2">
-                          <a
-                            href={`/contact?servicio=${service.slug}`}
+                          <Link
+                            href={`/contacto?servicio=${service.slug}`}
                             className="inline-block bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700 transition-colors"
                           >
                             Solicitar
-                          </a>
+                          </Link>
                           {service.slug === "transporte-de-vehiculos" && (
                             <Link
                               href="/presupuestos"

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import Script from 'next/script';
 
 // Vacío por defecto: sin ID configurado, este componente no muestra nada ni carga ningún
@@ -56,9 +57,9 @@ export default function Analytics() {
             <p className="text-sm text-gray-300">
               Usamos cookies de análisis para entender cómo se usa la web. Puedes aceptarlas o
               rechazarlas — más info en la{' '}
-              <a href="/privacy-policy" className="underline hover:text-white">
+              <Link href="/politica-de-privacidad#cookies" className="underline hover:text-white">
                 política de privacidad
-              </a>
+              </Link>
               .
             </p>
             <div className="flex gap-2 shrink-0">

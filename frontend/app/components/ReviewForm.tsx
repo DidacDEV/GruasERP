@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { FaStar } from 'react-icons/fa';
 import { getClientApiUrl } from '../lib/api';
+import { company } from '../lib/company';
 
 // Deben coincidir con Field(max_length=...) en backend/app/schemas.py (ReviewCreate).
 const AUTHOR_NAME_MAX_LENGTH = 120;
@@ -145,6 +147,18 @@ export default function ReviewForm() {
       >
         {isSubmitting ? 'Enviando...' : 'Enviar reseña'}
       </button>
+
+      {/* Información básica de protección de datos (RGPD, art. 13), igual que en ContactForm.tsx:
+          aquí la base legal es el consentimiento, porque la reseña se publica con el nombre. */}
+      <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+        Tu nombre y tu comentario se publicarán en esta web si los aprobamos. Responsable:{' '}
+        {company.legal.fiscalName} ({company.name}). Legitimación: tu consentimiento al enviarla; puedes
+        retirarlo cuando quieras pidiéndonos que la borremos. Más información en la{' '}
+        <Link href="/politica-de-privacidad" className="underline hover:text-red-600 dark:hover:text-red-400">
+          política de privacidad
+        </Link>
+        .
+      </p>
 
       {submitStatus === 'error-network' && (
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-md p-3 text-sm text-red-800 dark:text-red-300">

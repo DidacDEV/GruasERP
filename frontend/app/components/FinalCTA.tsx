@@ -9,7 +9,7 @@ const FinalCTA = () => {
         <AnimatedFeatureSection variant="fade-up">
           <div className="animate-item">
             <h2 className="font-display text-3xl font-bold mb-6">
-              ¿Necesitas ayuda ahora mismo?
+              ¿Necesitas una grúa ahora mismo?
             </h2>
             <p className="text-lg mb-8">
               Estamos disponibles {company.hoursShort} para asistirte en cualquier emergencia vial.

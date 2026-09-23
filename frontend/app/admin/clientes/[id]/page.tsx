@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import ClienteProfileContent from './ClienteProfileContent';
 
 export const metadata: Metadata = {
-  title: 'Ficha de cliente - Grúas Sánfer',
+  title: 'Ficha de cliente',
   robots: { index: false, follow: false },
 };
 

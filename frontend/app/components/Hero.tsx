@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import Image from 'next/image';
+import Link from 'next/link';
 import { FaWhatsapp } from 'react-icons/fa';
 import { MdAccessTime } from 'react-icons/md';
 import { company } from '../lib/company';
@@ -59,11 +60,14 @@ export default function Hero() {
           24 horas &middot; 365 días &middot; Sin límite de distancia
         </div>
 
-        <h1 ref={titleRef} className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-3 sm:mb-4 drop-shadow-lg">
-          Grúas Sánfer
+        {/* La marca se ve igual de grande que antes, pero el h1 también dice qué hacemos y dónde:
+            es el texto que Google usa para entender de qué trata la página principal. */}
+        <h1 ref={titleRef} className="font-display font-bold tracking-tight mb-3 sm:mb-4 drop-shadow-lg">
+          <span className="block text-3xl sm:text-4xl md:text-5xl">{company.name}</span>{" "}
+          <span className="block mt-2 text-xl sm:text-2xl md:text-3xl">Grúa y auxilio en carretera en Lleida</span>
         </h1>
         <p ref={descRef} className="text-base sm:text-lg mb-6 drop-shadow-sm max-w-2xl">
-          Auxilio en carretera y transporte de vehículos en Linyola (Lleida): dinos cuándo y dónde lo necesitas, y allí estaremos.
+          Salimos desde {company.address.city} a cualquier punto de Cataluña, España o el extranjero: dinos cuándo y dónde lo necesitas, y allí estaremos.
         </p>
         <div ref={btnContainerRef} className="flex flex-col sm:flex-row gap-4 justify-center w-full sm:w-auto">
           <a
@@ -75,12 +79,12 @@ export default function Hero() {
             <FaWhatsapp className="h-5 w-5" />
             Pedir grúa ahora
           </a>
-          <a
-            href="/services"
+          <Link
+            href="/servicios"
             className="px-6 py-3 border border-white rounded-lg hover:border-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-white"
           >
             Ver servicios
-          </a>
+          </Link>
         </div>
       </div>
 

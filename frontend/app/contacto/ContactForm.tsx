@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { getClientApiUrl } from '../lib/api';
+import { company } from '../lib/company';
 import AddressAutocomplete, { type SelectedAddress } from '../components/AddressAutocomplete';
 import { sanitizePhoneInput } from '../lib/phone';
 
@@ -31,16 +32,19 @@ export default function ContactForm() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'success' | 'error-network' | 'error-server' | 'error-rate-limit' | null>(null);
-  const searchParams = useSearchParams();
-  const serviceParam = searchParams.get('servicio');
 
-  // Initialize form with service if provided
+  // Preselecciona el servicio si se llega desde un botón "Solicitar" (/contacto?servicio=...).
+  // Se lee de window.location y no con useSearchParams() a propósito: en una página estática,
+  // useSearchParams() hace que todo el formulario se pinte solo en el navegador, así que el HTML
+  // inicial (el que ve Google y el que aparece antes de cargar el JavaScript) mostraba un
+  // "Cargando..." en lugar del formulario, que luego empujaba el resto de la página al aparecer.
   useEffect(() => {
+    const serviceParam = new URLSearchParams(window.location.search).get('servicio');
     if (serviceParam) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setFormData(prev => ({ ...prev, issue: serviceParam }));
     }
-  }, [serviceParam]);
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -254,6 +258,21 @@ export default function ContactForm() {
           >
             {isSubmitting ? 'Enviando...' : 'Enviar Solicitud'}
           </button>
+
+          {/* Información básica de protección de datos: el RGPD (art. 13) obliga a darla en el
+              mismo sitio donde se recogen los datos. El detalle completo está en la política de
+              privacidad. */}
+          <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+            <strong>Protección de datos.</strong> Responsable: {company.legal.fiscalName} ({company.name}).
+            Finalidad: atender tu solicitud y, si la contratas, prestarte el servicio. Legitimación: tu
+            propia petición (medidas precontractuales). Destinatarios: no se ceden a terceros salvo
+            obligación legal o, si el servicio lo paga tu seguro, a tu aseguradora. Derechos: acceso,
+            rectificación, supresión y los demás que se explican en la{' '}
+            <Link href="/politica-de-privacidad" className="underline hover:text-red-600 dark:hover:text-red-400">
+              política de privacidad
+            </Link>
+            .
+          </p>
         </form>
 
         {submitStatus === 'success' && (

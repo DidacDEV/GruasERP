@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import AdminContent from "./AdminContent";
 
 export const metadata: Metadata = {
-  title: "Moderación - Grúas Sánfer",
+  title: "Panel de administración",
   robots: { index: false, follow: false },
 };
 

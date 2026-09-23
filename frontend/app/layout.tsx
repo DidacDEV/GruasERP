@@ -40,18 +40,18 @@ export const metadata: Metadata = {
   // El favicon (app/favicon.ico), el icono de iOS (app/apple-icon.tsx) y las imágenes de Open
   // Graph/Twitter (app/opengraph-image.tsx, app/twitter-image.tsx) se generan por convención de
   // archivos de Next.js — no hace falta declararlos aquí a mano.
+  // openGraph y twitter llevan solo lo común a todo el sitio, sin título, descripción ni URL: así
+  // Next.js rellena og:title/og:description (y los de X/Twitter) con el título y la descripción
+  // de cada página. Si se pusieran aquí, todas las páginas se compartirían con los de la portada.
+  // Tampoco conviene que una página defina su propio `openGraph`: Next.js no lo fusiona campo a
+  // campo, lo sustituye entero y la página perdería la imagen de app/opengraph-image.tsx.
   openGraph: {
-    title: `${company.name} - Auxilio en Carretera y Transporte de Vehículos`,
-    description,
-    url: company.domain,
     siteName: company.name,
     locale: "es_ES",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${company.name} - Auxilio en Carretera y Transporte de Vehículos`,
-    description,
   },
   keywords: "grúa, auxilio en carretera, transporte de vehículos, cambio de ruedas, arranque de batería, baja de vehículos, Linyola, Lleida, Cataluña",
   authors: [{ name: company.name }],
@@ -72,6 +72,10 @@ export default function RootLayout({
   return (
     <html
       lang="es"
+      // globals.css activa scroll-behavior: smooth para los enlaces a anclas (#servicio). Desde
+      // Next.js 16 hay que pedir explícitamente que lo desactive al cambiar de página; si no, cada
+      // navegación hace un scroll animado hasta arriba en vez de empezar directamente arriba.
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} ${archivo.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">

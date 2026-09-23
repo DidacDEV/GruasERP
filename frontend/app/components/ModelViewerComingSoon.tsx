@@ -6,7 +6,7 @@ type Props = {
 
 // Aviso de "en construcción" para la sección del visor 3D mientras el modelo real todavía se
 // está creando (ver docs/current_state.md, "Selector de nivel de carga en el visor 3D"). Sustituye
-// temporalmente a ThreeDModelViewer.tsx en app/about-us/page.tsx; ese componente se queda en el
+// temporalmente a ThreeDModelViewer.tsx en app/sobre-nosotros/page.tsx; ese componente se queda en el
 // proyecto para volver a usarlo en cuanto el propietario entregue los archivos .glb definitivos.
 export default function ModelViewerComingSoon({ className = "" }: Props) {
   return (

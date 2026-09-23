@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { FaTruck, FaUser, FaHeart, FaShieldAlt, FaBolt, FaHandsHelping, FaWhatsapp, FaPaw } from "react-icons/fa";
 import ModelViewerComingSoon from "@/app/components/ModelViewerComingSoon";
 import ImagePlaceholder from "@/app/components/ImagePlaceholder";
@@ -20,8 +21,9 @@ function SectionHeading({ kicker, title }: { kicker: string; title: string }) {
 }
 
 export const metadata: Metadata = {
-  title: "Sobre Nosotros - Grúas Sánfer",
-  description: "Conoce la filosofía detrás de Grúas Sánfer: un servicio familiar en Linyola (Lleida) que trata cada vehículo como su posesión más valiosa.",
+  title: "Empresa familiar de grúas en Linyola (Lleida)",
+  description: "Grúas Sánfer es una empresa familiar de grúa y asistencia en carretera en Linyola (Lleida). Tratamos cada vehículo como si fuera nuestra joya más preciada.",
+  alternates: { canonical: "/sobre-nosotros" },
   keywords: "sobre nosotros, empresa de grúas, Linyola, Lleida, filosofía empresarial, servicio familiar",
 };
 
@@ -35,9 +37,14 @@ export default function AboutUs() {
             <div className="grid md:grid-cols-2 lg:grid-cols-[1.2fr_1fr] gap-12 items-center">
               {/* Text Content */}
               <div className="hero-text space-y-6">
-                <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4 leading-tight">
-                  Somos más que una grúa
-                </h1>
+                <div>
+                  <p className="font-display text-xs font-bold tracking-[0.14em] uppercase text-red-600 dark:text-red-400 mb-3">
+                    Empresa familiar de grúas · {company.address.city} ({company.address.province})
+                  </p>
+                  <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4 leading-tight">
+                    Somos más que una grúa
+                  </h1>
+                </div>
                 <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed mb-6 max-w-xl">
                   Grúas Sánfer nació de la pasión de {company.founder} por el mundo del motor.
                   Dinos cuándo y dónde lo quieres llevar, y allí estaremos: tratamos cada vehículo
@@ -59,7 +66,7 @@ export default function AboutUs() {
                 </div>
               </div>
 
-              {/* Image Placeholder: sin foto real todavía, mismo componente honesto que /services */}
+              {/* Image Placeholder: sin foto real todavía, mismo componente honesto que el resto de fotos pendientes */}
               <div className="relative hero-image-placeholder self-center">
                 <div className="aspect-4/3 w-full rounded-2xl overflow-hidden shadow-2xl ring-1 ring-inset ring-gray-200 dark:ring-gray-700/50">
                   <ImagePlaceholder label="Jorge y la grúa — foto próximamente" className="w-full h-full" />
@@ -261,7 +268,7 @@ export default function AboutUs() {
               <AnimatedFeatureSection variant="fade-up">
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {/* Confianza */}
-                <div className="animate-item value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
+                <div className="animate-item value-card relative bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
                     <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
                       <FaShieldAlt className="h-6 w-6 text-red-600 dark:text-red-400"/>
@@ -282,7 +289,7 @@ export default function AboutUs() {
                 </div>
 
                 {/* Profesionalismo */}
-                <div className="animate-item value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
+                <div className="animate-item value-card relative bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
                     <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
                       <FaUser className="h-6 w-6 text-red-600 dark:text-red-400"/>
@@ -303,7 +310,7 @@ export default function AboutUs() {
                 </div>
 
                 {/* Cercanía */}
-                <div className="animate-item value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
+                <div className="animate-item value-card relative bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
                     <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
                       <FaHandsHelping className="h-6 w-6 text-red-600 dark:text-red-400"/>
@@ -324,7 +331,7 @@ export default function AboutUs() {
                 </div>
 
                 {/* Justicia */}
-                <div className="animate-item value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
+                <div className="animate-item value-card relative bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
                     <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
                       <FaHeart className="h-6 w-6 text-red-600 dark:text-red-400"/>
@@ -345,7 +352,7 @@ export default function AboutUs() {
                 </div>
 
                 {/* Pasión */}
-                <div className="animate-item value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
+                <div className="animate-item value-card relative bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
                     <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
                       <FaBolt className="h-6 w-6 text-red-600 dark:text-red-400"/>
@@ -366,7 +373,7 @@ export default function AboutUs() {
                 </div>
 
                 {/* Legado */}
-                <div className="animate-item value-card bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
+                <div className="animate-item value-card relative bg-white dark:bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300 group">
                   <div className="p-6">
                     <div className="w-14 h-14 mb-4 flex items-center justify-center bg-red-50 dark:bg-red-900/20 rounded-full">
                       <FaTruck className="h-6 w-6 text-red-600 dark:text-red-400"/>
@@ -403,12 +410,12 @@ export default function AboutUs() {
               estaremos encantados de servirte.
             </p>
             <div className="flex flex-col sm:flex-row sm:justify-center gap-4">
-              <a
-                href="/contact"
+              <Link
+                href="/contacto"
                 className="px-6 py-3 sm:px-8 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center gap-2"
               >
                 <FaTruck className="h-5 w-5 mr-2"/> Contáctanos Ahora
-              </a>
+              </Link>
               <a
                 href={company.whatsappHref}
                 target="_blank"

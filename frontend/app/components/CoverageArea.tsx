@@ -10,7 +10,7 @@ const CoverageArea = () => {
           Dónde llegamos
         </p>
         <h2 className="font-display text-2xl font-bold text-gray-900 dark:text-white mb-3 text-center">
-          Zona de cobertura
+          Grúa en Lleida, Cataluña y toda España
         </h2>
         <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
           {company.coverage.areas.map((area) => (

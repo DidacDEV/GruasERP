@@ -1,5 +1,3 @@
-'use client';
-
 import Link from 'next/link';
 import Image from 'next/image';
 import { FaWhatsapp } from 'react-icons/fa';
@@ -45,10 +43,10 @@ const Footer = () => {
             <h4 className="font-bold text-white mb-4">Enlaces rápidos</h4>
             <ul className="space-y-2 text-left">
               <li><Link href="/" className="hover:text-white transition-colors block">Inicio</Link></li>
-              <li><Link href="/services" className="hover:text-white transition-colors block">Servicios</Link></li>
+              <li><Link href="/servicios" className="hover:text-white transition-colors block">Servicios</Link></li>
               <li><Link href="/presupuestos" className="hover:text-white transition-colors block">Presupuestos</Link></li>
-              <li><Link href="/about-us" className="hover:text-white transition-colors block">Nosotros</Link></li>
-              <li><Link href="/contact" className="hover:text-white transition-colors block">Contacto</Link></li>
+              <li><Link href="/sobre-nosotros" className="hover:text-white transition-colors block">Nosotros</Link></li>
+              <li><Link href="/contacto" className="hover:text-white transition-colors block">Contacto</Link></li>
             </ul>
           </div>
 
@@ -58,7 +56,7 @@ const Footer = () => {
             <ul className="space-y-2 text-left">
               {services.map((service) => (
                 <li key={service.slug}>
-                  <Link href={`/services#${service.slug}`} className="hover:text-white transition-colors block">
+                  <Link href={`/servicios/${service.slug}`} className="hover:text-white transition-colors block">
                     {service.title}
                   </Link>
                 </li>
@@ -117,8 +115,9 @@ const Footer = () => {
 
         <div className="border-t border-gray-800 pt-8 text-center text-sm">
           <div className="flex flex-col sm:flex-row sm:justify-center space-y-2 sm:space-y-0 sm:space-x-6">
-            <a href="/privacy-policy" className="hover:text-white transition-colors">Política de privacidad</a>
-            <a href="/terms-conditions" className="hover:text-white transition-colors">Términos y condiciones</a>
+            <Link href="/aviso-legal" className="hover:text-white transition-colors">Aviso legal</Link>
+            <Link href="/politica-de-privacidad" className="hover:text-white transition-colors">Política de privacidad</Link>
+            <Link href="/politica-de-privacidad#cookies" className="hover:text-white transition-colors">Cookies</Link>
           </div>
           <p className="mt-4 text-gray-500">
             © {new Date().getFullYear()} {company.name}. Todos los derechos reservados.

@@ -23,6 +23,18 @@ function getLocalNetworkIps(): string[] {
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: getLocalNetworkIps(),
+  // Las páginas públicas pasaron a tener URLs en español (2026-09-23, ver docs/seo.md). Estas
+  // redirecciones permanentes evitan enlaces rotos a las direcciones antiguas y le dicen a Google
+  // que la página se ha movido. Los parámetros (?servicio=...) se conservan solos.
+  async redirects() {
+    return [
+      { source: "/services", destination: "/servicios", permanent: true },
+      { source: "/about-us", destination: "/sobre-nosotros", permanent: true },
+      { source: "/contact", destination: "/contacto", permanent: true },
+      { source: "/privacy-policy", destination: "/politica-de-privacidad", permanent: true },
+      { source: "/terms-conditions", destination: "/aviso-legal", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

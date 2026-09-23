@@ -11,9 +11,17 @@ type Review = {
   created_at: string;
 };
 
+// Esta petición bloquea el render de la portada: sin límite de tiempo, un backend lento o
+// arrancando en frío dejaría la home (la página más importante para Google) cargando
+// indefinidamente. Pasado este tiempo se muestra sin reseñas, igual que si el backend estuviera caído.
+const REVIEWS_TIMEOUT_MS = 3000;
+
 async function getPublishedReviews(): Promise<Review[]> {
   try {
-    const res = await fetch(`${API_URL}/reviews`, { cache: 'no-store' });
+    const res = await fetch(`${API_URL}/reviews`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(REVIEWS_TIMEOUT_MS),
+    });
     if (!res.ok) return [];
     return await res.json();
   } catch {

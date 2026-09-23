@@ -7,10 +7,14 @@ import WhyChooseUs from "./components/WhyChooseUs";
 import CoverageArea from "./components/CoverageArea";
 import ReviewsCarousel from "./components/ReviewsCarousel";
 import FinalCTA from "./components/FinalCTA";
+import { company } from "./lib/company";
 
+// La portada está en el mismo segmento que app/layout.tsx, así que su plantilla de título
+// ("%s | Grúas Sánfer") no se le aplica: aquí el título se escribe completo, marca incluida.
 export const metadata: Metadata = {
-  title: "Grúas Sánfer - Auxilio en Carretera y Transporte de Vehículos",
-  description: "Grúas Sánfer: auxilio en carretera y transporte de vehículos en Linyola (Lleida). Disponibles 24 horas, 365 días al año, allá donde nos necesites.",
+  title: `Grúa 24 horas en Lleida y auxilio en carretera | ${company.name}`,
+  description: `Grúa 24h desde Linyola (Lleida) a toda España: auxilio en carretera, arranque de batería, cambio de ruedas y transporte de vehículos. WhatsApp ${company.phoneDisplay}.`,
+  alternates: { canonical: "/" },
   keywords: "grúa, auxilio en carretera, transporte de vehículos, cambio de ruedas, arranque de batería, baja de vehículos, Linyola, Lleida, Cataluña",
 };
 

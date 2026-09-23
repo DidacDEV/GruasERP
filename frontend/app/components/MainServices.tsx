@@ -1,9 +1,7 @@
 import Link from "next/link";
-import { FaRoad, FaCarBattery, FaTruck, FaRecycle, FaCalculator } from "react-icons/fa";
-import { GiCarWheel } from "react-icons/gi";
+import { FaCalculator } from "react-icons/fa";
 import { services } from "../lib/company";
-
-const icons = [FaRoad, FaCarBattery, GiCarWheel, FaTruck, FaRecycle];
+import { serviceIcons } from "./serviceIcons";
 
 const MainServices = () => {
   return (
@@ -13,11 +11,12 @@ const MainServices = () => {
           Qué hacemos
         </p>
         <h2 className="font-display text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
-          Nuestros Servicios Principales
+          Servicios de grúa y asistencia en carretera
         </h2>
         <div className="flex flex-wrap justify-center gap-6">
-          {services.map((service, idx) => {
-            const Icon = icons[idx];
+          {services.map((service) => {
+            const Icon = serviceIcons[service.slug];
+            const servicePath = `/servicios/${service.slug}`;
             return (
               <div
                 key={service.slug}
@@ -30,14 +29,24 @@ const MainServices = () => {
                 </div>
                 <div className="flex-grow p-6 flex flex-col">
                   <h3 className="font-display text-xl font-bold text-gray-900 dark:text-white mb-2">
-                    {service.title}
+                    <Link href={servicePath} className="hover:text-red-600 dark:hover:text-red-400 transition-colors">
+                      {service.title}
+                    </Link>
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-300 mb-4 flex-grow">
+                  <p className="text-gray-600 dark:text-gray-300 mb-2 flex-grow">
                     {service.shortDescription}
                   </p>
+                  {/* Enlace a la página propia de cada servicio: además de ayudar al visitante,
+                      es como Google descubre esas páginas desde la portada. */}
+                  <Link
+                    href={servicePath}
+                    className="self-start mb-4 text-sm font-medium text-red-600 dark:text-red-400 hover:underline"
+                  >
+                    Más información →
+                  </Link>
                   <div className="flex flex-col gap-2">
                     <Link
-                      href={`/contact?servicio=${service.slug}`}
+                      href={`/contacto?servicio=${service.slug}`}
                       className="w-full text-center inline-block bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors"
                     >
                       Solicitar

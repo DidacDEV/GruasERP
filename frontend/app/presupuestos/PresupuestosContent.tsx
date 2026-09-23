@@ -87,7 +87,7 @@ export default function PresupuestosContent() {
       {/* Hero */}
       <div className="content-constrained pt-20 sm:pt-24 lg:pt-28 pb-12">
         <h1 className="text-3xl sm:text-4xl font-bold text-center mb-4 text-gray-900 dark:text-white">
-          Presupuestos
+          Presupuesto de grúa y transporte de vehículos
         </h1>
         <p className="text-center text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
           Calcula aquí una estimación para tu servicio. El precio final siempre se confirma contigo

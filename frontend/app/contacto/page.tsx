@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { FaWhatsapp } from "react-icons/fa";
 import ContactForm from "./ContactForm";
 import GoogleMapEmbed from "../components/GoogleMapEmbed";
 import { company } from "../lib/company";
 
 export const metadata: Metadata = {
-  title: "Contacto - Grúas Sánfer",
-  description: "Contáctanos por WhatsApp para auxilio en carretera o transporte de vehículos. Disponibles 24/365 en Linyola (Lleida).",
+  title: "Contacto: pide tu grúa 24 horas por WhatsApp",
+  description: `Pide tu grúa o auxilio en carretera por WhatsApp o teléfono (${company.phoneDisplay}), correo o formulario. Atendemos 24 horas, 365 días al año, desde Linyola (Lleida).`,
+  alternates: { canonical: "/contacto" },
   keywords: "contacto, teléfono de grúa, whatsapp grúa, solicitud de servicio, auxilio en carretera",
 };
 
@@ -17,15 +17,17 @@ export default function Contact() {
       {/* Same layout structure as Home but with contact content */}
       <div className="py-20 sm:py-24 lg:py-28">
         <div className="content-constrained">
-          <h1 className="text-3xl font-bold text-center mb-12 text-gray-900 dark:text-white">
-            Contáctanos
+          <h1 className="text-3xl font-bold text-center mb-4 text-gray-900 dark:text-white">
+            Pide tu grúa 24 horas
           </h1>
+          <p className="text-center text-gray-600 dark:text-gray-300 max-w-2xl mx-auto mb-12">
+            Escríbenos por WhatsApp (la forma más rápida), por correo o desde el formulario.
+            Atendemos en {company.address.city}, {company.address.province} y toda España.
+          </p>
 
           <div className="grid gap-8 md:grid-cols-2 md:items-start">
             {/* Contact Form */}
-            <Suspense fallback={<div className="py-8">Cargando...</div>}>
-              <ContactForm />
-            </Suspense>
+            <ContactForm />
 
             {/* Contact Info */}
             <div className="space-y-6">

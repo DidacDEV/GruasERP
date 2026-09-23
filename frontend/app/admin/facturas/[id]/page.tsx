@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import FacturaPrintContent from './FacturaPrintContent';
 
 export const metadata: Metadata = {
-  title: 'Factura - Grúas Sánfer',
+  title: 'Factura',
   robots: { index: false, follow: false },
 };
 
