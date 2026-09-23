@@ -12,9 +12,16 @@ export default function SignaturePad({ onSave }: Props) {
   const isDrawingRef = useRef(false);
   const [hasDrawn, setHasDrawn] = useState(false);
 
+  // El canvas mide 320x140 px por dentro, pero en un móvil estrecho se muestra más pequeño
+  // (w-full): hay que escalar la posición del dedo a esas coordenadas internas, o el trazo sale
+  // desplazado respecto a donde se toca.
   const getPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const rect = canvasRef.current!.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    const canvas = canvasRef.current!;
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) * canvas.width) / rect.width,
+      y: ((e.clientY - rect.top) * canvas.height) / rect.height,
+    };
   };
 
   const startDrawing = (e: React.PointerEvent<HTMLCanvasElement>) => {

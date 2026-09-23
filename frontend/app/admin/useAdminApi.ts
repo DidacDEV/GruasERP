@@ -19,7 +19,10 @@ export function useAdminApi(authHeader: string, onUnauthorized: () => void) {
         // vez de dejar que la excepción se propague sin capturar. Antes esto tumbaba la pantalla
         // con el overlay de error de Next.js en cada guardado onBlur del panel — un fallo de red
         // puntual no debería verse como un fallo de la aplicación.
-        return new Response(null, { status: 0, statusText: 'Network error' });
+        // Response.error() y no `new Response(null, { status: 0 })`: el constructor solo acepta
+        // estados 200-599 y con 0 lanzaba un RangeError, es decir, volvía a lanzar la excepción
+        // que se quería evitar.
+        return Response.error();
       }
       if (res.status === 401) {
         onUnauthorized();
