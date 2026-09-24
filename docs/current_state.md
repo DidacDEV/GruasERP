@@ -1,7 +1,8 @@
 # Current State Documentation
 
-> **Todo lo pendiente está en la sección "What's Left" (actualizada 2026-09-23).** Próxima
-> sesión: despliegue.
+> **Todo lo pendiente está en la sección "What's Left" (actualizada 2026-09-24).** Despliegue en
+> Render preparado (`render.yaml`); guía y forma de publicar cambios en
+> `docs/deployment_checklist.md`.
 
 ## Overview
 This document summarizes the work completed on the GruasERP project. The project includes a corporate website (frontend) with plans for an internal ERP, backend API, PostgreSQL database, and future mobile features. The current focus has been on completing the corporate website with proper Next.js App Router architecture, SEO optimization, and responsive design.
@@ -377,41 +378,42 @@ Real photos of the truck/founder, official logo colors, and insurance company na
 the owner ("Pendiente de confirmar" in `docs/company_information.md`) — placeholders remain clearly
 marked until that content is provided.
 
-## What's Left — todo lo pendiente (actualizado 2026-09-23)
+## What's Left — todo lo pendiente (actualizado 2026-09-24)
 
-Lista única y ordenada de lo que falta. **Próxima sesión: despliegue** (empezar por el punto 1 y
-seguir `docs/deployment_checklist.md`). Las fases del proyecto siguen en `docs/roadmap.md`.
+Lista única y ordenada de lo que falta. El despliegue se hace en Render siguiendo
+`docs/deployment_checklist.md`. Las fases del proyecto siguen en `docs/roadmap.md`.
 
 ### 1. Antes de desplegar (tareas humanas)
 - [ ] Comprar el dominio `gruassanfer.es` (ya está puesto en `company.domain`, `frontend/app/lib/company.ts`).
-- [ ] Elegir hosting y crear las cuentas. Recomendado: Vercel (frontend) + Railway (backend y
-      base de datos) — comparativa en `docs/delivery_plan.txt`.
+      Puede ser después del primer despliegue (se prueba antes en `*.onrender.com`); los `.es`
+      se registran con NIF, mejor a nombre del negocio (ver sección 6 del checklist).
+- [x] Elegir hosting: Render para todo, en Fráncfort (2026-09-24, ver `docs/decisions.md`).
 - [x] Commit de los cambios del 2026-09-23 (hecho ese día en `main`, sin push).
-- [ ] **Subir `main` a GitHub con `git push --force-with-lease`** (decidido no hacerlo el
-      2026-09-23). El historial local ya está limpio de `node_modules/` (la reescritura del
-      2026-08-28 se hizo en local), pero GitHub conserva el antiguo con `node_modules/`, así que un
-      push normal es rechazado. Comprobado ese día: GitHub solo tiene la rama `main` y no contiene
-      ningún cambio que no esté en local (el último commit remoto, "STUFF fixed", tiene el mismo
-      contenido que el local); en local hay 10 commits más (4 del 15 al 21 de septiembre y 6 del
-      2026-09-23). Antes de forzar, confirmar que no hay otra copia del repo con trabajo sin subir.
-      **No hacer merge del remoto**: volvería a meter `node_modules/` en el historial.
+- [x] **Subir `main` a GitHub** (2026-09-24, `git push --force-with-lease`). Antes se comprobó
+      commit a commit que los 26 commits de GitHub tenían el mismo contenido que sus equivalentes
+      locales salvo `node_modules/`. GitHub ya no tiene `node_modules/` en el historial. La rama
+      local `backup-antes-de-reescribir-historial` (historial antiguo, no subida) se puede borrar
+      cuando se quiera. **No hacer nunca `git pull`/merge de una copia antigua del repo**.
 - [ ] Que el propietario lea los textos de las 5 páginas de servicio (`services` en
       `frontend/app/lib/company.ts`).
-- [ ] Que una gestoría o un abogado revise `/aviso-legal` y `/politica-de-privacidad`.
+- [ ] Que una gestoría o un abogado revise `/aviso-legal` y `/politica-de-privacidad` (que ya
+      nombra a Render como proveedor).
 
-### 2. Despliegue
-Pasos y variables en `docs/deployment_checklist.md`. Lo que no se puede olvidar:
-- [ ] Variables de entorno: `NEXT_PUBLIC_API_URL`, `CORS_ORIGINS`, credenciales de `/admin`
-      nuevas, claves VAPID propias de producción.
-- [ ] Disco persistente para `backend/uploads/` y copias de seguridad automáticas (base de datos
-      y fotos).
-- [ ] uvicorn con `--proxy-headers --forwarded-allow-ips` si hay proxy delante (si no, el
-      antispam deja de funcionar o bloquea a todos a la vez).
-- [ ] HTTPS (también lo necesitan las notificaciones push).
-- [ ] `alembic upgrade head` contra la base de datos de producción.
-- [ ] Redirigir `www` a la versión sin `www` (o al revés).
-- [ ] Actualizar en `/politica-de-privacidad` el apartado de proveedores con el hosting elegido.
+### 2. Despliegue (Render)
+Pasos, variables y verificación en `docs/deployment_checklist.md`.
+- [x] Preparado en el código (2026-09-24): `render.yaml` con base de datos, backend con disco
+      persistente de 5 GB y migraciones automáticas, y web; `DATABASE_URL` de Render aceptada tal
+      cual; uvicorn con `--proxy-headers --forwarded-allow-ips='*'`; `/docs` desactivado;
+      política de privacidad con Render. HTTPS, copias diarias del disco y recuperación de la base
+      de datos (3 días) vienen incluidas en Render.
+- [ ] Crear la cuenta de Render y el Blueprint, con las variables de la sección 3 del checklist
+      (credenciales de `/admin` nuevas y claves VAPID propias de producción).
 - [ ] Verificación post-despliegue (sección 5 del checklist).
+- [ ] En producción: dar de alta a Jorge en Conductores, instalar `/admin` en su móvil y activar
+      las notificaciones.
+- [ ] Conectar el dominio (sección 6 del checklist; Render añade solo la redirección de `www`) y
+      añadirlo a `CORS_ORIGINS`.
+- [ ] Descargar una copia de la base de datos una vez al mes (sección 2 del checklist).
 
 ### 3. Justo después de desplegar: SEO fuera de la web (lo que más pesa para salir primero)
 Detalle en `docs/seo.md` → "Checklist del lanzamiento".
@@ -428,10 +430,11 @@ Detalle en `docs/seo.md` → "Checklist del lanzamiento".
       propietario; no inventarla).
 - [ ] Versión en catalán de la web.
 - [ ] Vídeo del hero más ligero (hoy 14 MB) con imagen de portada, y quitar la animación de entrada
-      del hero (el texto aparece, desaparece y vuelve a aparecer al cargar).
+      del hero (el texto aparece, desaparece y vuelve a aparecer al cargar). En Render, además,
+      cada visita a la portada gasta 14 MB de los 5 GB/mes de tráfico incluidos.
 - [ ] Portada con caché (ISR) en vez de generarse en cada visita por las reseñas.
-- [ ] Manifest de la PWA solo en `/admin`: hoy un cliente con Android podría instalar
-      "Grúas Sánfer - Panel" desde la web pública.
+- [x] Manifest de la PWA solo en `/admin` (2026-09-24): antes un cliente con Android podía
+      instalar "Grúas Sánfer - Panel" desde la web pública.
 - [ ] `/sobre-nosotros`: ocultar "Visor 3D en construcción" y las fotos "próximamente" hasta tener
       el contenido.
 - [ ] Formulario de reseñas → botón "Déjanos tu reseña en Google" cuando exista la ficha.
@@ -440,7 +443,11 @@ Detalle en `docs/seo.md` → "Checklist del lanzamiento".
       de Gemini (`.jfif`) y `media/00000.mp4`.
 - [ ] "Ver ruta" en *Mis servicios* (`MyServicesSection.tsx`, `ServiceExpediente.tsx`): pasar
       primero por la recogida; hoy navega directamente a la entrega.
-- [ ] Desactivar en producción la documentación pública de la API (`/docs` de FastAPI).
+- [x] Desactivar en producción la documentación pública de la API (`/docs` de FastAPI)
+      (2026-09-24, `ENABLE_API_DOCS=false` en `render.yaml`).
+- [ ] Numeración de facturas: el año sale de la hora UTC (`create_invoice` en
+      `backend/app/crud.py`), así que una factura emitida entre las 00:00 y la 01:00 del 1 de
+      enero (hora española) llevaría número del año anterior. Visto el 2026-09-24; sin corregir.
 - [ ] Fotos de la grúa: usar fotos reales sin retocar (las dos actuales muestran matrículas
       distintas, 5241/6241 FRC) y difuminar la matrícula del coche del cliente que se ve encima.
 
@@ -930,6 +937,18 @@ información de protección de datos en los formularios. Siguen solo propuestas 
 poblaciones y FAQ en la portada, versión en catalán, vídeo del hero más ligero, portada con caché,
 entre otras.
 
+## Preparación del despliegue en Render (2026-09-24)
+
+Ver el detalle completo en `docs/CHANGELOG.md` (misma fecha), la decisión en `docs/decisions.md`
+("Hosting") y la guía en `docs/deployment_checklist.md`. Resumen: `main` subido por fin a GitHub
+(push forzado tras comprobar que no se perdía nada). Render elegido para todo, en Fráncfort,
+descrito en `render.yaml`. Cambios para que funcione allí: URL de la base de datos de Render
+aceptada tal cual, arranque de producción con la IP real del visitante para el antispam,
+migraciones automáticas antes de cada despliegue y disco persistente para las fotos. Además, dos
+propuestas aprobadas: sin `/docs` de la API en producción y el manifest de la PWA solo en
+`/admin`. La política de privacidad ya nombra a Render. Revisado sin problemas: zona horaria (todo
+se guarda con zona y se muestra en el navegador) y binarios de Linux en `package-lock.json`.
+
 ---
 
-*Last updated: 2026-09-23*
+*Last updated: 2026-09-24*

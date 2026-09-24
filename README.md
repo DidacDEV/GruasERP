@@ -103,6 +103,13 @@ Un único login: `ADMIN_USERNAME` / `ADMIN_PASSWORD` en `backend/.env` (copia
 `/admin → Conductores` (nombre y teléfono), pero no tienen usuario ni contraseña propios — son
 solo un registro para poder asignarles servicios.
 
+### Producción (Render)
+
+La web, el backend y la base de datos se despliegan en [Render](https://render.com) (Fráncfort),
+descritos en `render.yaml`. **Cada push a `main` publica automáticamente** lo que haya cambiado
+(`frontend/` → la web, `backend/` → la API, con las migraciones aplicadas solas). Guía completa,
+variables de entorno y cómo publicar cambios sin romper nada: `docs/deployment_checklist.md`.
+
 ## Estructura del repositorio
 
 ```
@@ -124,6 +131,7 @@ GruasERP/
 │       ├── storage.py            # Subida de documentos/fotos a backend/uploads/
 │       └── routers/               # Un router por recurso
 ├── docs/                    # Documentación del proyecto (arquitectura, roadmap, decisiones...)
+├── render.yaml              # Configuración de producción en Render (Blueprint)
 └── AGENTS.md                # Guía de desarrollo para agentes de IA (y humanos)
 ```
 
@@ -133,7 +141,9 @@ GruasERP/
 - `docs/roadmap.md` — fases del proyecto (la web ya está en Fase 1 completada; el ERP que
   describe este README es la Fase 2 y el arranque de la Fase 3).
 - `docs/database.md` — detalle de cada tabla.
-- `docs/decisions.md` — decisiones de arquitectura, incluida "sin app nativa, todo PWA".
+- `docs/decisions.md` — decisiones de arquitectura, incluida "sin app nativa, todo PWA" y el
+  hosting en Render.
+- `docs/deployment_checklist.md` — despliegue en Render y cómo publicar cambios.
 - `backend/README.md` — arranque del backend, migraciones, moderación de reseñas.
 
 ## Limitaciones conocidas (deliberadas, no son bugs)

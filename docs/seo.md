@@ -121,8 +121,9 @@ Lo que más pesa para salir el primero en "grúa + zona" no es la web, sino la f
 ## Propuestas pendientes de decisión
 
 Propuestas del 2026-09-23 todavía sin aprobar (aprobadas y hechas ese mismo día: página por
-servicio, URLs en español, encabezados con palabras clave y textos legales): sección de
-poblaciones y preguntas frecuentes en la portada (falta que el propietario confirme las
-poblaciones), versión en catalán, vídeo del hero más ligero, portada con caché (ISR), manifest de
-la PWA solo en `/admin`, ocultar lo "en construcción" de `/sobre-nosotros`, botón de reseñas en
-Google cuando exista la ficha, y limpieza de archivos pesados sin usar.
+servicio, URLs en español, encabezados con palabras clave y textos legales; el 2026-09-24: manifest
+de la PWA solo en `/admin`): sección de poblaciones y preguntas frecuentes en la portada (falta que
+el propietario confirme las poblaciones), versión en catalán, vídeo del hero más ligero, portada
+con caché (ISR), ocultar lo "en construcción" de `/sobre-nosotros`, botón de reseñas en Google
+cuando exista la ficha, y limpieza de archivos pesados sin usar. Lista completa y al día en
+`docs/current_state.md` ("What's Left").

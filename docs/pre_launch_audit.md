@@ -112,3 +112,15 @@ primero hace falta una pestaña de datos fiscales del cliente, que no es parte d
 **🟢 Mejoraría**: 3, 5, 6, 7 corregidos. 1 y 2 (vídeos del hero) se dejaron tal cual a petición
 expresa del propietario. 4 (sitemap `lastmod`) corregido de paso. 8 (repaso final con el
 propietario) sigue siendo una tarea humana, no de código.
+
+## Estado (2026-09-24)
+
+- **🔴 #2** (`node_modules/` en el historial): resuelto del todo. `main` se subió a GitHub con
+  push forzado y el historial remoto ya no contiene `node_modules/`.
+- **🟡 #1** (plan de despliegue): resuelto. Render, con el proceso de producción, HTTPS y
+  `alembic upgrade head` automático antes de cada despliegue, en `render.yaml` y
+  `docs/deployment_checklist.md`.
+- **🟡 #2** (`backend/uploads/` sin disco persistente ni copias): resuelto en la configuración.
+  Disco persistente de 5 GB con copia diaria guardada 7 días; la base de datos se puede recuperar
+  hasta 3 días atrás y se descarga una copia al mes (sección 2 del checklist).
+- **🟡 #6** (IVA en la factura): sigue pendiente.

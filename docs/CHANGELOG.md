@@ -1,5 +1,51 @@
 # Changelog
 
+## Preparación del despliegue en Render (2026-09-24)
+
+Día del despliegue: revisión previa, subida a GitHub y todo lo necesario para desplegar en Render.
+Guía completa en `docs/deployment_checklist.md` (incluye cómo publicar cambios después), decisión
+en `docs/decisions.md` ("Hosting").
+
+- **GitHub al día**: `main` no se podía subir desde la reescritura del historial del 2026-08-28
+  (GitHub conservaba el historial antiguo con `node_modules/`). Push forzado con
+  `--force-with-lease` tras comprobar commit a commit que los 26 commits del remoto tenían el
+  mismo contenido que sus equivalentes locales, salvo `node_modules/`. GitHub ya no tiene
+  `node_modules/` en el historial.
+- **`render.yaml` (Blueprint)**: las 3 piezas en Fráncfort (UE), en planes de pago: PostgreSQL 18
+  sin acceso desde internet; backend con disco persistente de 5 GB montado en `backend/uploads/`
+  y `alembic upgrade head` automático antes de cada despliegue; y la web Next.js. Los secretos y
+  las URLs se piden al crear el Blueprint en vez de escribirse en el repo.
+- **`DATABASE_URL` de Render**: Render la da como `postgresql://...` y, con ese prefijo,
+  SQLAlchemy busca el driver `psycopg2`, que no está instalado, así que el backend no habría
+  arrancado. `app/config.py` le añade el driver del proyecto (`postgresql+psycopg://`); la URL
+  local no cambia.
+- **Antispam detrás del proxy de Render**: uvicorn arranca con
+  `--proxy-headers --forwarded-allow-ips='*'`. Sin eso, todas las peticiones parecerían venir de
+  la IP privada del proxy, que el limitador exime, y el antispam no haría nada. Probado en local
+  con el comando exacto: el 6.º envío de la misma IP pública recibe 429 y otra IP no se ve
+  afectada.
+- **Sin `/docs` en producción**: nuevo ajuste `ENABLE_API_DOCS` (`true` por defecto en local,
+  `false` en `render.yaml`) que quita `/docs`, `/redoc` y `/openapi.json`.
+- **Manifest de la PWA solo en `/admin`**: `app/manifest.ts` es un archivo especial que Next.js
+  enlaza en todas las páginas, así que un cliente con Android podía instalar
+  "Grúas Sánfer - Panel" desde la web pública. Pasa a `app/admin/manifest.webmanifest/route.ts`,
+  enlazado solo desde `app/admin/page.tsx` (`metadata.manifest`). Mismo contenido.
+- **Claves VAPID**: nuevo `backend/generate_vapid_keys.py`. `backend/.env.example` remitía a un
+  comando "completo" en este changelog que nunca existió.
+- **Política de privacidad**: nombra a Render (Render Services, Inc.) como proveedor que aloja la
+  web, el servidor y la base de datos en Fráncfort, con las garantías de las transferencias
+  internacionales (Marco de Privacidad de Datos UE-EE. UU. y cláusulas contractuales tipo).
+- **Revisado, sin cambios necesarios**: todas las fechas se guardan con zona horaria y el backend
+  usa UTC explícito, así que el servidor en UTC de Render no las desplaza. Todas las fechas se
+  formatean en el navegador. `package-lock.json` incluye los binarios de Linux que necesita
+  compilar la web en Render. Encontrado de paso y anotado en `docs/current_state.md`: el año del
+  número de factura sale de la hora UTC.
+
+Verificado: `npm run lint` y `npm run build` sin avisos; la build servida con `next start` enlaza
+el manifest solo en `/admin` (`/`, `/contacto` y `/servicios` ya no) y la URL antigua da 404; el
+backend responde 200 en `/docs` en local y 404 con `ENABLE_API_DOCS=false`, con `/health` y la
+API pública funcionando; `render.yaml` validado como YAML.
+
 ## Página por servicio, URLs en español, encabezados SEO y textos legales (2026-09-23)
 
 Segunda parte de la revisión SEO del mismo día (entrada de más abajo): las 4 propuestas grandes

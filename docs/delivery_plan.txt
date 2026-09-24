@@ -1,5 +1,10 @@
 PLAN DE DESPLIEGUE (DELIVERY PLAN) - Gruas Sanfer
 Fecha: 2026-09-20
+
+ACTUALIZACION 2026-09-24: al final se eligio RENDER para todo (web + backend + base de datos, en
+Francfort), no Vercel + Railway. La guia vigente, con los pasos, las variables, los costes reales y
+como publicar cambios despues, es docs/deployment_checklist.md (y la decision, "Hosting" en
+docs/decisions.md). Este documento se conserva como explicacion general de que es desplegar.
 Estado del proyecto: todo funciona en local (tu ordenador). Nada esta publicado en internet
 todavia. Este documento explica, en lenguaje sencillo, que hay que hacer para publicarlo de
 verdad, quien puede hacer cada parte, y si la web esta lista de seguridad para ese momento.

@@ -125,3 +125,35 @@ Status
 Definitive for the current business reality (one truck, one driver who is also the owner). If a
 second driver who is genuinely a different person from the administrator is ever hired, per-driver
 login should be reconsidered then — not built ahead of that need (`docs/project_rules.md`, Rule 5).
+
+---
+
+## Hosting (2026-09-24)
+
+Selected
+
+Render for all three pieces (Next.js web, FastAPI backend, PostgreSQL), in the Frankfurt (EU)
+region, on paid plans (~21.5 $/month), defined as code in `render.yaml` (a Render Blueprint).
+
+Rejected alternatives
+
+- Vercel (web) + Railway (backend and database), the earlier recommendation in
+  `docs/delivery_plan.txt`: two providers, two accounts and two bills for a beginner to manage,
+  and Vercel's free plan does not allow commercial use.
+- A self-managed VPS: cheaper, but updates, backups and HTTPS certificates would be manual work.
+- Render's free plans: no persistent disk (customer photos would be lost on every restart) and no
+  pre-deploy migrations; the free database is deleted after 30 days and has no backups; and a free
+  web service sleeps after 15 minutes, making the next visitor wait ~1 minute — not acceptable for
+  a 24/7 tow service.
+
+Reason
+
+One dashboard and one bill; automatic deploys from GitHub (`main` = production); HTTPS, database
+recovery and daily disk snapshots included; migrations applied automatically before each deploy;
+customer data stays in the EU. The configuration lives in the repo, versioned and commented, instead
+of only in a web dashboard.
+
+Status
+
+Current. Revisit if the monthly cost or the outbound traffic (5 GB/month included) grows
+significantly. Operating guide: `docs/deployment_checklist.md`.
