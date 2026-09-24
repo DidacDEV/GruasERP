@@ -1,5 +1,37 @@
 # Changelog
 
+## Mapas en producción: identificación propia, Photon primero y respaldo con GPS (2026-09-24)
+
+Tras el primer despliegue, la verificación en Render encontró dos funciones de mapas que fallaban
+allí aunque en local funcionaban. La causa se comprobó con peticiones reales desde la Shell de
+Render y desde local.
+
+- **"Mi ubicación" fallaba** (502): Photon limita a ratos, con errores 503, las peticiones que
+  llegan con el User-Agent genérico de Node, compartido por miles de aplicaciones. Medido en
+  local: 3 fallos de 32 con el genérico y 0 de 32 con uno propio. Ahora **todas** las peticiones a
+  los servicios de mapas (Photon, Nominatim y OSRM) se identifican como
+  `GruasSanferWeb/1.0 (gruassanfer@gmail.com)` desde `lib/httpRetry.ts`, como piden sus normas de
+  uso. Antes solo lo hacía Nominatim. De paso, la URL de búsqueda inversa pasa a la forma
+  documentada por Photon (`/reverse`, sin barra final).
+- **La calculadora con la dirección escrita a mano no calculaba nada** (acababa en "pídelo por
+  WhatsApp"). Nominatim responde **429** a Render, con nuestra identificación o sin ella: sus IPs
+  de salida son compartidas con otros clientes, que agotan el cupo gratuito, y eso no se puede
+  arreglar desde el código. `/api/route-distance` busca ahora el texto libre con Photon (el mismo
+  proveedor que el autocompletado) y deja Nominatim solo de reserva.
+- **Respaldo con coordenadas GPS** (mejora aprobada): si el navegador da la ubicación pero no se
+  encuentra el nombre de la calle, `AddressAutocomplete.tsx` rellena el campo con las coordenadas
+  (`41.70940, 0.90860`) y un aviso en ámbar, en vez de mostrar un error y descartarlas. Google Maps
+  las entiende igual que una dirección, así que "Ver ruta" lleva hasta el cliente. Afecta a los
+  formularios de contacto, la calculadora y `/admin`, que comparten el componente.
+
+Verificado en local: `npm run lint` y `npm run build` sin avisos; búsqueda inversa 10/10 y 12/12;
+calculadora con texto libre (Linyola → Lleida, 31,7 km); en el navegador (Playwright, ubicación
+simulada), caso normal ("Camí de Tàrrega, Linyola"), caso de fallo forzado (coordenadas y aviso) y
+el aviso desaparece al escribir. Límite conocido: con texto libre, Photon se queda con su primer
+resultado, que no siempre es el mejor (p. ej. "Gran Via 1, Madrid" → "Avenida de la Gran Vía del
+Este 1"). La calculadora solo enseña los km y el precio, no la dirección que ha entendido
+(propuesta pendiente en `docs/current_state.md`).
+
 ## Preparación del despliegue en Render (2026-09-24)
 
 Día del despliegue: revisión previa, subida a GitHub y todo lo necesario para desplegar en Render.

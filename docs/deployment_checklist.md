@@ -164,6 +164,12 @@ Tu ordenador                          GitHub (main)               Render
   disco no está disponible durante la compilación ni durante el `preDeployCommand`.
 - **Límite de subida**: la API rechaza peticiones de más de 15 MB (`backend/app/middleware.py`) y
   archivos de más de 10 MB (`backend/app/storage.py`).
+- **Servicios de mapas gratuitos desde Render** (Photon, Nominatim, OSRM): todas las peticiones
+  llevan un User-Agent propio (`frontend/app/lib/httpRetry.ts`); con el genérico de Node, Photon
+  las limitaba a ratos. Nominatim responde 429 a Render (IPs de salida compartidas con otros
+  clientes), así que Photon es el proveedor principal en todo y Nominatim solo la reserva. Para
+  probar un servicio externo desde el propio servidor: Dashboard → `gruassanfer-web` → Shell, y
+  `curl -s -o /dev/null -w '%{http_code}' "<url>"`.
 - **Base de datos sin acceso público**: `ipAllowList: []` en `render.yaml`. Para conectarse desde
   fuera (p. ej. con pgAdmin) hay que añadir antes la IP propia en Dashboard → `gruassanfer-db` →
   Info → Networking.

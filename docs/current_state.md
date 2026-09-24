@@ -445,6 +445,10 @@ Detalle en `docs/seo.md` → "Checklist del lanzamiento".
       primero por la recogida; hoy navega directamente a la entrega.
 - [x] Desactivar en producción la documentación pública de la API (`/docs` de FastAPI)
       (2026-09-24, `ENABLE_API_DOCS=false` en `render.yaml`).
+- [ ] Calculadora de presupuestos: mostrar qué direcciones ha entendido (hoy solo km y precio).
+      Con texto libre, el primer resultado de Photon no siempre es el correcto (p. ej. "Gran Via 1,
+      Madrid" → "Avenida de la Gran Vía del Este 1"); `/api/route-distance` ya devuelve
+      `originLabel`/`destinationLabel`. Visto el 2026-09-24.
 - [ ] Numeración de facturas: el año sale de la hora UTC (`create_invoice` en
       `backend/app/crud.py`), así que una factura emitida entre las 00:00 y la 01:00 del 1 de
       enero (hora española) llevaría número del año anterior. Visto el 2026-09-24; sin corregir.
@@ -948,6 +952,14 @@ migraciones automáticas antes de cada despliegue y disco persistente para las f
 propuestas aprobadas: sin `/docs` de la API en producción y el manifest de la PWA solo en
 `/admin`. La política de privacidad ya nombra a Render. Revisado sin problemas: zona horaria (todo
 se guarda con zona y se muestra en el navegador) y binarios de Linux en `package-lock.json`.
+
+Tras el primer despliegue (web y API funcionando en `gruassanfer-web.onrender.com` y
+`gruassanfer-api.onrender.com`), la verificación encontró dos funciones de mapas que fallaban solo
+desde Render: "Mi ubicación" (Photon limitaba el User-Agent genérico de Node) y la calculadora con
+texto libre (Nominatim responde 429 a las IPs compartidas de Render). Arreglado con un User-Agent
+propio en todas las peticiones de mapas y Photon como proveedor principal también en la
+calculadora. Además, si no se encuentra la calle, "Mi ubicación" rellena las coordenadas GPS en vez
+de descartarlas. Detalle en `docs/CHANGELOG.md`.
 
 ---
 
