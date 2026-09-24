@@ -1,20 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchWithRetry } from "../../lib/httpRetry";
 import { geocodeOne, GeoSuggestion } from "../../lib/nominatim";
+import { buildLabel, PhotonFeature, searchPhoton } from "../../lib/photon";
 
 // Servicio público gratuito de OSRM, sin API key (mismo enfoque que GoogleMapEmbed).
 const OSRM_URL = "https://router.project-osrm.org/route/v1/driving";
 
 // El cliente puede mandar ya lat/lon (dirección elegida en el autocompletado) o solo texto
-// (el usuario escribió sin seleccionar ninguna sugerencia). Geocodificar el texto libre usa
-// Nominatim (lib/nominatim.ts) — solo se llama una vez por envío de formulario, no por tecla, así
-// que no incumple su política de uso (esa la respeta el autocompletado con Photon, ver
-// app/api/address-suggestions/route.ts).
+// (el usuario escribió sin seleccionar ninguna sugerencia).
 type AddressInput = {
   label: string;
   lat?: number;
   lon?: number;
 };
+
+// Texto libre: se busca con Photon, el mismo proveedor que el autocompletado, y Nominatim queda de
+// reserva. Antes era al revés, pero desde Render Nominatim responde casi siempre 429: las IPs de
+// salida de Render son compartidas con otros clientes, que agotan su cupo gratuito (ver
+// docs/CHANGELOG.md, 2026-09-24).
+async function geocodeText(text: string): Promise<GeoSuggestion | null> {
+  const features = await searchPhoton(text).catch((): PhotonFeature[] => []);
+  const firstMatch = features[0];
+  if (firstMatch) {
+    const [lon, lat] = firstMatch.geometry.coordinates;
+    return { lat, lon, label: buildLabel(firstMatch) || text };
+  }
+  return geocodeOne(text);
+}
 
 async function resolvePoint(input: AddressInput | undefined): Promise<GeoSuggestion | null> {
   if (!input?.label?.trim()) {
@@ -23,7 +35,7 @@ async function resolvePoint(input: AddressInput | undefined): Promise<GeoSuggest
   if (typeof input.lat === "number" && typeof input.lon === "number") {
     return { lat: input.lat, lon: input.lon, label: input.label };
   }
-  return geocodeOne(input.label);
+  return geocodeText(input.label);
 }
 
 const ROUTE_ERROR = "No se pudo calcular la ruta entre esas direcciones.";
@@ -44,8 +56,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Secuencial (no en paralelo) para respetar el límite de uso de Nominatim
-  // cuando toca geocodificar texto libre.
+  // Secuencial (no en paralelo): con texto libre puede tocar recurrir a Nominatim, que admite como
+  // máximo una petición por segundo.
   const originPoint = await resolvePoint(origin);
   const destinationPoint = await resolvePoint(destination);
 

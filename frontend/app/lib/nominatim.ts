@@ -1,7 +1,6 @@
 import { fetchWithRetry } from './httpRetry';
 
-// Nominatim exige un User-Agent identificable para permitir el uso de su API pública.
-const USER_AGENT = 'GruasSanferWeb/1.0 (gruassanfer@gmail.com)';
+// Nominatim exige un User-Agent identificable: lo añade fetchWithRetry (lib/httpRetry.ts).
 const NOMINATIM_SEARCH_URL = 'https://nominatim.openstreetmap.org/search';
 
 // España peninsular + Baleares: sesgo suave (prioriza, no descarta) — la empresa también hace
@@ -28,7 +27,7 @@ async function searchNominatim(query: string, limit: number): Promise<NominatimR
   const url =
     `${NOMINATIM_SEARCH_URL}?format=json&addressdetails=1&limit=${limit}&q=${encodeURIComponent(query)}` +
     `&viewbox=${SPAIN_VIEWBOX}&bounded=0&accept-language=es`;
-  const response = await fetchWithRetry(url, { headers: { 'User-Agent': USER_AGENT } });
+  const response = await fetchWithRetry(url);
   return response.json();
 }
 
@@ -47,8 +46,8 @@ function buildLabel(result: NominatimResult): string {
   return display_name;
 }
 
-// Geocodifica una única dirección de texto libre. Usado por /api/route-distance cuando el cliente
-// no pasó por el autocompletado (que ya da lat/lon) y solo escribió texto.
+// Geocodifica una única dirección de texto libre. Reserva de /api/route-distance cuando Photon no
+// encuentra (o no puede buscar) una dirección que el cliente escribió sin elegir sugerencia.
 export async function geocodeOne(address: string): Promise<GeoSuggestion | null> {
   const results = await searchNominatim(address, 1).catch(() => []);
   const match = results[0];
