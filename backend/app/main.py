@@ -5,7 +5,12 @@ from app.config import settings
 from app.middleware import MaxBodySizeMiddleware
 from app.routers import admin, contact, customers, drivers, invoices, reviews, services, stats, vehicles
 
-app = FastAPI(title="Grúas Sánfer API")
+# Sin la ruta del esquema OpenAPI, FastAPI tampoco publica /docs ni /redoc (ver
+# enable_api_docs en app/config.py).
+app = FastAPI(
+    title="Grúas Sánfer API",
+    openapi_url="/openapi.json" if settings.enable_api_docs else None,
+)
 
 app.add_middleware(
     CORSMiddleware,

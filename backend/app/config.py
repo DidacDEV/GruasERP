@@ -1,5 +1,6 @@
 import logging
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 logger = logging.getLogger("uvicorn.error")
@@ -22,6 +23,23 @@ class Settings(BaseSettings):
     vapid_public_key: str | None = None
     vapid_private_key: str | None = None
     vapid_subject: str | None = None
+
+    # Documentación interactiva de la API (/docs, /redoc y /openapi.json). Útil en local; en
+    # producción se desactiva (ENABLE_API_DOCS=false en render.yaml) para no publicar el mapa
+    # completo de endpoints.
+    enable_api_docs: bool = True
+
+    @field_validator("database_url")
+    @classmethod
+    def use_psycopg_driver(cls, url: str) -> str:
+        """Render da la URL de la base de datos como "postgresql://..." (y otros hostings como
+        "postgres://..."). Con ese prefijo, SQLAlchemy busca el driver psycopg2, que no está
+        instalado: este proyecto usa psycopg 3 (requirements.txt). Añadir aquí el driver correcto
+        permite usar la URL del hosting tal cual, sin editarla a mano."""
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg://" + url.removeprefix(prefix)
+        return url
 
     @property
     def cors_origins_list(self) -> list[str]:

@@ -76,7 +76,7 @@ net start postgresql-x64-18
 
 ```
 app/
-  main.py        # instancia de FastAPI, CORS, routers, montaje de /uploads
+  main.py        # instancia de FastAPI, CORS y routers
   config.py       # configuración (lee .env)
   database.py      # motor de SQLAlchemy, sesión, Base
   models.py         # tablas: ContactMessage, Review + ERP (Customer, Vehicle, Driver, Service, Document, Invoice)
@@ -96,12 +96,21 @@ app/
     stats.py                         # /admin/stats
 alembic/              # migraciones de base de datos
 uploads/               # archivos subidos (no versionado en git)
+generate_vapid_keys.py # genera un par de claves VAPID para las notificaciones push
 ```
 
 Todos los endpoints de `/admin/*` requieren `Authorization: Basic` con `ADMIN_USERNAME`/
 `ADMIN_PASSWORD` — es el único login de todo el sistema (no hay una cuenta separada para
 conductores: ver `docs/decisions.md`, "Panel único"). Documentación interactiva completa de todos
-los endpoints en `/docs`.
+los endpoints en `/docs` (solo en local: en producción está desactivada con
+`ENABLE_API_DOCS=false`).
+
+## Producción (Render)
+
+En Render el backend no se arranca con `--reload`: usa el `startCommand` de `render.yaml` (un solo
+proceso de uvicorn, con `--proxy-headers --forwarded-allow-ips='*'` para que el antispam vea la
+IP real del visitante). Las migraciones (`alembic upgrade head`) se aplican solas antes de cada
+despliegue, y `uploads/` es un disco persistente. Guía completa: `docs/deployment_checklist.md`.
 
 ## Moderación de reseñas y formularios
 
