@@ -5,6 +5,8 @@ import AdminContent from "./AdminContent";
 export const metadata: Metadata = {
   title: "Panel de administración",
   robots: { index: false, follow: false },
+  // Solo el panel enlaza el manifest de la PWA (ver app/admin/manifest.webmanifest/route.ts).
+  manifest: "/admin/manifest.webmanifest",
 };
 
 export default function Admin() {
