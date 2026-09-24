@@ -41,6 +41,8 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
+  // true cuando "Mi ubicación" no encontró el nombre de la calle y el campo lleva coordenadas GPS.
+  const [isShowingCoordinates, setIsShowingCoordinates] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -104,12 +106,14 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
 
   const handleInputChange = (text: string) => {
     onChange({ label: text });
+    setIsShowingCoordinates(false);
     setIsOpen(true);
     fetchSuggestions(text);
   };
 
   const selectSuggestion = (suggestion: Suggestion) => {
     onChange(suggestion);
+    setIsShowingCoordinates(false);
     setSuggestions([]);
     setIsOpen(false);
   };
@@ -131,10 +135,20 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
     }
   };
 
+  // Si no se encuentra el nombre de la calle, el campo se rellena con las coordenadas GPS en vez de
+  // descartarlas: para quien se ha quedado tirado en la carretera, lo importante es su posición
+  // exacta, y Google Maps (el enlace "Ver ruta" del panel) entiende "41.70940, 0.90860" igual que
+  // una dirección.
+  const fillWithCoordinates = (latitude: number, longitude: number) => {
+    onChange({ label: `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`, lat: latitude, lon: longitude });
+    setIsShowingCoordinates(true);
+  };
+
   // Botón "Mi ubicación": geolocaliza en el navegador y convierte las coordenadas en una
   // dirección legible vía /api/reverse-geocode (mismo proveedor que las sugerencias de texto).
   const useMyLocation = () => {
     setLocationError(null);
+    setIsShowingCoordinates(false);
 
     if (!('geolocation' in navigator)) {
       setLocationError('Este navegador no admite geolocalización.');
@@ -144,20 +158,20 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
     setIsLocating(true);
     navigator.geolocation.getCurrentPosition(
       async (position) => {
+        const { latitude, longitude } = position.coords;
         try {
-          const { latitude, longitude } = position.coords;
           const res = await fetch(`/api/reverse-geocode?lat=${latitude}&lon=${longitude}`);
           const data = await res.json();
-          if (!res.ok || !data.label) {
-            setLocationError('No se pudo determinar la dirección de tu ubicación.');
-            return;
+          if (res.ok && data.label) {
+            onChange({ label: data.label, lat: data.lat, lon: data.lon });
+          } else {
+            fillWithCoordinates(latitude, longitude);
           }
-          onChange({ label: data.label, lat: data.lat, lon: data.lon });
+        } catch {
+          fillWithCoordinates(latitude, longitude);
+        } finally {
           setSuggestions([]);
           setIsOpen(false);
-        } catch {
-          setLocationError('No se pudo obtener la dirección de tu ubicación.');
-        } finally {
           setIsLocating(false);
         }
       },
@@ -204,6 +218,12 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
         </button>
       </div>
       {locationError && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{locationError}</p>}
+      {isShowingCoordinates && (
+        <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
+          No se ha encontrado el nombre de la calle; se han puesto las coordenadas GPS, que sirven igual
+          para llegar.
+        </p>
+      )}
       {maxLength && (
         <p className="mt-1 text-xs text-gray-400 dark:text-gray-500 text-right">
           {value.label.length}/{maxLength}
