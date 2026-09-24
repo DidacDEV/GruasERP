@@ -143,9 +143,10 @@ export default function PrivacyPolicy() {
               </li>
               <li>A las administraciones públicas, como la Agencia Tributaria, cuando lo exija la ley.</li>
               <li>
-                A los proveedores que nos prestan servicios técnicos, como el alojamiento de la web y de
-                la base de datos, que actúan como encargados del tratamiento y siguen nuestras
-                instrucciones.
+                A los proveedores que nos prestan servicios técnicos, que actúan como encargados del
+                tratamiento y siguen nuestras instrucciones: Render (Render Services, Inc.), que aloja
+                la web, el servidor y la base de datos en su centro de datos de Fráncfort (Alemania,
+                Unión Europea).
               </li>
               <li>
                 A servicios de mapas basados en OpenStreetMap (Photon, de Komoot; Nominatim, de la
@@ -154,10 +155,13 @@ export default function PrivacyPolicy() {
               </li>
             </ul>
             <p className="mt-4">
-              Si algún proveedor tratara datos fuera del Espacio Económico Europeo, lo hará con las
-              garantías que exige el RGPD, como una decisión de adecuación de la Comisión Europea o
-              cláusulas contractuales tipo. Si nos escribes por WhatsApp, tus mensajes se rigen además
-              por las condiciones y la política de privacidad de WhatsApp.
+              Render es una empresa de Estados Unidos. Si llegara a tratar datos desde fuera del
+              Espacio Económico Europeo (por ejemplo, para resolver una incidencia técnica), lo hará con
+              las garantías que exige el RGPD: está adherida al Marco de Privacidad de Datos UE-EE. UU.,
+              reconocido por la Comisión Europea, y aplica cláusulas contractuales tipo. Lo mismo vale
+              para cualquier otro proveedor que tratara datos fuera del Espacio Económico Europeo. Si
+              nos escribes por WhatsApp, tus mensajes se rigen además por las condiciones y la política
+              de privacidad de WhatsApp.
             </p>
           </section>
 
