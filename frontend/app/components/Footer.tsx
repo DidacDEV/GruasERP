@@ -11,12 +11,14 @@ const Footer = () => {
           {/* Logo y descripción */}
           <div className="space-y-4">
             <div className="flex items-center space-x-3">
+              {/* El logo es negro y no se vería sobre el fondo oscuro del pie: brightness-0 invert
+                  lo pinta de blanco, como en la portada (Hero.tsx). */}
               <Image
                 src="/images/Logo.png"
                 alt="Logo Grúas Sánfer"
                 width={40}
                 height={40}
-                className="h-12 w-12"
+                className="h-12 w-12 brightness-0 invert"
               />
               <div>
                 <h3 className="font-display text-xl font-bold text-white">{company.name}</h3>

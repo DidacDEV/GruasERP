@@ -106,9 +106,6 @@ Numeradas para poder contestar "sí a la 1, 3 y 7".
 12. **"Confirmar por WhatsApp" de la calculadora con el mensaje ya escrito** (recogida, entrega, km
     y precio), como ya hace el aviso de "dirección no encontrada". Así Jorge recibe los datos sin
     que el cliente tenga que repetirlos. Nueva, 2026-09-25.
-13. **Logo visible en el pie de página.** El logo es negro y casi no se ve sobre el fondo oscuro
-    del pie. Mostrarlo en blanco, como ya hace la portada (`brightness-0 invert` en `Hero.tsx`):
-    una clase más en `Footer.tsx`. Nueva, 2026-09-25.
 
 ## 5. Contenido y decisiones de Jorge
 

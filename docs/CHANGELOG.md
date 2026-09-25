@@ -1,5 +1,15 @@
 # Changelog
 
+## Logo en blanco en el pie de página (2026-09-25)
+
+El logo es negro y el pie de página, oscuro, así que casi no se veía (propuesta 13 del backlog,
+aprobada el mismo día). `Footer.tsx` lo pinta ahora de blanco con `brightness-0 invert`, igual que
+la portada (`Hero.tsx`). El resto de sitios donde aparece (barra de navegación, páginas de error y
+404, factura) tienen fondo claro y no cambian.
+
+Verificado: `npm run lint` y `npm run build` sin avisos, y en el navegador (Playwright, con
+`next start`) en escritorio y móvil (390 px), sin errores de consola.
+
 ## Favicon propio: el logo en la pestaña y en Google (2026-09-25)
 
 La pestaña del navegador enseñaba el icono de Vercel (un triángulo blanco en un círculo negro): era
@@ -18,8 +28,8 @@ nueva). Cuando lo coja, ya será el logo y no el de Vercel.
 - Google cambia el icono de sus resultados cuando vuelve a rastrear la portada, y puede tardar de
   días a semanas. Para acelerarlo, solicitar la indexación de la portada en Search Console
   (`docs/backlog.md`, sección 2).
-- Visto de paso: el logo negro casi no se ve sobre el fondo oscuro del pie de página (propuesta 13
-  del backlog).
+- Visto de paso: el logo negro casi no se ve sobre el fondo oscuro del pie de página (arreglado en
+  la entrada de arriba).
 
 Verificado: `npm run lint` y `npm run build` sin avisos; con `next start`, todas las páginas
 enlazan el favicon nuevo y `/favicon.ico` sirve exactamente ese archivo; Chrome (Playwright) lo
