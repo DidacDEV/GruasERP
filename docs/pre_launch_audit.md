@@ -1,5 +1,9 @@
 # Auditoría pre-lanzamiento (2026-08-27)
 
+> **Documento histórico: la auditoría ya está resuelta** (estado punto por punto al final). Se
+> conserva porque el código cita sus puntos (🔴 #1, 🟡 #3...) para explicar por qué existe. Lo único
+> que sigue pendiente, el IVA de la factura, está en `docs/backlog.md`.
+
 Repaso general de toda la web (frontend público, backend, panel `/admin`) hecho antes del
 despliegue a producción. Es una revisión de solo lectura — nada de lo listado aquí se ha
 corregido todavía. Sirve como checklist para decidir qué se aborda antes de lanzar y qué se deja
@@ -123,4 +127,4 @@ propietario) sigue siendo una tarea humana, no de código.
 - **🟡 #2** (`backend/uploads/` sin disco persistente ni copias): resuelto en la configuración.
   Disco persistente de 5 GB con copia diaria guardada 7 días; la base de datos se puede recuperar
   hasta 3 días atrás y se descarga una copia al mes (sección 2 del checklist).
-- **🟡 #6** (IVA en la factura): sigue pendiente.
+- **🟡 #6** (IVA en la factura): sigue pendiente (`docs/backlog.md`, secciones 1 y 6).

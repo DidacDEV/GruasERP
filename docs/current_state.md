@@ -1,8 +1,8 @@
 # Current State Documentation
 
-> **Todo lo pendiente está en la sección "What's Left" (actualizada 2026-09-25).** Desplegado en
-> Render (`render.yaml`) y con dominio propio, `https://gruassanfer.es` (2026-09-25); guía y forma
-> de publicar cambios en `docs/deployment_checklist.md`.
+> **Todo lo pendiente está en `docs/backlog.md`.** Desplegado en Render (`render.yaml`) y con
+> dominio propio, `https://gruassanfer.es` (2026-09-25); guía y forma de publicar cambios en
+> `docs/deployment_checklist.md`.
 
 ## Overview
 This document summarizes the work completed on the GruasERP project. The project includes a corporate website (frontend) with plans for an internal ERP, backend API, PostgreSQL database, and future mobile features. The current focus has been on completing the corporate website with proper Next.js App Router architecture, SEO optimization, and responsive design.
@@ -13,7 +13,7 @@ This document summarizes the work completed on the GruasERP project. The project
   Contact, Presupuestos, Privacy Policy, Terms & Conditions), populated with the real company data
   from `docs/company_information.md`, with working forms, SEO metadata, and a working quote
   calculator. Remaining work here is incremental polish (real photos, insurer names, real customer
-  reviews), not new pages or structure — see "What's Left" below.
+  reviews), not new pages or structure — see `docs/backlog.md`.
 - **Backend: FastAPI + PostgreSQL, now covering both the website and the ERP core.** Originally
   scoped to just what the public site collects (contact messages, reviews); as of 2026-08-04 it
   also implements the Phase 2 ERP entities (customers, vehicles, drivers, services, documents,
@@ -52,10 +52,8 @@ This document summarizes the work completed on the GruasERP project. The project
 - **What's complete:** corporate website, backend + database for website data, ERP core (Phase 2),
   driver workflow consolidated into `/admin` (Phase 3), SEO basics, real company content
   integration.
-- **What's left (in priority order, per `docs/roadmap.md`):** refinement of Phase 2/3 (PDF
-  invoices, richer document handling), and offline support to finish Phase 4 (installability and
-  push notifications are already done, see below). No native mobile app will be built — see
-  `docs/decisions.md` ("Mobile Access").
+- **What's left:** see `docs/backlog.md`, the single list of pending work. No native mobile app
+  will be built — see `docs/decisions.md` ("Mobile Access").
 
 ## Technology Stack Implemented
 
@@ -377,137 +375,6 @@ real business). This was replaced with the real data supplied by the owner in `d
 Real photos of the truck/founder, official logo colors, and insurance company names are still pending
 the owner ("Pendiente de confirmar" in `docs/company_information.md`) — placeholders remain clearly
 marked until that content is provided.
-
-## What's Left — todo lo pendiente (actualizado 2026-09-25)
-
-Lista única y ordenada de lo que falta. El despliegue se hace en Render siguiendo
-`docs/deployment_checklist.md`. Las fases del proyecto siguen en `docs/roadmap.md`.
-
-### 1. Antes de desplegar (tareas humanas)
-- [x] Dominio `gruassanfer.es` comprado en IONOS (2026-09-25).
-- [x] Elegir hosting: Render para todo, en Fráncfort (2026-09-24, ver `docs/decisions.md`).
-- [x] Commit de los cambios del 2026-09-23 (hecho ese día en `main`, sin push).
-- [x] **Subir `main` a GitHub** (2026-09-24, `git push --force-with-lease`). Antes se comprobó
-      commit a commit que los 26 commits de GitHub tenían el mismo contenido que sus equivalentes
-      locales salvo `node_modules/`. GitHub ya no tiene `node_modules/` en el historial. La rama
-      local `backup-antes-de-reescribir-historial` (historial antiguo, no subida) se puede borrar
-      cuando se quiera. **No hacer nunca `git pull`/merge de una copia antigua del repo**.
-- [ ] Que el propietario lea los textos de las 5 páginas de servicio (`services` en
-      `frontend/app/lib/company.ts`).
-- [ ] Que una gestoría o un abogado revise `/aviso-legal` y `/politica-de-privacidad` (que ya
-      nombra a Render como proveedor).
-
-### 2. Despliegue (Render)
-Pasos, variables y verificación en `docs/deployment_checklist.md`.
-- [x] Preparado en el código (2026-09-24): `render.yaml` con base de datos, backend con disco
-      persistente de 5 GB y migraciones automáticas, y web; `DATABASE_URL` de Render aceptada tal
-      cual; uvicorn con `--proxy-headers --forwarded-allow-ips='*'`; `/docs` desactivado;
-      política de privacidad con Render. HTTPS, copias diarias del disco y recuperación de la base
-      de datos (3 días) vienen incluidas en Render.
-- [x] Cuenta de Render y Blueprint creados (2026-09-24). Web en
-      `https://gruassanfer-web.onrender.com`, API en `https://gruassanfer-api.onrender.com`.
-- [x] Verificación técnica desde fuera (2026-09-24): `/health`, `/docs` cerrado (404), base de
-      datos con migraciones, `/admin` exige login, CORS correcto, las páginas públicas, las
-      redirecciones antiguas, `robots.txt`/`sitemap.xml`, el manifest solo en `/admin`, la clave
-      VAPID pública correcta en la web y la portada sin aviso amarillo ni errores de consola.
-      "Mi ubicación" (10/10) y la calculadora eligiendo sugerencia funcionan en Render.
-- [x] **Direcciones con tilde en la calculadora: falsa alarma** (cerrado el 2026-09-25). El
-      2026-09-24, `POST /api/route-distance` con destino `"Tàrrega"` devolvía
-      `"Rruga Pjetër Budi, Tiranë"` (Albania, 2427,8 km). La causa era la herramienta de prueba, no
-      la web: en Windows, curl (desde Git Bash o PowerShell) e `Invoke-RestMethod` envían la "à"
-      escrita en la línea de comandos como un solo byte (`E0`, Latin-1) en vez de UTF-8
-      (`C3 A0`). El servidor lo lee como el carácter de sustitución (`�`) y Photon, al buscar
-      "T�rrega", devuelve "Rruga". El autocompletado sí funcionaba porque en su URL se escribió
-      `%C3%A0` a mano. Comprobado el 2026-09-25 en producción: con los bytes `E0` sale el mismo
-      resultado de Albania; con UTF-8, Tàrrega (30,6 km), Bellvís, Alcarràs y Castellserà salen
-      bien; y en el navegador real (escribiendo "Tàrrega" sin elegir sugerencia) sale 30,6 km y
-      27,54 €. Los navegadores siempre envían UTF-8, así que ningún cliente estaba afectado y no
-      hubo que tocar el código. Cómo probar bien la API desde Windows: sección 8 del checklist.
-- [ ] Pruebas funcionales del usuario en producción (sección 5 del checklist), sin hacer todavía,
-      **siempre en `https://gruassanfer.es`**, no en `onrender.com`: la app instalada, las
-      notificaciones y la contraseña guardada van ligadas a la dirección, y habría que repetirlas.
-      Entrar en `/admin` con las credenciales nuevas; dar de alta a Jorge en Conductores (sin
-      conductor activo no hay asignación automática); instalar `/admin` en su móvil y activar las
-      notificaciones; enviar un formulario real de `/contacto` y comprobar que llega la
-      notificación y el mensaje; subir una foto a un servicio de prueba, reiniciar el backend
-      (Manual Deploy → Restart service) y comprobar que la foto sigue; borrar después los datos de
-      prueba.
-- [ ] Borrar `C:\Users\didac\Desktop\claves-vapid-produccion.txt` (claves VAPID de producción,
-      fuera del repo) cuando se confirme que están bien en Render. La pública ya se comprobó en la
-      web; la privada se valida con la prueba de notificaciones.
-- [ ] Menor: al campo de contraseña de `/admin` le falta `autocomplete="current-password"` (aviso
-      de Chrome); sin él, el móvil puede no ofrecer guardar la contraseña.
-- [x] Dominio conectado (2026-09-25, sección 6 del checklist): DNS en IONOS (A `@` →
-      `216.24.57.1`, sin AAAA, CNAME `www` → `gruassanfer-web.onrender.com`), certificado HTTPS
-      de Render y `CORS_ORIGINS` con el dominio. Comprobado desde fuera: `http` y `www` redirigen
-      a `https://gruassanfer.es`; las 12 URLs del sitemap responden 200 con su canónica en el
-      dominio; las URLs antiguas redirigen con 308; `robots.txt` y `sitemap.xml` usan el dominio;
-      el manifest solo aparece en `/admin`; no sale el aviso amarillo; y la API acepta el dominio
-      en CORS y rechaza otros orígenes.
-- [ ] Descargar una copia de la base de datos una vez al mes (sección 2 del checklist).
-
-### 3. Justo después de desplegar: SEO fuera de la web (lo que más pesa para salir primero)
-Detalle en `docs/seo.md` → "Checklist del lanzamiento". Ya se puede empezar: el dominio funciona
-desde el 2026-09-25.
-- [ ] Perfil de Empresa de Google (ficha de Google Maps) creado y verificado.
-- [ ] Google Search Console y Bing Webmaster Tools, enviando `/sitemap.xml`.
-- [ ] Validar los datos estructurados en https://search.google.com/test/rich-results.
-- [ ] Pedir reseñas en Google a cada cliente.
-- [ ] Mismos nombre, dirección y teléfono en Apple Maps, Bing Places, Páginas Amarillas, etc.
-- [ ] Cuando existan la ficha de Google y las redes sociales, añadirlas como `sameAs` en
-      `frontend/app/components/StructuredData.tsx`.
-
-### 4. Propuestas pendientes de aprobación (repaso del 2026-09-23)
-- [ ] Poblaciones cercanas y preguntas frecuentes en la portada (falta la lista de poblaciones del
-      propietario; no inventarla).
-- [ ] Versión en catalán de la web.
-- [ ] Vídeo del hero más ligero (hoy 14 MB) con imagen de portada, y quitar la animación de entrada
-      del hero (el texto aparece, desaparece y vuelve a aparecer al cargar). En Render, además,
-      cada visita a la portada gasta 14 MB de los 5 GB/mes de tráfico incluidos.
-- [ ] Portada con caché (ISR) en vez de generarse en cada visita por las reseñas.
-- [x] Manifest de la PWA solo en `/admin` (2026-09-24): antes un cliente con Android podía
-      instalar "Grúas Sánfer - Panel" desde la web pública.
-- [ ] `/sobre-nosotros`: ocultar "Visor 3D en construcción" y las fotos "próximamente" hasta tener
-      el contenido.
-- [ ] Formulario de reseñas → botón "Déjanos tu reseña en Google" cuando exista la ficha.
-- [ ] Mapa de Google Maps que solo se cargue al pulsarlo (evita sus cookies sin consentimiento).
-- [ ] Borrar o sacar de `public/` los archivos pesados sin uso: 3 modelos `.glb` (70 MB), la imagen
-      de Gemini (`.jfif`) y `media/00000.mp4`.
-- [ ] "Ver ruta" en *Mis servicios* (`MyServicesSection.tsx`, `ServiceExpediente.tsx`): pasar
-      primero por la recogida; hoy navega directamente a la entrega.
-- [x] Desactivar en producción la documentación pública de la API (`/docs` de FastAPI)
-      (2026-09-24, `ENABLE_API_DOCS=false` en `render.yaml`).
-- [x] Calculadora de presupuestos: enseña qué direcciones ha entendido (2026-09-25). Antes solo
-      mostraba los km y el precio, y con texto libre el primer resultado de Photon no siempre es el
-      correcto (p. ej. "Gran Via 1, Madrid" → "Avenida de la Gran Vía del Este 1").
-- [ ] Numeración de facturas: el año sale de la hora UTC (`create_invoice` en
-      `backend/app/crud.py`), así que una factura emitida entre las 00:00 y la 01:00 del 1 de
-      enero (hora española) llevaría número del año anterior. Visto el 2026-09-24; sin corregir.
-- [ ] Fotos de la grúa: usar fotos reales sin retocar (las dos actuales muestran matrículas
-      distintas, 5241/6241 FRC) y difuminar la matrícula del coche del cliente que se ve encima.
-
-### 5. Contenido pendiente del propietario
-- [ ] Fotos reales del fundador, la plataforma y la cuchara (hoy se muestra `ImagePlaceholder.tsx`).
-- [ ] Nombres de las aseguradoras (`docs/company_information.md`, "Pendiente de confirmar").
-- [ ] Precio por km definitivo de la calculadora: `pricing.transportPricePerKm` en
-      `frontend/app/lib/company.ts` (hoy 0,90 €/km, provisional).
-- [ ] Modelos 3D `.glb` definitivos para el visor de `/sobre-nosotros`.
-- [ ] Crear la propiedad de GA4 y poner `NEXT_PUBLIC_GA_MEASUREMENT_ID` (opcional; sin ella no hay
-      analítica ni aviso de cookies).
-- [ ] Reseñas reales de clientes.
-
-### 6. ERP (roadmap, sin fecha)
-- [ ] Soporte offline de la PWA (lo que falta de la Fase 4).
-- [ ] Tabla de gastos (`expenses`).
-- [ ] Pestaña de datos fiscales del cliente, desglose de IVA en la factura y anulación de facturas
-      en vez de borrado (`docs/pre_launch_audit.md`, 🟡 #6).
-- [ ] Cobro con datáfono (hoy `payment_method` se anota a mano).
-- [ ] Manejo más completo de fotos y documentos, si el actual se queda corto.
-
-### Continuo
-Pulido visual, SEO, accesibilidad y rendimiento se hacen dentro de cada fase, no como hito aparte.
-Documentar cada cambio con una entrada fechada en este archivo y en `docs/CHANGELOG.md`.
-`docs/business.md` todavía lista servicios genéricos: actualizarlo con los reales cuando se toque.
 
 ## Presupuestos Page and Coverage Map Simplification (2026-08-03)
 
@@ -985,12 +852,15 @@ propuestas aprobadas: sin `/docs` de la API en producción y el manifest de la P
 se guarda con zona y se muestra en el navegador) y binarios de Linux en `package-lock.json`.
 
 Tras el primer despliegue (web y API funcionando en `gruassanfer-web.onrender.com` y
-`gruassanfer-api.onrender.com`), la verificación encontró dos funciones de mapas que fallaban solo
-desde Render: "Mi ubicación" (Photon limitaba el User-Agent genérico de Node) y la calculadora con
-texto libre (Nominatim responde 429 a las IPs compartidas de Render). Arreglado con un User-Agent
-propio en todas las peticiones de mapas y Photon como proveedor principal también en la
-calculadora. Además, si no se encuentra la calle, "Mi ubicación" rellena las coordenadas GPS en vez
-de descartarlas. Detalle en `docs/CHANGELOG.md`.
+`gruassanfer-api.onrender.com`), se verificó desde fuera: `/health`, `/docs` cerrado (404), la base
+de datos con las migraciones, que `/admin` exige login, CORS, las páginas públicas y las
+redirecciones antiguas, `robots.txt`/`sitemap.xml`, el manifest solo en `/admin`, la clave VAPID
+pública en la web y la portada sin aviso amarillo ni errores de consola. Esa verificación encontró
+dos funciones de mapas que fallaban solo desde Render: "Mi ubicación" (Photon limitaba el
+User-Agent genérico de Node) y la calculadora con texto libre (Nominatim responde 429 a las IPs
+compartidas de Render). Arreglado con un User-Agent propio en todas las peticiones de mapas y Photon
+como proveedor principal también en la calculadora. Además, si no se encuentra la calle, "Mi
+ubicación" rellena las coordenadas GPS en vez de descartarlas. Detalle en `docs/CHANGELOG.md`.
 
 ## Dominio propio: `gruassanfer.es` (2026-09-25)
 
@@ -1002,18 +872,32 @@ dominio. No hizo falta tocar el código: `company.domain` ya era `https://gruass
 
 ## Tildes en la calculadora: falsa alarma (2026-09-25)
 
-El fallo abierto del 2026-09-24 ("Tàrrega" → Albania) no era de la web: curl e
-`Invoke-RestMethod` en Windows envían las tildes en Latin-1, no en UTF-8. Se reprodujo a propósito
-y se comprobó que el navegador real y los clientes que envían UTF-8 funcionan. No hubo cambios de
-código. Detalle en "What's Left" §2; cómo probar bien la API, en `docs/deployment_checklist.md`
-(sección 8).
+El 2026-09-24, `POST /api/route-distance` con destino `"Tàrrega"` devolvía
+`"Rruga Pjetër Budi, Tiranë"` (Albania, 2427,8 km) y quedó anotado como fallo abierto en
+producción. La causa era la herramienta de prueba, no la web: en Windows, curl (desde Git Bash o
+PowerShell) e `Invoke-RestMethod` envían la "à" escrita en la línea de comandos como un solo byte
+(`E0`, Latin-1) en vez de UTF-8 (`C3 A0`). El servidor lo lee como el carácter de sustitución (`�`)
+y Photon, al buscar "T�rrega", devuelve "Rruga". El autocompletado sí funcionaba porque en su URL
+se escribió `%C3%A0` a mano.
+
+Comprobado el 2026-09-25 en producción: con los bytes `E0` sale el mismo resultado de Albania; con
+UTF-8, Tàrrega (30,6 km), Bellvís, Alcarràs y Castellserà salen bien; y en el navegador real
+(escribiendo "Tàrrega" sin elegir sugerencia) sale 30,6 km y 27,54 €. Los navegadores siempre
+envían UTF-8, así que ningún cliente estaba afectado y no hubo cambios de código. Cómo probar bien
+la API desde Windows: `docs/deployment_checklist.md` (sección 8).
 
 ## Calculadora: direcciones entendidas (2026-09-25)
 
 Ver `docs/CHANGELOG.md` (misma fecha). El resultado de `/presupuestos` enseña ahora la recogida y
 la entrega tal como las ha entendido la calculadora, con un consejo para corregirlas eligiendo una
-sugerencia. Así el cliente ve si la dirección está mal antes de fiarse del precio. Era la propuesta
-aprobada de "What's Left" §4.
+sugerencia. Así el cliente ve si la dirección está mal antes de fiarse del precio. Era una de las
+propuestas pendientes; se aprobó el 2026-09-25.
+
+## Lista única de pendientes (2026-09-25)
+
+Todo lo que falta pasa a `docs/backlog.md` (ver `docs/CHANGELOG.md`, misma fecha), en vez de estar
+repartido entre varios documentos. Se borraron las listas antiguas: la sección "What's Left" de este
+archivo, las propuestas de `docs/seo.md` y `docs/delivery_plan.txt`.
 
 ---
 

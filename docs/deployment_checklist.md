@@ -23,8 +23,8 @@ Hobby. Todo en la región de Fráncfort (UE).
   gratis se borra a los 30 días y no tiene copias; y una web gratis se apaga tras 15 min sin
   visitas (el siguiente visitante espera ~1 min).
 - **Tráfico**: el plan Hobby incluye 5 GB/mes de salida; a partir de ahí, 0,15 $/GB. Lo que más
-  gasta es el vídeo de la portada (14 MB por visita; ver la propuesta "vídeo del hero más ligero"
-  en `docs/current_state.md`). El consumo se ve en Dashboard → Billing.
+  gasta es el vídeo de la portada (14 MB por visita; ver la propuesta "vídeo de la portada más
+  ligero" en `docs/backlog.md`). El consumo se ve en Dashboard → Billing.
 - **Dominios propios**: el plan Hobby incluye 2 (`gruassanfer.es` y su `www`); cada uno extra,
   0,25 $/mes. La API se queda en `gruassanfer-api.onrender.com`: no necesita dominio propio.
 
@@ -166,7 +166,9 @@ Tu ordenador                          GitHub (main)               Render
   conectar nunca el backend local a la base de datos de producción, y no dejar datos inventados en
   producción después de una prueba.
 - **Documentación**: cada cambio, con su entrada en `docs/CHANGELOG.md` y `docs/current_state.md`,
-  como siempre.
+  como siempre. Lo que queda por hacer se apunta en `docs/backlog.md`.
+- **Nunca `git pull` ni merge desde una copia antigua del repo**: el historial se reescribió el
+  2026-08-28 para quitar `node_modules/`, y mezclarlo con una copia anterior lo volvería a meter.
 
 ## 8. Detalles técnicos que no hay que perder
 

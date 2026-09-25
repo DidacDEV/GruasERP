@@ -1,5 +1,32 @@
 # Changelog
 
+## Lista única de pendientes: docs/backlog.md (2026-09-25)
+
+Lo que faltaba por hacer estaba repartido entre `current_state.md` ("What's Left"), `seo.md`,
+`pre_launch_audit.md`, `roadmap.md` y notas sueltas en otros documentos. Ahora está todo en
+`docs/backlog.md`, ordenado por prioridad y con quién hace cada tarea (una persona o la IA). Las
+propuestas pendientes de decisión van numeradas para contestarlas con un sí o un no.
+
+- Se añadió lo que no estaba en ninguna lista:
+  - el formulario de presupuesto con marca, modelo, peso y longitud, pendiente de que Jorge lo pida;
+  - confirmar la situación fiscal de Jorge antes de emitir facturas reales;
+  - a nombre de quién está el dominio;
+  - los pasos de Search Console, Bing y la ficha de Google;
+  - la documentación desactualizada;
+  - el mantenimiento periódico (copias de la base de datos, consumo de Render, renovación del
+    dominio).
+- Se borran las listas antiguas para no confundirse:
+  - la sección "What's Left" de `current_state.md` (lo ya hecho se conserva en sus entradas
+    fechadas y en este changelog);
+  - las propuestas de `seo.md`;
+  - `delivery_plan.txt`, el plan de despliegue del 2026-09-20, ya sustituido por
+    `deployment_checklist.md`. Su única información que no estaba en otro sitio, la decisión de
+    dejar el login de `/admin` sin límite de intentos, pasa a `decisions.md`.
+- `pre_launch_audit.md` se conserva porque el código cita sus puntos, con un aviso de que es
+  histórico. Los demás documentos remiten al backlog.
+- La regla de no hacer nunca `git pull` ni merge desde una copia antigua del repo pasa a
+  `deployment_checklist.md` (sección 7), y `AI_GUIDE.md` indica a la IA dónde apuntar lo pendiente.
+
 ## Calculadora: enseña las direcciones que ha entendido (2026-09-25)
 
 La calculadora de `/presupuestos` solo mostraba los km y el precio. Cuando el cliente escribe una

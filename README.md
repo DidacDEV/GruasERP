@@ -137,7 +137,8 @@ GruasERP/
 
 ## Documentación relacionada
 
-- `docs/current_state.md` — qué está hecho y qué queda, con historial fechado.
+- `docs/backlog.md` — todo lo que falta, en una sola lista.
+- `docs/current_state.md` — qué está hecho, con historial fechado.
 - `docs/roadmap.md` — fases del proyecto (la web ya está en Fase 1 completada; el ERP que
   describe este README es la Fase 2 y el arranque de la Fase 3).
 - `docs/database.md` — detalle de cada tabla.

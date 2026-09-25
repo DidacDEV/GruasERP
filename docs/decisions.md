@@ -128,6 +128,26 @@ login should be reconsidered then — not built ahead of that need (`docs/projec
 
 ---
 
+## Login de /admin (2026-08-27)
+
+Selected
+
+HTTP Basic Auth with a single shared username and password (`ADMIN_USERNAME` / `ADMIN_PASSWORD`),
+with no limit on login attempts.
+
+Reason
+
+Reviewed during the pre-launch audit (2026-08-27; see `docs/pre_launch_audit.md`), and the owner
+decided to keep it as it is for now: only one person uses the panel (see "Panel único"), and this is
+acceptable at this scale. The protection that matters is a long, unique password that is not used
+anywhere else (`docs/deployment_checklist.md`, section 3).
+
+Status
+
+Current ("for now"). Revisit if more people need access to the panel.
+
+---
+
 ## Hosting (2026-09-24)
 
 Selected
@@ -137,9 +157,9 @@ region, on paid plans (~21.5 $/month), defined as code in `render.yaml` (a Rende
 
 Rejected alternatives
 
-- Vercel (web) + Railway (backend and database), the earlier recommendation in
-  `docs/delivery_plan.txt`: two providers, two accounts and two bills for a beginner to manage,
-  and Vercel's free plan does not allow commercial use.
+- Vercel (web) + Railway (backend and database), the earlier recommendation (2026-09-20): two
+  providers, two accounts and two bills for a beginner to manage, and Vercel's free plan does not
+  allow commercial use.
 - A self-managed VPS: cheaper, but updates, backups and HTTPS certificates would be manual work.
 - Render's free plans: no persistent disk (customer photos would be lost on every restart) and no
   pre-deploy migrations; the free database is deleted after 30 days and has no backups; and a free

@@ -103,6 +103,7 @@ Canónicas, sitemap, robots, Open Graph y datos estructurados salen de ahí.
 ## Checklist del lanzamiento (fuera del código)
 
 Lo que más pesa para salir el primero en "grúa + zona" no es la web, sino la ficha de Google Maps.
+Aquí se explica cada punto; lo que queda por hacer se sigue en `docs/backlog.md` (sección 2).
 
 1. ✅ **Dominio** `gruassanfer.es`: comprado en IONOS y conectado el 2026-09-25
    (`docs/deployment_checklist.md`, sección 6).
@@ -119,13 +120,3 @@ Lo que más pesa para salir el primero en "grúa + zona" no es la web, sino la f
    Connect), Bing Places, Páginas Amarillas, etc., y en las redes sociales cuando existan.
 6. Cuando existan perfiles sociales o la ficha de Google, añadirlos como `sameAs` en
    `StructuredData.tsx`.
-
-## Propuestas pendientes de decisión
-
-Propuestas del 2026-09-23 todavía sin aprobar (aprobadas y hechas ese mismo día: página por
-servicio, URLs en español, encabezados con palabras clave y textos legales; el 2026-09-24: manifest
-de la PWA solo en `/admin`): sección de poblaciones y preguntas frecuentes en la portada (falta que
-el propietario confirme las poblaciones), versión en catalán, vídeo del hero más ligero, portada
-con caché (ISR), ocultar lo "en construcción" de `/sobre-nosotros`, botón de reseñas en Google
-cuando exista la ficha, y limpieza de archivos pesados sin usar. Lista completa y al día en
-`docs/current_state.md` ("What's Left").

@@ -7,6 +7,9 @@ not yet include the ERP breakdown below.
 Progressive work such as visual polish, SEO refinement and responsive fixes is **not** listed as
 its own phase: it happens continuously as part of every phase, not as a separate milestone.
 
+Concrete pending tasks (including the rest of each phase) live in a single list:
+`docs/backlog.md`.
+
 ---
 
 ## Phase 1 — Corporate Website & Foundations

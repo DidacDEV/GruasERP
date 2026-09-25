@@ -42,6 +42,11 @@ If two documents conflict,
 
 the newest documented decision takes priority.
 
+All pending work lives in a single list: `docs/backlog.md`.
+
+Add new tasks there, not in other documents. When a task is done, remove it from the backlog and
+record the change in `docs/CHANGELOG.md`.
+
 ---
 
 # Your Role
