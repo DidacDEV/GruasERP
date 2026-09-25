@@ -1,5 +1,6 @@
 import re
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
@@ -12,6 +13,11 @@ from app import models, schemas
 # pickup_location/delivery_location, se deshace ese empaquetado en vez de volcarlo entero en
 # pickup_location (si no, el conductor ve las dos direcciones juntas en el cajetín de recogida).
 _TRANSPORT_LOCATION_RE = re.compile(r"^Recogida: (?P<pickup>.*) \| Entrega: (?P<delivery>.*)$", re.DOTALL)
+
+# Las facturas se numeran por año natural en España. El servidor trabaja en UTC, que va una hora
+# por detrás en invierno: entre las 00:00 y la 01:00 del 1 de enero (hora española), el año UTC
+# todavía es el anterior.
+_SPAIN_TIMEZONE = ZoneInfo("Europe/Madrid")
 
 
 def _split_transport_location(location: str) -> tuple[str, str | None]:
@@ -365,7 +371,7 @@ def create_invoice(db: Session, data: schemas.InvoiceCreate) -> models.Invoice |
     # Basado en el número más alto ya emitido este año, no en cuántas facturas quedan (docs/
     # pre_launch_audit.md, punto 🔴 #3): contar filas hacía que borrar una factura reutilizara un
     # número ya emitido en la siguiente, algo inaceptable para la numeración fiscal en España.
-    year = datetime.now(timezone.utc).year
+    year = datetime.now(_SPAIN_TIMEZONE).year
     prefix = f"{year}-"
     last_invoice_number = db.scalar(
         select(models.Invoice.invoice_number)

@@ -1,5 +1,20 @@
 # Changelog
 
+## Facturas: el año del número sale de la hora de España (2026-09-25)
+
+`create_invoice` (`backend/app/crud.py`) tomaba el año del número de factura de la hora UTC del
+servidor, que en invierno va una hora por detrás de la española: una factura emitida entre las
+00:00 y la 01:00 del 1 de enero habría llevado el número del año anterior. Ahora el año sale de la
+hora de España (`Europe/Madrid`, con el cambio de hora de verano incluido).
+
+- `tzdata` pasa a `requirements.txt`: Windows no trae los datos de zonas horarias que usa
+  `zoneinfo`. Hasta ahora estaba instalado solo porque lo arrastraba `psycopg` en Windows.
+
+Verificado contra la base de datos local, con el reloj simulado y deshaciendo todo al terminar: el
+31/12 a las 23:30 UTC (00:30 del 1 de enero en España) sale `2027-0001`; el 31/12 a las 22:30 UTC
+(23:30 en España) sale `2026-0001`; en verano (2 h de diferencia) también cuadra. El backend
+importa sin errores.
+
 ## Logo en blanco en el pie de página (2026-09-25)
 
 El logo es negro y el pie de página, oscuro, así que casi no se veía (propuesta 13 del backlog,

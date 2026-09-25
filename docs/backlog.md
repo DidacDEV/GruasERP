@@ -71,9 +71,7 @@ Google y sus reseñas.
 
 ## 3. Fallos por corregir
 
-- [ ] 🤖 Numeración de facturas: el año sale de la hora UTC (`create_invoice` en
-      `backend/app/crud.py`). Una factura emitida entre las 00:00 y la 01:00 del 1 de enero (hora
-      española) llevaría el número del año anterior. Visto el 2026-09-24.
+Ninguno conocido.
 
 ## 4. Propuestas pendientes de decisión (sí / no)
 
