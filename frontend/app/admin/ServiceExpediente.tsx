@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { FaArrowLeft, FaCamera, FaMapMarkedAlt, FaTrash } from 'react-icons/fa';
+import { FaArrowLeft, FaCamera, FaMapMarkedAlt, FaTrash, FaWhatsapp } from 'react-icons/fa';
 import SearchSelect from '../components/SearchSelect';
-import { services as serviceCatalog } from '../lib/company';
-import { sanitizePhoneInput } from '../lib/phone';
+import { company, services as serviceCatalog } from '../lib/company';
+import { sanitizePhoneInput, whatsappNumber } from '../lib/phone';
 import CollapsibleSection from './CollapsibleSection';
 import SignaturePad from './SignaturePad';
 import { useAdminApi } from './useAdminApi';
@@ -195,6 +195,16 @@ export function navigationUrl(service: Service): string {
     if (!service.arrival_time) params.set('waypoints', service.pickup_location);
   }
   return `https://www.google.com/maps/dir/?${params}`;
+}
+
+// Enlace de "Pedir reseña por WhatsApp": abre un chat con el cliente con el mensaje ya escrito (se
+// puede retocar antes de enviarlo). El enlace de la reseña sale de company.reviewUrl.
+function reviewRequestUrl(customer: Customer): string {
+  const message =
+    `Hola, ${customer.name}. Muchas gracias por confiar en ${company.name}.\n` +
+    `Si te ha gustado el servicio, ¿nos dejarías una reseña? Nos ayuda mucho a que otras personas nos conozcan:\n` +
+    company.reviewUrl;
+  return `https://wa.me/${whatsappNumber(customer.phone)}?text=${encodeURIComponent(message)}`;
 }
 
 type VehicleDraft = {
@@ -434,6 +444,18 @@ export default function ServiceExpediente({ service: initialService, authHeader,
         >
           Aceptar servicio
         </button>
+      )}
+
+      {/* Al terminar el servicio es cuando más fácil resulta conseguir una reseña. */}
+      {service.status === 'completed' && (
+        <a
+          href={reviewRequestUrl(service.customer)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex w-full mb-4 items-center justify-center gap-2 rounded-md bg-green-600 px-4 py-3.5 text-base font-semibold text-white hover:bg-green-700"
+        >
+          <FaWhatsapp className="h-5 w-5" /> Pedir reseña por WhatsApp
+        </a>
       )}
 
       <div className="space-y-3">

@@ -89,8 +89,6 @@ Numeradas para poder contestar "sí a la 1, 3 y 7".
    redirigiría.
 10. **Botón "Déjanos tu reseña en Google"** en lugar del formulario de reseñas de la web: las
     reseñas de la web no cuentan para Google. Necesita el enlace de la ficha.
-11. **Botón "Pedir reseña por WhatsApp"** en los servicios completados de `/admin`: abre WhatsApp
-    con el mensaje y el enlace de la ficha, dirigido al teléfono del cliente. Necesita el enlace.
 12. **"Confirmar por WhatsApp" de la calculadora con el mensaje ya escrito** (recogida, entrega, km
     y precio), como ya hace el aviso de "dirección no encontrada". Así Jorge recibe los datos sin
     que el cliente tenga que repetirlos. Nueva, 2026-09-25.

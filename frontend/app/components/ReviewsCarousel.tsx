@@ -34,7 +34,9 @@ const ReviewsCarousel = async () => {
   const reviews = await getPublishedReviews();
 
   return (
-    <section className="py-16 bg-gray-50 dark:bg-gray-900">
+    // id="resenas": a esta sección lleva el enlace del mensaje "Pedir reseña por WhatsApp" de /admin
+    // (company.reviewUrl). scroll-mt-16 deja el título por debajo de la barra de navegación fija.
+    <section id="resenas" className="py-16 scroll-mt-16 bg-gray-50 dark:bg-gray-900">
       <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <p className="font-display text-xs font-bold tracking-[0.14em] uppercase text-red-600 dark:text-red-400 text-center mb-3">
           Opiniones

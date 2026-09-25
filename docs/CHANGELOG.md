@@ -1,5 +1,32 @@
 # Changelog
 
+## "Pedir reseña por WhatsApp" en los servicios completados (2026-09-26)
+
+Era la propuesta 11 del backlog, aprobada el 2026-09-25 aunque todavía no existe la ficha de Google.
+
+- En el expediente de un servicio completado (se abre desde "Mis servicios", "Servicios" o la ficha
+  del cliente), arriba del todo, un botón verde "Pedir reseña por WhatsApp", en el mismo sitio donde
+  sale "Aceptar servicio" cuando está asignado. Abre WhatsApp con el cliente y este mensaje ya
+  escrito (se puede retocar antes de enviarlo):
+
+  > Hola, {nombre}. Muchas gracias por confiar en Grúas Sánfer.
+  > Si te ha gustado el servicio, ¿nos dejarías una reseña? Nos ayuda mucho a que otras personas nos
+  > conozcan: {enlace}
+
+- **El enlace sale de `company.reviewUrl`** (`lib/company.ts`). De momento lleva a las reseñas de la
+  portada (`https://gruassanfer.es/#resenas`, un ancla nueva en `ReviewsCarousel.tsx`), donde está
+  el formulario. Cuando exista la ficha de Google, basta con poner ahí su enlace para escribir una
+  reseña (tarea urgente en `docs/backlog.md`, sección 1).
+- `whatsappNumber()` (`lib/phone.ts`) pasa el teléfono guardado al formato que pide WhatsApp: los
+  números españoles de 9 cifras se completan con el 34; los que se escribieron con "+" o "00" ya
+  llevan su prefijo.
+- `company.domain` se define una sola vez en `company.ts` y el enlace de reseñas sale de él: el
+  dominio sigue cambiándose en un único sitio.
+
+Verificado en el navegador (Playwright, 390 px) con datos de prueba borrados después: el botón solo
+sale en servicios completados y abre `https://wa.me/34600112233` (teléfono guardado como
+"600 11 22 33") con el mensaje de arriba.
+
 ## "Ver ruta" pasa primero por la recogida (2026-09-26)
 
 Era la propuesta 8 del backlog, aprobada el 2026-09-25. En `/admin` ("Mis servicios" y el

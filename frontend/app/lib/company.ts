@@ -1,6 +1,10 @@
 // Datos reales de la empresa, centralizados para no duplicarlos en cada componente.
 // Fuente: docs/company_information.md (rellenado por el propietario).
 
+// Dominio de la web (en funcionamiento desde el 2026-09-25). Las URLs canónicas, el sitemap, el
+// robots.txt, las vistas previas al compartir y los datos estructurados salen de aquí.
+const domain = "https://gruassanfer.es";
+
 export const company = {
   name: "Grúas Sánfer",
   slogan: "24/365, don't stop.",
@@ -27,9 +31,11 @@ export const company = {
     fiscalName: "Jorge Sánchez Campo",
     taxId: "43541586-X",
   },
-  // Dominio elegido (pendiente de compra a 2026-09-23). Las URLs canónicas, el sitemap, el
-  // robots.txt, las vistas previas al compartir y los datos estructurados salen de aquí.
-  domain: "https://gruassanfer.es",
+  domain,
+  // Dónde se pide la reseña a los clientes (botón "Pedir reseña por WhatsApp" de /admin). De
+  // momento, el formulario de reseñas de la portada. Cuando exista la ficha de Google, poner aquí
+  // su enlace para escribir una reseña: las reseñas de Google son las que cuentan para salir en Maps.
+  reviewUrl: `${domain}/#resenas`,
 } as const;
 
 // Tarifas usadas por la calculadora de presupuestos.
