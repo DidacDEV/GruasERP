@@ -1,5 +1,25 @@
 # Changelog
 
+## Portada en caché: se regenera cada 10 minutos en vez de en cada visita (2026-09-26)
+
+Era la propuesta 4 del backlog, aprobada el 2026-09-25. La portada se generaba de nuevo en cada
+visita porque pedía las reseñas al backend con `cache: 'no-store'`: cada visitante esperaba a esa
+petición (hasta 3 s si el backend iba lento).
+
+- `app/page.tsx`: `export const revalidate = 600` (ISR). La portada se sirve ya hecha, y como mucho
+  cada 10 minutos se regenera en segundo plano con las reseñas nuevas. Si en ese momento el backend
+  no responde, sale sin reseñas hasta la siguiente regeneración, igual que antes cuando estaba
+  caído.
+- `ReviewsCarousel.tsx`: la petición de reseñas ya no lleva `cache: 'no-store'`. Mantiene el límite
+  de 3 s, que ahora protege la regeneración y el `npm run build`.
+- `/admin → Reseñas` avisa de que la portada tarda hasta 10 minutos en reflejar lo que se publica u
+  oculta.
+- En Render, la compilación genera la portada con las reseñas de la API de producción. En local,
+  sin el backend en marcha, se compila sin reseñas (no es un error).
+
+Verificado: `npm run lint` y `npm run build` sin avisos; la build marca `/` como estática con
+"Revalidate 10m", y `next start` la sirve desde la caché (`x-nextjs-cache: HIT`).
+
 ## Portada: vídeo 10 veces más ligero, imagen de portada y sin parpadeo del texto (2026-09-26)
 
 Era la propuesta 3 del backlog, aprobada el 2026-09-25.

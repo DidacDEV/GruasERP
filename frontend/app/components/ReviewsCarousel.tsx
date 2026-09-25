@@ -11,15 +11,15 @@ type Review = {
   created_at: string;
 };
 
-// Esta petición bloquea el render de la portada: sin límite de tiempo, un backend lento o
-// arrancando en frío dejaría la home (la página más importante para Google) cargando
-// indefinidamente. Pasado este tiempo se muestra sin reseñas, igual que si el backend estuviera caído.
+// La portada se regenera cada 10 minutos (export const revalidate en app/page.tsx), y esta petición
+// es la que la hace depender del backend. Con un límite de tiempo, un backend lento o caído no deja
+// la regeneración (ni el `npm run build`) esperando: pasado este tiempo sale sin reseñas.
 const REVIEWS_TIMEOUT_MS = 3000;
 
 async function getPublishedReviews(): Promise<Review[]> {
   try {
+    // Sin `cache: 'no-store'`: esa opción obligaba a generar la portada en cada visita.
     const res = await fetch(`${API_URL}/reviews`, {
-      cache: 'no-store',
       signal: AbortSignal.timeout(REVIEWS_TIMEOUT_MS),
     });
     if (!res.ok) return [];

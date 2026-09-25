@@ -68,7 +68,7 @@ services:
         value: "false" # sin /docs ni /openapi.json en producción
 
   # Web (Next.js): web pública + panel /admin. Necesita un servidor Node (no basta un sitio
-  # estático): la portada se genera en cada visita (reseñas) y hay rutas propias en app/api/.
+  # estático): la portada se regenera cada 10 minutos con las reseñas y hay rutas propias en app/api/.
   - type: web
     name: gruassanfer-web
     runtime: node

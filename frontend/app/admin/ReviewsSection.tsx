@@ -69,7 +69,12 @@ export default function ReviewsSection({ authHeader, onUnauthorized }: Props) {
 
   return (
     <section>
-      <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">Reseñas ({reviews.length})</h2>
+      <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-1">Reseñas ({reviews.length})</h2>
+      {/* La portada se guarda en caché y se regenera cada 10 minutos (export const revalidate en
+          app/page.tsx): avisarlo evita pensar que publicar no ha funcionado. */}
+      <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+        Al publicar u ocultar una reseña, la portada tarda hasta 10 minutos en cambiar.
+      </p>
 
       {isLoading && <p className="text-gray-500 dark:text-gray-400">Cargando...</p>}
       {error && <p className="text-red-600 dark:text-red-400 text-sm mb-4">{error}</p>}
