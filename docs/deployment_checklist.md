@@ -47,7 +47,7 @@ resto están escritas en `render.yaml`.
 | Variable | Valor | Dónde |
 |---|---|---|
 | `DATABASE_URL` | La pone Render (URL interna de `gruassanfer-db`). `app/config.py` le añade el driver `psycopg` | `render.yaml` |
-| `CORS_ORIGINS` | Direcciones de la web, separadas por comas. Valor actual: `https://gruassanfer.es,https://gruassanfer-web.onrender.com`. Si no coincide, la web no puede hablar con la API (formularios, reseñas y `/admin` fallan) | Dashboard |
+| `CORS_ORIGINS` | Direcciones de la web, separadas por comas. Valor actual: `https://gruassanfer.es,https://gruassanfer-web.onrender.com` (la segunda sobra desde que esa dirección redirige al dominio, sección 6; se puede quitar). Si no coincide, la web no puede hablar con la API (formularios, reseñas y `/admin` fallan) | Dashboard |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Login de `/admin`: distinto del de local. Contraseña larga y única (p. ej. 4-5 palabras al azar), guardada en el gestor de contraseñas del móvil | Dashboard |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Par propio de producción: `python generate_vapid_keys.py` (en `backend/`). La privada no se pega en chats, commits ni capturas | Dashboard |
 | `VAPID_SUBJECT` | `mailto:gruassanfer@gmail.com` | `render.yaml` |
@@ -119,6 +119,10 @@ Dominios & SSL → `gruassanfer.es` → Acciones → DNS. Registros que necesita
   `_domainconnect`: son del correo y del sistema de IONOS.
 - En Render (`gruassanfer-web` → Settings → Custom Domains) están `gruassanfer.es` y
   `www.gruassanfer.es`. Render renueva solo el certificado HTTPS.
+- La dirección que Render dio a la web al crearla (`gruassanfer-web.onrender.com`) sigue activa,
+  pero desde el 2026-09-26 redirige (308, permanente) a la misma página de `gruassanfer.es`
+  (`redirects()` en `frontend/next.config.ts`). Así solo existe una copia de la web y los enlaces
+  antiguos siguen funcionando. No hace falta desactivarla en Render.
 - `CORS_ORIGINS` (sección 3) lleva el dominio. `www` no hace falta: siempre redirige al dominio
   principal antes de cargar la página. La API sigue en `gruassanfer-api.onrender.com` y
   `NEXT_PUBLIC_API_URL` no cambió.

@@ -1,5 +1,24 @@
 # Changelog
 
+## La dirección de Render redirige a gruassanfer.es (2026-09-26)
+
+Era la propuesta 9 del backlog, aprobada el 2026-09-25 con un cambio: en vez de desactivar
+`gruassanfer-web.onrender.com` en Render (la dirección antigua habría dado error 404 y los enlaces
+guardados se habrían roto), ahora redirige.
+
+- `next.config.ts`: una redirección permanente (308) nueva, solo cuando la petición llega con el
+  host `gruassanfer-web.onrender.com`. Lleva a la misma página y con los mismos parámetros en
+  `company.domain` (`https://gruassanfer.es`). Así solo existe una copia de la web y Google se queda
+  con el dominio. En local (`localhost`) y en el propio dominio no se aplica.
+- `next.config.ts` importa `company` de `app/lib/company.ts`: el dominio sigue estando en un único
+  sitio.
+- `CORS_ORIGINS` del backend ya no necesita la dirección de Render; quitarla es opcional (se hace en
+  el panel de Render, `docs/deployment_checklist.md`, sección 3).
+
+Verificado con `next start` y la cabecera `Host` simulada: `/`, `/contacto?servicio=...`, una
+página de servicio, una imagen de `public/` y una URL antigua en inglés redirigen con 308 a la misma
+dirección en `gruassanfer.es`; `localhost` y el host `gruassanfer.es` responden 200 como antes.
+
 ## Calculadora: "Confirmar por WhatsApp" con los datos ya escritos (2026-09-26)
 
 Era la propuesta 12 del backlog, aprobada el 2026-09-25. El botón abría WhatsApp sin texto, y el

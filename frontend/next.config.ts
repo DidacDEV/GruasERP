@@ -1,5 +1,10 @@
 import { networkInterfaces } from "os";
 import type { NextConfig } from "next";
+import { company } from "./app/lib/company";
+
+// Dirección que Render le dio a la web al crearla. Sigue respondiendo aunque la web ya esté en el
+// dominio propio, así que se redirige a él (ver redirects()).
+const RENDER_HOST = "gruassanfer-web.onrender.com";
 
 // IPs locales del ordenador (todas las interfaces de red, no solo WiFi) — para permitir probar
 // `next dev` desde el móvil por la misma red, p. ej. http://172.16.130.213:3000. Sin esto,
@@ -28,6 +33,15 @@ const nextConfig: NextConfig = {
   // que la página se ha movido. Los parámetros (?servicio=...) se conservan solos.
   async redirects() {
     return [
+      // Cualquier página pedida en la dirección de Render va a la misma página del dominio propio
+      // (con sus parámetros): solo hay una copia de la web, los enlaces antiguos siguen funcionando
+      // y Google se queda con gruassanfer.es. En local (localhost) no se aplica.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: RENDER_HOST }],
+        destination: `${company.domain}/:path*`,
+        permanent: true,
+      },
       { source: "/services", destination: "/servicios", permanent: true },
       { source: "/about-us", destination: "/sobre-nosotros", permanent: true },
       { source: "/contact", destination: "/contacto", permanent: true },
