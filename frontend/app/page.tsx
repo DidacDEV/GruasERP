@@ -6,6 +6,7 @@ import HowWeWork from "./components/HowWeWork";
 import WhyChooseUs from "./components/WhyChooseUs";
 import CoverageArea from "./components/CoverageArea";
 import ReviewsCarousel from "./components/ReviewsCarousel";
+import HomeFaq from "./components/HomeFaq";
 import FinalCTA from "./components/FinalCTA";
 import { company } from "./lib/company";
 
@@ -35,6 +36,7 @@ export default function Home() {
         <WhyChooseUs />
         <CoverageArea />
         <ReviewsCarousel />
+        <HomeFaq />
         <FinalCTA />
       </section>
     </>

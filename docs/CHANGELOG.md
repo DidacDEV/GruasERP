@@ -1,5 +1,28 @@
 # Changelog
 
+## Portada: poblaciones por comarca y preguntas frecuentes (2026-09-26)
+
+Era la propuesta 1 del backlog (SEO local), aprobada el 2026-09-25. Jorge trabaja en cualquier sitio
+y dejó elegir las poblaciones.
+
+- **Poblaciones** (`CoverageArea.tsx`, debajo del mapa): "Poblaciones de Lleida y alrededores", 57
+  agrupadas por comarca. Son las capitales de comarca de Lleida y sus pueblos más grandes, empezando
+  por el Pla d'Urgell, más los cercanos de Aragón (Fraga, Binéfar, Monzón...). Termina con "¿No ves
+  tu pueblo? También vamos: sin límite de distancia". La lista está en `townGroups`
+  (`lib/company.ts`). No son los 231 municipios de la provincia: Google trata los bloques largos de
+  nombres de pueblos como relleno de palabras clave (se explica en `docs/seo.md`).
+- **Preguntas frecuentes** (`HomeFaq.tsx`, antes del bloque final): 7 preguntas generales (horario,
+  hasta dónde llegamos, cómo pedir la grúa, precio, formas de pago, viajar con el vehículo y
+  vehículos admitidos). Las respuestas salen solo de datos confirmados en
+  `docs/company_information.md`: sin tiempos de llegada ni aseguradoras concretas.
+- **`FaqList.tsx`**: las preguntas frecuentes tenían el mismo código copiado en las páginas de
+  servicio y en `/presupuestos`. Ahora las tres páginas usan este componente. El tipo `ServiceFaq`
+  pasa a llamarse `Faq`.
+
+Verificado: `npm run lint` y `npm run build` sin avisos (la portada sigue estática, regenerándose
+cada 10 minutos); en el navegador (Playwright), en escritorio y a 390 px, sin desbordes; las
+preguntas de las páginas de servicio y de `/presupuestos` siguen saliendo en el HTML.
+
 ## Backlog: decididas las 12 propuestas (2026-09-26)
 
 El 2026-09-25 se contestó a las 12 propuestas de `docs/backlog.md`. Las aprobadas y ya hechas tienen

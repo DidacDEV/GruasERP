@@ -93,12 +93,8 @@ Google y sus reseñas.
 
 Las propuestas nuevas se numeran para poder contestar "sí a la 1, 3 y 7". Las 12 del 2026-09-25 ya
 están decididas: las rechazadas (5 y 6) están en `docs/decisions.md`, la 10 está en la sección 1 y
-el resto, hecho (`docs/CHANGELOG.md`). Quedan en curso, aprobadas el 2026-09-25:
+el resto, hecho (`docs/CHANGELOG.md`). Queda en curso, aprobada el 2026-09-25:
 
-1. **Poblaciones y preguntas frecuentes en la portada** (SEO local). Jorge trabaja en cualquier
-   sitio y dejó elegir la lista: las comarcas de Lleida con sus capitales y pueblos grandes, más los
-   cercanos de la Franja (Fraga, Binéfar, Monzón...). Unas 60, no los 231 municipios: Google trata
-   las listas largas de pueblos como relleno de palabras clave.
 2. **Versión en catalán de toda la web pública**, textos legales incluidos, con direcciones en
    catalán (`/ca/serveis/...`) y botón ES | CA. El castellano no cambia. La mejor opción para el SEO.
 

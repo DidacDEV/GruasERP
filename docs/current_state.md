@@ -925,6 +925,10 @@ Hecho en esta tanda:
 Rechazadas: la 5 y la 6 (`docs/decisions.md`). Pendientes (`docs/backlog.md`): la 10, urgente, en
 cuanto exista la ficha de Google; y la 1 y la 2 (poblaciones en la portada y versión en catalán).
 
+Después, en la misma fecha, la 1: la portada nombra 57 poblaciones de Lleida y alrededores agrupadas
+por comarca (debajo del mapa) y tiene una sección de 7 preguntas frecuentes. Las preguntas de toda la
+web comparten ahora el componente `FaqList.tsx`.
+
 ---
 
 *Last updated: 2026-09-26*

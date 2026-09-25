@@ -1,6 +1,6 @@
 import GoogleMapEmbed from "./GoogleMapEmbed";
 import { AnimatedFeatureSection } from "./AnimatedFeatureSection";
-import { company } from "../lib/company";
+import { company, townGroups } from "../lib/company";
 
 const CoverageArea = () => {
   return (
@@ -31,6 +31,29 @@ const CoverageArea = () => {
             <GoogleMapEmbed className="h-full w-full" zoom={4} />
           </div>
         </AnimatedFeatureSection>
+
+        {/* Poblaciones por comarca: ayudan a quien busca "grúa + su pueblo" y le confirman que
+            llegamos. La lista está en townGroups (lib/company.ts). */}
+        <div className="mt-12">
+          <h3 className="font-display text-xl font-bold text-gray-900 dark:text-white mb-2 text-center">
+            Poblaciones de Lleida y alrededores
+          </h3>
+          <p className="text-gray-600 dark:text-gray-300 text-center max-w-2xl mx-auto mb-8">
+            Salimos desde {company.address.city}, en el Pla d&apos;Urgell, y llegamos a toda la provincia de
+            Lleida y a los pueblos de alrededor. Por ejemplo:
+          </p>
+          <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+            {townGroups.map((group) => (
+              <div key={group.comarca}>
+                <dt className="text-sm font-semibold text-gray-900 dark:text-white">{group.comarca}</dt>
+                <dd className="text-sm text-gray-600 dark:text-gray-300">{group.towns.join(", ")}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-gray-600 dark:text-gray-300 text-center mt-8">
+            ¿No ves tu pueblo? También vamos: {company.coverage.note.toLowerCase()}.
+          </p>
+        </div>
       </div>
     </section>
   );

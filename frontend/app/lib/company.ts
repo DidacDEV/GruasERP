@@ -44,10 +44,42 @@ export const pricing = {
   transportPricePerKm: 0.9, // €/km
 } as const;
 
-export type ServiceFaq = {
+export type Faq = {
   question: string;
   answer: string;
 };
+
+export type TownGroup = {
+  comarca: string;
+  towns: string[];
+};
+
+// Poblaciones que se nombran en la portada (CoverageArea.tsx), agrupadas por comarca. Jorge trabaja
+// en cualquier sitio y dejó elegir la lista (2026-09-25): las capitales de comarca de Lleida y sus
+// pueblos más grandes, más los cercanos de Aragón. No conviene alargarla mucho: Google trata las
+// listas largas de pueblos como relleno de palabras clave (spam) y puede bajar la página.
+export const townGroups: TownGroup[] = [
+  {
+    comarca: "Pla d'Urgell",
+    towns: ["Linyola", "Mollerussa", "Bellvís", "Golmés", "Bell-lloc d'Urgell", "Torregrossa", "el Palau d'Anglesola", "Ivars d'Urgell", "Vila-sana", "Miralcamp"],
+  },
+  {
+    comarca: "Segrià",
+    towns: ["Lleida", "Alcarràs", "Almacelles", "Alpicat", "Torrefarrera", "Rosselló", "Alguaire", "Almenar", "Aitona", "Seròs"],
+  },
+  { comarca: "Noguera", towns: ["Balaguer", "Artesa de Segre", "Ponts", "Térmens", "Albesa", "Bellcaire d'Urgell", "Vallfogona de Balaguer"] },
+  { comarca: "Urgell", towns: ["Tàrrega", "Bellpuig", "Agramunt", "Verdú", "Castellserà", "Anglesola"] },
+  { comarca: "Garrigues", towns: ["Les Borges Blanques", "Juneda", "Arbeca", "Castelldans"] },
+  { comarca: "Segarra", towns: ["Cervera", "Guissona", "Torà"] },
+  { comarca: "Solsonès", towns: ["Solsona"] },
+  { comarca: "Alt Urgell", towns: ["La Seu d'Urgell", "Oliana"] },
+  { comarca: "Pallars Jussà", towns: ["Tremp", "La Pobla de Segur"] },
+  { comarca: "Pallars Sobirà", towns: ["Sort", "Esterri d'Àneu"] },
+  { comarca: "Alta Ribagorça", towns: ["El Pont de Suert"] },
+  { comarca: "Val d'Aran", towns: ["Vielha"] },
+  { comarca: "Cerdanya", towns: ["Puigcerdà", "Bellver de Cerdanya"] },
+  { comarca: "Aragón", towns: ["Fraga", "Binéfar", "Monzón", "Tamarite de Litera", "Mequinenza", "Altorricón"] },
+];
 
 export type ServiceInfo = {
   slug: string;
@@ -62,7 +94,7 @@ export type ServiceInfo = {
   seoDescription: string; // descripción para Google, 120-160 caracteres
   heading: string; // h1 de la página
   intro: string[]; // párrafos de presentación
-  faqs: ServiceFaq[];
+  faqs: Faq[];
 };
 
 // Los 5 servicios reales ofrecidos actualmente (docs/company_information.md).

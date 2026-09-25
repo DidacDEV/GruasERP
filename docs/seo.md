@@ -61,6 +61,7 @@ fecha).
 | Aviso legal (LSSI-CE), política de privacidad (RGPD) con apartado de cookies, e información básica de protección de datos en los formularios de contacto y reseñas | `app/aviso-legal`, `app/politica-de-privacidad`, `ContactForm.tsx`, `ReviewForm.tsx` |
 | Todo el contenido público llega en el HTML inicial (incluido el formulario de contacto) | — |
 | Favicon con el logo (pestaña del navegador y resultados de Google) e icono de iPhone | `app/favicon.ico`, `app/apple-icon.tsx` |
+| Portada: poblaciones de Lleida y alrededores agrupadas por comarca (57) y preguntas frecuentes generales (2026-09-26) | `CoverageArea.tsx` y `townGroups` en `app/lib/company.ts`; `HomeFaq.tsx` |
 
 **El dominio real se cambia en un único sitio**: `company.domain` en `frontend/app/lib/company.ts`
 (`https://gruassanfer.es`, elegido el 2026-09-23 y en funcionamiento desde el 2026-09-25).
@@ -70,7 +71,7 @@ Canónicas, sitemap, robots, Open Graph y datos estructurados salen de ahí.
 
 | Página | Búsqueda principal |
 |---|---|
-| `/` | grúa 24 horas Lleida, auxilio en carretera Lleida, grúa Linyola |
+| `/` | grúa 24 horas Lleida, auxilio en carretera Lleida, grúa Linyola, grúa + pueblo o comarca (Mollerussa, Balaguer, Tàrrega, Segrià...) |
 | `/servicios` | servicios de grúa y asistencia en carretera |
 | `/servicios/auxilio-en-carretera` | auxilio en carretera 24 horas Lleida |
 | `/servicios/arranque-de-bateria` | arranque de batería / batería descargada Lleida |
@@ -91,7 +92,12 @@ Canónicas, sitemap, robots, Open Graph y datos estructurados salen de ahí.
   los enlaces y los datos estructurados salen solos. Si se cambia el `slug` de un servicio ya
   publicado, añadir una redirección en `next.config.ts` desde la URL antigua.
 - **Textos de los servicios**: salen de `docs/company_information.md`. No añadir datos (precios,
-  tiempos de llegada, marcas...) que el propietario no haya confirmado.
+  tiempos de llegada, marcas...) que el propietario no haya confirmado. Lo mismo para las preguntas
+  frecuentes de la portada (`HomeFaq.tsx`).
+- **Poblaciones de la portada** (`townGroups` en `app/lib/company.ts`): se pueden cambiar, pero sin
+  convertirlas en una lista larga. Google pone como ejemplo de relleno de palabras clave (spam) los
+  bloques de nombres de pueblos; por eso van agrupadas por comarca y solo con las capitales y los
+  pueblos más grandes. Para salir en "grúa + pueblo" pesa mucho más la ficha de Google.
 - **No definir `openGraph` dentro de una página**: Next.js no lo fusiona con el del layout, lo
   sustituye entero y la página se quedaría sin imagen de vista previa. El título y la descripción de
   la vista previa ya se rellenan solos con los de la página.

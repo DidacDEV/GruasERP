@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FaArrowLeft, FaCalculator, FaCheckCircle, FaWhatsapp } from "react-icons/fa";
+import FaqList from "../../components/FaqList";
 import FinalCTA from "../../components/FinalCTA";
 import { serviceIcons } from "../../components/serviceIcons";
 import { company, services } from "../../lib/company";
@@ -185,17 +186,7 @@ export default async function ServicePage({ params }: Props) {
           <h2 className="font-display text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
             Preguntas frecuentes
           </h2>
-          <div className="max-w-3xl mx-auto space-y-4">
-            {service.faqs.map((faq) => (
-              <div
-                key={faq.question}
-                className="bg-white dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700/50 rounded-xl p-6 shadow-sm"
-              >
-                <h3 className="font-semibold text-gray-900 dark:text-white mb-2">{faq.question}</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-300">{faq.answer}</p>
-              </div>
-            ))}
-          </div>
+          <FaqList faqs={service.faqs} />
         </div>
       </section>
 
