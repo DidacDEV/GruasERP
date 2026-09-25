@@ -47,7 +47,7 @@ resto están escritas en `render.yaml`.
 | Variable | Valor | Dónde |
 |---|---|---|
 | `DATABASE_URL` | La pone Render (URL interna de `gruassanfer-db`). `app/config.py` le añade el driver `psycopg` | `render.yaml` |
-| `CORS_ORIGINS` | URL de la web, p. ej. `https://gruassanfer-web.onrender.com`. Con el dominio: `https://gruassanfer.es,https://gruassanfer-web.onrender.com`. Si no coincide, la web no puede hablar con la API (formularios, reseñas y `/admin` fallan) | Dashboard |
+| `CORS_ORIGINS` | Direcciones de la web, separadas por comas. Valor actual: `https://gruassanfer.es,https://gruassanfer-web.onrender.com`. Si no coincide, la web no puede hablar con la API (formularios, reseñas y `/admin` fallan) | Dashboard |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Login de `/admin`: distinto del de local. Contraseña larga y única (p. ej. 4-5 palabras al azar), guardada en el gestor de contraseñas del móvil | Dashboard |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Par propio de producción: `python generate_vapid_keys.py` (en `backend/`). La privada no se pega en chats, commits ni capturas | Dashboard |
 | `VAPID_SUBJECT` | `mailto:gruassanfer@gmail.com` | `render.yaml` |
@@ -83,8 +83,10 @@ volver a compilar la web (al guardar, "Save, rebuild, and deploy").
    y volver a desplegar la web.
 6. **Verificar** (sección 5).
 7. **En el `/admin` de producción**: dar de alta a Jorge en Conductores (sin un conductor activo,
-   los servicios nuevos no se asignan solos); en su móvil, abrir `/admin` en Chrome → "Añadir a
-   pantalla de inicio" y pulsar "Activar notificaciones".
+   los servicios nuevos no se asignan solos); en su móvil, abrir `https://gruassanfer.es/admin` en
+   Chrome → "Añadir a pantalla de inicio" y pulsar "Activar notificaciones". Siempre desde el
+   dominio, no desde `onrender.com`: la app instalada, las notificaciones y la contraseña guardada
+   van ligadas a la dirección.
 
 ## 5. Verificación después de desplegar
 
@@ -96,25 +98,39 @@ volver a compilar la web (al guardar, "Save, rebuild, and deploy").
 - Subir una foto desde "Mis servicios" y volver a verla. Reiniciar el backend (Manual Deploy →
   Restart service) y comprobar que la foto sigue ahí (valida el disco persistente).
 - `https://<web>/robots.txt` y `/sitemap.xml` salen con `https://gruassanfer.es`.
-- Con el dominio ya conectado: pasar la portada por https://search.google.com/test/rich-results y
-  seguir el checklist SEO del lanzamiento de `docs/seo.md` (Search Console, ficha de Google...).
-  Antes de tener el dominio, no enviar nada a Google: las canónicas y el sitemap ya apuntan a
-  `gruassanfer.es`.
+- Pasar la portada por https://search.google.com/test/rich-results y seguir el checklist SEO del
+  lanzamiento de `docs/seo.md` (Search Console, ficha de Google...). A Google se le da siempre
+  `gruassanfer.es`, nunca la dirección de `onrender.com`.
 
-## 6. Conectar el dominio `gruassanfer.es`
+## 6. Dominio propio `gruassanfer.es`
 
-1. Comprarlo en un registrador que venda `.es`. Los `.es` se registran con un NIF: conviene que el
-   titular sea el negocio (Jorge Sánchez Campo), no quien lo tramita.
-2. Render → `gruassanfer-web` → Settings → Custom Domains → añadir `gruassanfer.es`. Render añade
-   solo `www.gruassanfer.es` y lo redirige al dominio principal (cubre la redirección de `www`).
-3. En el panel DNS del registrador, crear los registros que indique Render (uno para el dominio
-   principal y otro para `www`). Render lo verifica y crea el certificado HTTPS solo.
-4. Añadir `https://gruassanfer.es` a `CORS_ORIGINS` (sección 3).
-5. Seguir el checklist SEO del lanzamiento (`docs/seo.md`).
+Conectado el 2026-09-25. Está registrado en **IONOS**, que también gestiona su DNS: Menú →
+Dominios & SSL → `gruassanfer.es` → Acciones → DNS. Registros que necesita Render:
 
-Si al final el dominio fuera otro, cambiarlo antes en `company.domain`
-(`frontend/app/lib/company.ts`): canónicas, sitemap, robots, vistas previas y datos estructurados
-salen de ahí.
+| Tipo | Nombre de host | Valor | Para qué |
+|---|---|---|---|
+| A | `@` | `216.24.57.1` | El dominio principal apunta a Render (IP de su balanceador) |
+| CNAME | `www` | `gruassanfer-web.onrender.com` | `www`, que Render redirige al dominio principal |
+
+- **Sin registro AAAA en `@`**: Render solo usa IPv4. IONOS lo quitó solo al cambiar el registro
+  A. Si volviera a aparecer, hay que borrarlo: los móviles con IPv6 verían la página de IONOS y el
+  certificado podría fallar.
+- **No tocar** los registros MX, el TXT (`v=spf1 ...`) ni los CNAME `autodiscover` y
+  `_domainconnect`: son del correo y del sistema de IONOS.
+- En Render (`gruassanfer-web` → Settings → Custom Domains) están `gruassanfer.es` y
+  `www.gruassanfer.es`. Render renueva solo el certificado HTTPS.
+- `CORS_ORIGINS` (sección 3) lleva el dominio. `www` no hace falta: siempre redirige al dominio
+  principal antes de cargar la página. La API sigue en `gruassanfer-api.onrender.com` y
+  `NEXT_PUBLIC_API_URL` no cambió.
+- Después de un cambio en el DNS, algunos ordenadores y móviles tardan hasta 1 hora en ver la
+  dirección nueva (los registros caducan a los 3600 s). Mientras tanto pueden ver la página antigua
+  o un aviso de certificado.
+- Mantener al día la renovación del dominio en IONOS: si caduca, dejan de funcionar la web y el
+  correo del dominio.
+
+Para cambiar de dominio en el futuro, cambiar primero `company.domain`
+(`frontend/app/lib/company.ts`): de ahí salen las canónicas, el sitemap, `robots.txt`, las vistas
+previas y los datos estructurados. Después, repetir estos pasos y actualizar `CORS_ORIGINS`.
 
 ## 7. Día a día: cómo publicar cambios
 
@@ -170,6 +186,12 @@ Tu ordenador                          GitHub (main)               Render
   clientes), así que Photon es el proveedor principal en todo y Nominatim solo la reserva. Para
   probar un servicio externo desde el propio servidor: Dashboard → `gruassanfer-web` → Shell, y
   `curl -s -o /dev/null -w '%{http_code}' "<url>"`.
+- **Probar la API con tildes desde Windows**: curl (desde Git Bash o PowerShell) e
+  `Invoke-RestMethod` envían las letras con tilde escritas en la línea de comandos en Latin-1, no
+  en UTF-8, y el servidor recibe `�`. De ahí salió la falsa alarma de "Tàrrega → Albania"
+  (2026-09-24). Para probar con tildes: guardar el cuerpo en un archivo UTF-8 (VS Code lo hace por
+  defecto) y enviarlo con `curl --data-binary @cuerpo.json`, o probar desde el navegador, que
+  siempre envía UTF-8.
 - **Base de datos sin acceso público**: `ipAllowList: []` en `render.yaml`. Para conectarse desde
   fuera (p. ej. con pgAdmin) hay que añadir antes la IP propia en Dashboard → `gruassanfer-db` →
   Info → Networking.
@@ -177,4 +199,4 @@ Tu ordenador                          GitHub (main)               Render
 ---
 
 *Creado: 2026-08-28 (puntos 🟡 #1 y #2 de `docs/pre_launch_audit.md`). Reescrito el 2026-09-24
-para Render.*
+para Render. Dominio conectado el 2026-09-25.*

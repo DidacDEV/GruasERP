@@ -1,8 +1,8 @@
 # Current State Documentation
 
-> **Todo lo pendiente está en la sección "What's Left" (actualizada 2026-09-24).** Despliegue en
-> Render preparado (`render.yaml`); guía y forma de publicar cambios en
-> `docs/deployment_checklist.md`.
+> **Todo lo pendiente está en la sección "What's Left" (actualizada 2026-09-25).** Desplegado en
+> Render (`render.yaml`) y con dominio propio, `https://gruassanfer.es` (2026-09-25); guía y forma
+> de publicar cambios en `docs/deployment_checklist.md`.
 
 ## Overview
 This document summarizes the work completed on the GruasERP project. The project includes a corporate website (frontend) with plans for an internal ERP, backend API, PostgreSQL database, and future mobile features. The current focus has been on completing the corporate website with proper Next.js App Router architecture, SEO optimization, and responsive design.
@@ -378,15 +378,13 @@ Real photos of the truck/founder, official logo colors, and insurance company na
 the owner ("Pendiente de confirmar" in `docs/company_information.md`) — placeholders remain clearly
 marked until that content is provided.
 
-## What's Left — todo lo pendiente (actualizado 2026-09-24)
+## What's Left — todo lo pendiente (actualizado 2026-09-25)
 
 Lista única y ordenada de lo que falta. El despliegue se hace en Render siguiendo
 `docs/deployment_checklist.md`. Las fases del proyecto siguen en `docs/roadmap.md`.
 
 ### 1. Antes de desplegar (tareas humanas)
-- [ ] Comprar el dominio `gruassanfer.es` (ya está puesto en `company.domain`, `frontend/app/lib/company.ts`).
-      Puede ser después del primer despliegue (se prueba antes en `*.onrender.com`); los `.es`
-      se registran con NIF, mejor a nombre del negocio (ver sección 6 del checklist).
+- [x] Dominio `gruassanfer.es` comprado en IONOS (2026-09-25).
 - [x] Elegir hosting: Render para todo, en Fráncfort (2026-09-24, ver `docs/decisions.md`).
 - [x] Commit de los cambios del 2026-09-23 (hecho ese día en `main`, sin push).
 - [x] **Subir `main` a GitHub** (2026-09-24, `git push --force-with-lease`). Antes se comprobó
@@ -406,17 +404,51 @@ Pasos, variables y verificación en `docs/deployment_checklist.md`.
       cual; uvicorn con `--proxy-headers --forwarded-allow-ips='*'`; `/docs` desactivado;
       política de privacidad con Render. HTTPS, copias diarias del disco y recuperación de la base
       de datos (3 días) vienen incluidas en Render.
-- [ ] Crear la cuenta de Render y el Blueprint, con las variables de la sección 3 del checklist
-      (credenciales de `/admin` nuevas y claves VAPID propias de producción).
-- [ ] Verificación post-despliegue (sección 5 del checklist).
-- [ ] En producción: dar de alta a Jorge en Conductores, instalar `/admin` en su móvil y activar
-      las notificaciones.
-- [ ] Conectar el dominio (sección 6 del checklist; Render añade solo la redirección de `www`) y
-      añadirlo a `CORS_ORIGINS`.
+- [x] Cuenta de Render y Blueprint creados (2026-09-24). Web en
+      `https://gruassanfer-web.onrender.com`, API en `https://gruassanfer-api.onrender.com`.
+- [x] Verificación técnica desde fuera (2026-09-24): `/health`, `/docs` cerrado (404), base de
+      datos con migraciones, `/admin` exige login, CORS correcto, las páginas públicas, las
+      redirecciones antiguas, `robots.txt`/`sitemap.xml`, el manifest solo en `/admin`, la clave
+      VAPID pública correcta en la web y la portada sin aviso amarillo ni errores de consola.
+      "Mi ubicación" (10/10) y la calculadora eligiendo sugerencia funcionan en Render.
+- [x] **Direcciones con tilde en la calculadora: falsa alarma** (cerrado el 2026-09-25). El
+      2026-09-24, `POST /api/route-distance` con destino `"Tàrrega"` devolvía
+      `"Rruga Pjetër Budi, Tiranë"` (Albania, 2427,8 km). La causa era la herramienta de prueba, no
+      la web: en Windows, curl (desde Git Bash o PowerShell) e `Invoke-RestMethod` envían la "à"
+      escrita en la línea de comandos como un solo byte (`E0`, Latin-1) en vez de UTF-8
+      (`C3 A0`). El servidor lo lee como el carácter de sustitución (`�`) y Photon, al buscar
+      "T�rrega", devuelve "Rruga". El autocompletado sí funcionaba porque en su URL se escribió
+      `%C3%A0` a mano. Comprobado el 2026-09-25 en producción: con los bytes `E0` sale el mismo
+      resultado de Albania; con UTF-8, Tàrrega (30,6 km), Bellvís, Alcarràs y Castellserà salen
+      bien; y en el navegador real (escribiendo "Tàrrega" sin elegir sugerencia) sale 30,6 km y
+      27,54 €. Los navegadores siempre envían UTF-8, así que ningún cliente estaba afectado y no
+      hubo que tocar el código. Cómo probar bien la API desde Windows: sección 8 del checklist.
+- [ ] Pruebas funcionales del usuario en producción (sección 5 del checklist), sin hacer todavía,
+      **siempre en `https://gruassanfer.es`**, no en `onrender.com`: la app instalada, las
+      notificaciones y la contraseña guardada van ligadas a la dirección, y habría que repetirlas.
+      Entrar en `/admin` con las credenciales nuevas; dar de alta a Jorge en Conductores (sin
+      conductor activo no hay asignación automática); instalar `/admin` en su móvil y activar las
+      notificaciones; enviar un formulario real de `/contacto` y comprobar que llega la
+      notificación y el mensaje; subir una foto a un servicio de prueba, reiniciar el backend
+      (Manual Deploy → Restart service) y comprobar que la foto sigue; borrar después los datos de
+      prueba.
+- [ ] Borrar `C:\Users\didac\Desktop\claves-vapid-produccion.txt` (claves VAPID de producción,
+      fuera del repo) cuando se confirme que están bien en Render. La pública ya se comprobó en la
+      web; la privada se valida con la prueba de notificaciones.
+- [ ] Menor: al campo de contraseña de `/admin` le falta `autocomplete="current-password"` (aviso
+      de Chrome); sin él, el móvil puede no ofrecer guardar la contraseña.
+- [x] Dominio conectado (2026-09-25, sección 6 del checklist): DNS en IONOS (A `@` →
+      `216.24.57.1`, sin AAAA, CNAME `www` → `gruassanfer-web.onrender.com`), certificado HTTPS
+      de Render y `CORS_ORIGINS` con el dominio. Comprobado desde fuera: `http` y `www` redirigen
+      a `https://gruassanfer.es`; las 12 URLs del sitemap responden 200 con su canónica en el
+      dominio; las URLs antiguas redirigen con 308; `robots.txt` y `sitemap.xml` usan el dominio;
+      el manifest solo aparece en `/admin`; no sale el aviso amarillo; y la API acepta el dominio
+      en CORS y rechaza otros orígenes.
 - [ ] Descargar una copia de la base de datos una vez al mes (sección 2 del checklist).
 
 ### 3. Justo después de desplegar: SEO fuera de la web (lo que más pesa para salir primero)
-Detalle en `docs/seo.md` → "Checklist del lanzamiento".
+Detalle en `docs/seo.md` → "Checklist del lanzamiento". Ya se puede empezar: el dominio funciona
+desde el 2026-09-25.
 - [ ] Perfil de Empresa de Google (ficha de Google Maps) creado y verificado.
 - [ ] Google Search Console y Bing Webmaster Tools, enviando `/sitemap.xml`.
 - [ ] Validar los datos estructurados en https://search.google.com/test/rich-results.
@@ -961,6 +993,22 @@ propio en todas las peticiones de mapas y Photon como proveedor principal tambi�
 calculadora. Además, si no se encuentra la calle, "Mi ubicación" rellena las coordenadas GPS en vez
 de descartarlas. Detalle en `docs/CHANGELOG.md`.
 
+## Dominio propio: `gruassanfer.es` (2026-09-25)
+
+Ver el detalle en `docs/CHANGELOG.md` (misma fecha) y los registros DNS en
+`docs/deployment_checklist.md` (sección 6). Resumen: dominio comprado en IONOS y conectado a la web
+de Render, con certificado HTTPS y redirección de `www` y de `http`. `CORS_ORIGINS` incluye el
+dominio. No hizo falta tocar el código: `company.domain` ya era `https://gruassanfer.es` desde el
+2026-09-23. La API sigue en `gruassanfer-api.onrender.com`.
+
+## Tildes en la calculadora: falsa alarma (2026-09-25)
+
+El fallo abierto del 2026-09-24 ("Tàrrega" → Albania) no era de la web: curl e
+`Invoke-RestMethod` en Windows envían las tildes en Latin-1, no en UTF-8. Se reprodujo a propósito
+y se comprobó que el navegador real y los clientes que envían UTF-8 funcionan. No hubo cambios de
+código. Detalle en "What's Left" §2; cómo probar bien la API, en `docs/deployment_checklist.md`
+(sección 8).
+
 ---
 
-*Last updated: 2026-09-24*
+*Last updated: 2026-09-25*

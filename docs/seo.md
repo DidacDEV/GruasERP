@@ -62,8 +62,8 @@ fecha).
 | Todo el contenido público llega en el HTML inicial (incluido el formulario de contacto) | — |
 
 **El dominio real se cambia en un único sitio**: `company.domain` en `frontend/app/lib/company.ts`
-(`https://gruassanfer.es`, elegido el 2026-09-23 y pendiente de compra). Canónicas, sitemap,
-robots, Open Graph y datos estructurados salen de ahí.
+(`https://gruassanfer.es`, elegido el 2026-09-23 y en funcionamiento desde el 2026-09-25).
+Canónicas, sitemap, robots, Open Graph y datos estructurados salen de ahí.
 
 ## Palabras clave por página
 
@@ -104,13 +104,15 @@ robots, Open Graph y datos estructurados salen de ahí.
 
 Lo que más pesa para salir el primero en "grúa + zona" no es la web, sino la ficha de Google Maps.
 
-1. **Dominio** `gruassanfer.es` comprado antes de desplegar (ya está puesto en `company.domain`).
-   Si al final fuera otro, cambiarlo ahí.
+1. ✅ **Dominio** `gruassanfer.es`: comprado en IONOS y conectado el 2026-09-25
+   (`docs/deployment_checklist.md`, sección 6).
 2. **Perfil de Empresa de Google (Google Business Profile)**: crearlo y verificarlo con el mismo
    nombre, dirección y teléfono que la web; categoría principal "Servicio de grúa"; horario 24 horas;
    zona de servicio; fotos reales de la grúa; enlace a la web.
 3. **Google Search Console y Bing Webmaster Tools**: verificar el dominio y enviar
-   `https://<dominio>/sitemap.xml`.
+   `https://gruassanfer.es/sitemap.xml`. En Search Console, la propiedad de tipo "Dominio" se
+   verifica con un registro TXT que se añade en el DNS de IONOS (sin tocar el TXT `v=spf1` que ya
+   existe). Bing permite importar el sitio desde Search Console.
 4. **Reseñas en Google**: pedírselas a cada cliente satisfecho (enlace directo a la reseña de la
    ficha). Es el factor más influyente en el mapa de Google después de la distancia.
 5. **Mismos datos (nombre, dirección, teléfono) en directorios**: Apple Maps (Apple Business

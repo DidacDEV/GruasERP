@@ -1,5 +1,27 @@
 # Changelog
 
+## Dominio propio: gruassanfer.es (2026-09-25)
+
+La web de producción ya se sirve en `https://gruassanfer.es`. Solo hubo cambios de configuración,
+no de código: `company.domain` apuntaba ya al dominio desde el 2026-09-23, así que las canónicas,
+el sitemap, `robots.txt` y los datos estructurados ya eran correctos. Registros y avisos en
+`docs/deployment_checklist.md` (sección 6).
+
+- **DNS en IONOS** (donde se compró el dominio): el registro A del dominio principal apunta a Render
+  (`216.24.57.1`), sin registro AAAA, y `www` es un CNAME a `gruassanfer-web.onrender.com`. El
+  correo de IONOS (MX, SPF, `autodiscover`) no se tocó.
+- **Render**: `gruassanfer.es` y `www.gruassanfer.es` añadidos a `gruassanfer-web`. Render emitió el
+  certificado HTTPS y redirige `www` y `http` a `https://gruassanfer.es`.
+- **Backend**: `CORS_ORIGINS` pasa a `https://gruassanfer.es,https://gruassanfer-web.onrender.com`.
+  La API sigue en `gruassanfer-api.onrender.com`. Al guardar la variable, la API estuvo unos 20 s sin
+  responder (502) mientras volvía a desplegarse, como ya advierte el checklist.
+
+Verificado desde fuera: las redirecciones; las 12 URLs del sitemap con 200 y su canónica en el
+dominio; las URLs antiguas en inglés con 308; `/admin` como única página con manifest; ninguna
+página con el aviso amarillo; y el preflight CORS aceptado desde el dominio y rechazado desde otros
+orígenes. Las pruebas funcionales con el móvil (panel instalado, notificaciones, formulario real y
+foto) siguen pendientes y se harán ya en el dominio.
+
 ## Mapas en producción: identificación propia, Photon primero y respaldo con GPS (2026-09-24)
 
 Tras el primer despliegue, la verificación en Render encontró dos funciones de mapas que fallaban
