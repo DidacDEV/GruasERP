@@ -899,6 +899,13 @@ Todo lo que falta pasa a `docs/backlog.md` (ver `docs/CHANGELOG.md`, misma fecha
 repartido entre varios documentos. Se borraron las listas antiguas: la sección "What's Left" de este
 archivo, las propuestas de `docs/seo.md` y `docs/delivery_plan.txt`.
 
+## Favicon propio (2026-09-25)
+
+Ver `docs/CHANGELOG.md` (misma fecha). La pestaña del navegador enseñaba el icono de Vercel de la
+plantilla de Next.js. `app/favicon.ico` es ahora el logo (hexágono con el interior blanco, en 16,
+32, 48 y 256 px), y Google lo cogerá cuando vuelva a rastrear la portada. Si cambia el logo, este
+archivo hay que rehacerlo a mano (`docs/seo.md`).
+
 ---
 
 *Last updated: 2026-09-25*

@@ -1,5 +1,30 @@
 # Changelog
 
+## Favicon propio: el logo en la pestaña y en Google (2026-09-25)
+
+La pestaña del navegador enseñaba el icono de Vercel (un triángulo blanco en un círculo negro): era
+el `app/favicon.ico` de la plantilla de Next.js, que nunca se había cambiado. En Google, junto al
+resultado sale un mundo, el icono genérico que pone mientras no tiene el de una web (la web es
+nueva). Cuando lo coja, ya será el logo y no el de Vercel.
+
+- `app/favicon.ico` nuevo, hecho a partir de `public/images/Logo.png`, con los mismos tamaños que
+  el anterior (16, 32, 48 y 256 px; 37 KB). En el PNG del logo, el interior del hexágono (la franja
+  de las estrellas y la línea entre los dos bordes) es transparente: en el favicon se rellena de
+  blanco, para que se vea igual que en la barra de navegación, y lo de fuera del hexágono queda
+  transparente. Así se ve bien en pestañas claras y oscuras.
+- Sin cambios de código: Next.js ya enlaza `app/favicon.ico` en todas las páginas, y la dirección
+  del enlace cambia cuando cambia el archivo, así que los navegadores cogen el nuevo en vez del que
+  tenían guardado (si alguno sigue enseñando el antiguo, basta con recargar con Ctrl+F5).
+- Google cambia el icono de sus resultados cuando vuelve a rastrear la portada, y puede tardar de
+  días a semanas. Para acelerarlo, solicitar la indexación de la portada en Search Console
+  (`docs/backlog.md`, sección 2).
+- Visto de paso: el logo negro casi no se ve sobre el fondo oscuro del pie de página (propuesta 13
+  del backlog).
+
+Verificado: `npm run lint` y `npm run build` sin avisos; con `next start`, todas las páginas
+enlazan el favicon nuevo y `/favicon.ico` sirve exactamente ese archivo; Chrome (Playwright) lo
+decodifica y se ve bien a 16, 32 y 48 px sobre fondo oscuro, gris y blanco.
+
 ## Lista única de pendientes: docs/backlog.md (2026-09-25)
 
 Lo que faltaba por hacer estaba repartido entre `current_state.md` ("What's Left"), `seo.md`,

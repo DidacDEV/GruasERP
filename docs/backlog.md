@@ -22,9 +22,6 @@ Por este orden:
 - [ ] 🤖 `/admin`: añadir `autocomplete="current-password"` al campo de contraseña
       (`AdminContent.tsx`). Sin él, el móvil puede no ofrecer guardarla. Conviene tenerlo antes de
       instalar el panel en el móvil de Jorge.
-- [ ] 👤 Push de los commits locales (`58b6b43` y `12bf593`, más los que se añadan). Publica la
-      calculadora que enseña las direcciones entendidas; comprobarlo en
-      `https://gruassanfer.es/presupuestos`.
 - [ ] 👤 Pruebas con el móvil, siempre en `https://gruassanfer.es/admin` y no en `onrender.com`
       (checklist, sección 5):
   - entrar con las credenciales nuevas;
@@ -49,6 +46,10 @@ Google y sus reseñas.
 
 - [ ] 👤 Search Console: enviar `https://gruassanfer.es/sitemap.xml` y solicitar la indexación de
       las páginas principales (en curso el 2026-09-25).
+- [ ] 👤 Search Console: Inspección de URLs → `https://gruassanfer.es/` → "Solicitar
+      indexación", para que Google coja el favicon nuevo. Google cambia el icono del resultado (hoy,
+      un mundo) cuando vuelve a rastrear la portada; puede tardar de días a semanas. Visto el
+      2026-09-25.
 - [ ] 👤 Search Console: añadir a Jorge como usuario con permiso "Total" (Configuración →
       Usuarios y permisos).
 - [ ] 👤 Bing Webmaster Tools: "Importar desde Google Search Console".
@@ -105,6 +106,9 @@ Numeradas para poder contestar "sí a la 1, 3 y 7".
 12. **"Confirmar por WhatsApp" de la calculadora con el mensaje ya escrito** (recogida, entrega, km
     y precio), como ya hace el aviso de "dirección no encontrada". Así Jorge recibe los datos sin
     que el cliente tenga que repetirlos. Nueva, 2026-09-25.
+13. **Logo visible en el pie de página.** El logo es negro y casi no se ve sobre el fondo oscuro
+    del pie. Mostrarlo en blanco, como ya hace la portada (`brightness-0 invert` en `Hero.tsx`):
+    una clase más en `Footer.tsx`. Nueva, 2026-09-25.
 
 ## 5. Contenido y decisiones de Jorge
 
@@ -117,7 +121,8 @@ Numeradas para poder contestar "sí a la 1, 3 y 7".
       `ImagePlaceholder.tsx`), y de la grúa sin retocar: las dos actuales muestran matrículas
       distintas (5241/6241 FRC). Difuminar la matrícula del coche del cliente que se ve encima.
       Idea suya: de portada, la grúa cargando 3 vehículos, cuando la cuchara esté reparada.
-- [ ] Logotipo oficial y colores corporativos definitivos (`company_information.md`).
+- [ ] Logotipo oficial y colores corporativos definitivos (`company_information.md`). Al cambiar
+      el logo, rehacer también `app/favicon.ico` (cómo, en `docs/seo.md`).
 - [ ] Modelos 3D `.glb` definitivos para el visor de `/sobre-nosotros`, que está pausado.
 - [ ] Lista de poblaciones donde trabaja (para la propuesta 1).
 - [ ] ¿Quiere ya el formulario de presupuesto con marca, modelo, peso y longitud del vehículo?

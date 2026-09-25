@@ -60,6 +60,7 @@ fecha).
 | Datos estructurados: negocio local (`AutomotiveBusiness`) con dirección, teléfono, horario 24/7, zona de servicio, formas de pago y los 5 servicios (con la URL de su página); y `WebSite` (nombre del sitio en Google) | `app/components/StructuredData.tsx` |
 | Aviso legal (LSSI-CE), política de privacidad (RGPD) con apartado de cookies, e información básica de protección de datos en los formularios de contacto y reseñas | `app/aviso-legal`, `app/politica-de-privacidad`, `ContactForm.tsx`, `ReviewForm.tsx` |
 | Todo el contenido público llega en el HTML inicial (incluido el formulario de contacto) | — |
+| Favicon con el logo (pestaña del navegador y resultados de Google) e icono de iPhone | `app/favicon.ico`, `app/apple-icon.tsx` |
 
 **El dominio real se cambia en un único sitio**: `company.domain` en `frontend/app/lib/company.ts`
 (`https://gruassanfer.es`, elegido el 2026-09-23 y en funcionamiento desde el 2026-09-25).
@@ -99,6 +100,12 @@ Canónicas, sitemap, robots, Open Graph y datos estructurados salen de ahí.
   mismo y puede considerarlo marcado engañoso. Las reseñas que cuentan para Google Maps son las de
   Google.
 - Validar los datos estructurados tras cada cambio en https://search.google.com/test/rich-results.
+- **Si cambia el logo** (`public/images/Logo.png`): el icono de iPhone, los de la app del panel y la
+  imagen de vista previa salen de él solos al compilar, pero `app/favicon.ico` es un archivo fijo
+  (Next.js no deja generarlo con código) y hay que rehacerlo: rellenar de blanco el interior del
+  hexágono (lo de fuera, transparente), dejarlo cuadrado y exportarlo en 16, 32, 48 y 256 px.
+  Google tarda de días a semanas en cambiar el icono de sus resultados; para acelerarlo, solicitar
+  la indexación de la portada en Search Console.
 
 ## Checklist del lanzamiento (fuera del código)
 
