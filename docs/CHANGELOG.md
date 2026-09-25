@@ -1,5 +1,23 @@
 # Changelog
 
+## Calculadora: enseña las direcciones que ha entendido (2026-09-25)
+
+La calculadora de `/presupuestos` solo mostraba los km y el precio. Cuando el cliente escribe una
+dirección a mano sin elegir sugerencia, se usa el primer resultado de Photon, que no siempre es el
+que el cliente quería decir. Por ejemplo, "Gran Via 1, Madrid" se entendía como "Avenida de la Gran
+Vía del Este 1": el cliente veía un precio sin poder saber que la dirección estaba mal.
+
+- El resultado (`TransportQuoteForm.tsx`) enseña ahora "Recogida" y "Entrega" tal como las ha
+  entendido la calculadora, encima de la distancia y el precio y con el mismo estilo. Debajo va un
+  consejo: si alguna no es la correcta, elegirla en la lista de sugerencias y volver a calcular.
+- No hizo falta tocar la API: `/api/route-distance` ya devolvía `originLabel` y `destinationLabel`,
+  pero la web no los mostraba.
+
+Verificado con `npm run lint` y `npm run build` sin avisos y en el navegador (Playwright, con
+`next start`) en escritorio y móvil (390 px), sin errores de consola. "Gran Via 1, Madrid" escrita a
+mano muestra "Avenida de la Gran Vía del Este 1, Madrid" (486,9 km); eligiendo la sugerencia
+"Gran Vía 1, Madrid" y volviendo a calcular, sale bien (492,7 km).
+
 ## Dominio propio: gruassanfer.es (2026-09-25)
 
 La web de producción ya se sirve en `https://gruassanfer.es`. Solo hubo cambios de configuración,

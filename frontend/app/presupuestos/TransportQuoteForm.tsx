@@ -126,6 +126,25 @@ export default function TransportQuoteForm() {
 
       {result && (
         <div className="bg-white dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700/50 rounded-xl p-6 space-y-4 shadow-sm">
+          {/* Con texto libre, la dirección la elige el buscador (su primer resultado), que puede no
+              ser la que el cliente tenía en mente. Enseñarla le deja ver el error antes de fiarse
+              del precio. */}
+          <div className="space-y-2">
+            <dl className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <dt className="text-sm text-gray-500 dark:text-gray-400">Recogida</dt>
+                <dd className="font-medium text-gray-900 dark:text-white">{result.originLabel}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-gray-500 dark:text-gray-400">Entrega</dt>
+                <dd className="font-medium text-gray-900 dark:text-white">{result.destinationLabel}</dd>
+              </div>
+            </dl>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              ¿Alguna dirección no es la correcta? Elígela en la lista de sugerencias al escribirla y
+              vuelve a calcular.
+            </p>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <p className="text-sm text-gray-500 dark:text-gray-400">Distancia total</p>

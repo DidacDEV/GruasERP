@@ -477,10 +477,9 @@ desde el 2026-09-25.
       primero por la recogida; hoy navega directamente a la entrega.
 - [x] Desactivar en producción la documentación pública de la API (`/docs` de FastAPI)
       (2026-09-24, `ENABLE_API_DOCS=false` en `render.yaml`).
-- [ ] Calculadora de presupuestos: mostrar qué direcciones ha entendido (hoy solo km y precio).
-      Con texto libre, el primer resultado de Photon no siempre es el correcto (p. ej. "Gran Via 1,
-      Madrid" → "Avenida de la Gran Vía del Este 1"); `/api/route-distance` ya devuelve
-      `originLabel`/`destinationLabel`. Visto el 2026-09-24.
+- [x] Calculadora de presupuestos: enseña qué direcciones ha entendido (2026-09-25). Antes solo
+      mostraba los km y el precio, y con texto libre el primer resultado de Photon no siempre es el
+      correcto (p. ej. "Gran Via 1, Madrid" → "Avenida de la Gran Vía del Este 1").
 - [ ] Numeración de facturas: el año sale de la hora UTC (`create_invoice` en
       `backend/app/crud.py`), así que una factura emitida entre las 00:00 y la 01:00 del 1 de
       enero (hora española) llevaría número del año anterior. Visto el 2026-09-24; sin corregir.
@@ -1008,6 +1007,13 @@ El fallo abierto del 2026-09-24 ("Tàrrega" → Albania) no era de la web: curl 
 y se comprobó que el navegador real y los clientes que envían UTF-8 funcionan. No hubo cambios de
 código. Detalle en "What's Left" §2; cómo probar bien la API, en `docs/deployment_checklist.md`
 (sección 8).
+
+## Calculadora: direcciones entendidas (2026-09-25)
+
+Ver `docs/CHANGELOG.md` (misma fecha). El resultado de `/presupuestos` enseña ahora la recogida y
+la entrega tal como las ha entendido la calculadora, con un consejo para corregirlas eligiendo una
+sugerencia. Así el cliente ve si la dirección está mal antes de fiarse del precio. Era la propuesta
+aprobada de "What's Left" §4.
 
 ---
 
