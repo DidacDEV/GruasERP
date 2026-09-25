@@ -1,5 +1,25 @@
 # Changelog
 
+## "Ver ruta" pasa primero por la recogida (2026-09-26)
+
+Era la propuesta 8 del backlog, aprobada el 2026-09-25. En `/admin` ("Mis servicios" y el
+expediente), "Ver ruta" llevaba directamente a la entrega, sin pasar por donde está el vehículo.
+
+- Ahora, con recogida y entrega, la ruta de Google Maps pasa primero por la recogida (como parada) y
+  termina en la entrega.
+- Cuando se registra la hora de llegada al cliente (Horarios → "Ahora"), la ruta va directa a la
+  entrega: si se vuelve a abrir con el vehículo ya cargado, no manda de vuelta a la recogida.
+- Sin entrega (p. ej. un arranque de batería), va a la recogida, como antes. Siempre en coche
+  (`travelmode=driving`) y saliendo de donde esté el móvil.
+- La función estaba copiada en `MyServicesSection.tsx` y en `ServiceExpediente.tsx`: queda una sola,
+  en `ServiceExpediente.tsx`.
+- Límite conocido: Google avisa de que alguna de sus apps puede ignorar las paradas. En ese caso la
+  ruta va directa a la entrega, como antes. Conviene probarlo en el móvil de Jorge.
+
+Verificado en el navegador (Playwright, 390 px) con datos de prueba en la base de datos local,
+borrados después: transporte sin llegada → entrega con la recogida como parada; tras pulsar "Ahora"
+en la hora de llegada → directa a la entrega; arranque de batería → a la recogida.
+
 ## Fuera de public/ los archivos que no se usaban (2026-09-26)
 
 Era la propuesta 7 del backlog, aprobada el 2026-09-25. Nada del código hacía referencia a ellos;

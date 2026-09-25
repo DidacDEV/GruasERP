@@ -181,9 +181,20 @@ function formatDateTime(iso: string | null): string {
   return new Date(iso).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
 }
 
-function navigationUrl(service: Service): string {
-  const destination = service.delivery_location || service.pickup_location;
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
+// Ruta de Google Maps (sale desde donde esté el móvil). Con recogida y entrega, mientras no se ha
+// registrado la hora de llegada al cliente, pasa primero por la recogida como parada; después va
+// directa a la entrega, para no volver atrás si se abre otra vez con el vehículo ya cargado. Sin
+// entrega (p. ej. un arranque de batería), va a la recogida. Si una app de Google Maps no admite
+// paradas (waypoints), las ignora y va directa al destino.
+export function navigationUrl(service: Service): string {
+  const params = new URLSearchParams({ api: '1', travelmode: 'driving' });
+  if (!service.delivery_location) {
+    params.set('destination', service.pickup_location);
+  } else {
+    params.set('destination', service.delivery_location);
+    if (!service.arrival_time) params.set('waypoints', service.pickup_location);
+  }
+  return `https://www.google.com/maps/dir/?${params}`;
 }
 
 type VehicleDraft = {

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { FaMapMarkedAlt } from 'react-icons/fa';
 import { services as serviceCatalog } from '../lib/company';
-import ServiceExpediente, { type Service } from './ServiceExpediente';
+import ServiceExpediente, { navigationUrl, type Service } from './ServiceExpediente';
 import { useAdminApi } from './useAdminApi';
 
 const SERVICE_TYPE_LABELS: Record<string, string> = Object.fromEntries(serviceCatalog.map((s) => [s.slug, s.title]));
@@ -15,11 +15,6 @@ const STATUS_LABELS: Record<Service['status'], string> = {
   completed: 'Completado',
   cancelled: 'Cancelado',
 };
-
-function navigationUrl(service: Service): string {
-  const destination = service.delivery_location || service.pickup_location;
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
-}
 
 type Props = {
   authHeader: string;

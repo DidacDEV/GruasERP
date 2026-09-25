@@ -84,8 +84,6 @@ Numeradas para poder contestar "sí a la 1, 3 y 7".
 5. **`/sobre-nosotros`**: ocultar "Visor 3D en construcción" y las fotos "próximamente" hasta
    tener el contenido.
 6. **Mapa de Google Maps que solo se cargue al pulsarlo**: evita sus cookies sin consentimiento.
-8. **"Ver ruta" en Mis servicios** (`MyServicesSection.tsx`, `ServiceExpediente.tsx`): pasar
-   primero por la recogida. Hoy navega directamente a la entrega.
 9. **Desactivar la dirección `gruassanfer-web.onrender.com`** (Render → Custom Domains) para que
    la web solo exista en `gruassanfer.es`. En contra: la dirección antigua daría 404, no
    redirigiría.
