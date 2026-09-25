@@ -1,5 +1,25 @@
 # Changelog
 
+## Calculadora: "Confirmar por WhatsApp" con los datos ya escritos (2026-09-26)
+
+Era la propuesta 12 del backlog, aprobada el 2026-09-25. El botón abría WhatsApp sin texto, y el
+cliente tenía que volver a escribir las direcciones. Ahora el mensaje lleva los datos del cálculo
+(`TransportQuoteForm.tsx`):
+
+> Hola, me gustaría pedir un transporte de vehículo.
+> Recogida: Linyola, Pla d'Urgell
+> Entrega: Tàrrega, Urgell
+> Distancia: 30.6 km
+> Precio estimado por la calculadora de la web: 27.54 €
+> ¿Me podéis confirmar si es posible y el precio final? Gracias.
+
+Como pidió el propietario, el precio va marcado como estimado y el mensaje termina con una pregunta:
+es una consulta, no un precio cerrado que se exige. Las direcciones son las que ha entendido la
+calculadora, las mismas que se ven en pantalla.
+
+Verificado en el navegador (Playwright): Linyola → Tàrrega da 30,6 km y 27,54 €, y el enlace abre
+`wa.me/34682415369` con el mensaje de arriba.
+
 ## "Pedir reseña por WhatsApp" en los servicios completados (2026-09-26)
 
 Era la propuesta 11 del backlog, aprobada el 2026-09-25 aunque todavía no existe la ficha de Google.

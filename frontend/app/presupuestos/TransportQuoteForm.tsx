@@ -159,8 +159,18 @@ export default function TransportQuoteForm() {
             Precio orientativo calculado a {pricing.transportPricePerKm.toFixed(2)} €/km. No incluye posibles
             recargos y está sujeto a confirmación final por parte de {company.name}.
           </p>
+          {/* El mensaje lleva los datos del cálculo para que el cliente no tenga que repetirlos. El
+              precio va marcado como estimado y el mensaje pide confirmación: es una consulta, no un
+              precio cerrado que se exige. */}
           <a
-            href={company.whatsappHref}
+            href={`${company.whatsappHref}?text=${encodeURIComponent(
+              `Hola, me gustaría pedir un transporte de vehículo.\n` +
+                `Recogida: ${result.originLabel}\n` +
+                `Entrega: ${result.destinationLabel}\n` +
+                `Distancia: ${result.distanceKm} km\n` +
+                `Precio estimado por la calculadora de la web: ${result.price.toFixed(2)} €\n` +
+                `¿Me podéis confirmar si es posible y el precio final? Gracias.`
+            )}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 transition-colors"
