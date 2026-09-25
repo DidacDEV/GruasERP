@@ -81,10 +81,6 @@ Numeradas para poder contestar "sí a la 1, 3 y 7".
    poblaciones de Jorge; no se inventa.
 2. **Versión en catalán de la web.** Mucha gente de Lleida busca en catalán. Es el cambio más
    grande de la lista.
-3. **Vídeo de la portada más ligero** (hoy 14 MB) con imagen de portada, y quitar la animación de
-   entrada del hero (el texto aparece, desaparece y vuelve a aparecer). Cada visita gasta 14 MB de
-   los 5 GB/mes de tráfico de Render. El 2026-08-28 Jorge pidió dejar el vídeo tal cual; se vuelve
-   a proponer por la velocidad en el móvil y por el coste.
 4. **Portada con caché (ISR)** en vez de generarse en cada visita por las reseñas.
 5. **`/sobre-nosotros`**: ocultar "Visor 3D en construcción" y las fotos "próximamente" hasta
    tener el contenido.

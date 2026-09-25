@@ -23,8 +23,8 @@ Hobby. Todo en la región de Fráncfort (UE).
   gratis se borra a los 30 días y no tiene copias; y una web gratis se apaga tras 15 min sin
   visitas (el siguiente visitante espera ~1 min).
 - **Tráfico**: el plan Hobby incluye 5 GB/mes de salida; a partir de ahí, 0,15 $/GB. Lo que más
-  gasta es el vídeo de la portada (14 MB por visita; ver la propuesta "vídeo de la portada más
-  ligero" en `docs/backlog.md`). El consumo se ve en Dashboard → Billing.
+  gasta es el vídeo de la portada (1,4 MB por visita desde el 2026-09-26; antes, 14 MB). El
+  consumo se ve en Dashboard → Billing.
 - **Dominios propios**: el plan Hobby incluye 2 (`gruassanfer.es` y su `www`); cada uno extra,
   0,25 $/mes. La API se queda en `gruassanfer-api.onrender.com`: no necesita dominio propio.
 

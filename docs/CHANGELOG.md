@@ -1,6 +1,24 @@
 # Changelog
 
-## Facturas: el año del número sale de la hora de España (2026-09-25)
+## Portada: vídeo 10 veces más ligero, imagen de portada y sin parpadeo del texto (2026-09-26)
+
+Era la propuesta 3 del backlog, aprobada el 2026-09-25.
+
+- **Vídeo**: `public/media/0711.mp4` (14 MB) pasa a `public/media/hero.mp4` (1,4 MB), con la
+  misma resolución (1980×800) y duración (10 s). Se ha vuelto a comprimir (H.264, CRF 28) y se le
+  ha quitado la pista de audio, que nunca sonaba porque el vídeo va silenciado. Además, empieza a
+  reproducirse antes de descargarse entero (`faststart`). Comparando fotogramas a tamaño real no
+  se ve diferencia. Cada visita a la portada gasta ahora 1,4 MB de los 5 GB/mes de Render, en vez
+  de 14 MB.
+- **Imagen de portada** (`public/media/hero-poster.jpg`, 97 KB): el primer fotograma del vídeo, en
+  el atributo `poster`. Se ve mientras el vídeo carga o si el móvil no lo reproduce solo (p. ej.
+  con el ahorro de batería), en vez del degradado gris.
+- **Sin animación de entrada** (`Hero.tsx`): el texto llegaba visible en el HTML y, al cargar el
+  JavaScript, GSAP lo escondía y lo volvía a mostrar (se veía aparecer, desaparecer y reaparecer).
+  Sin la animación, `Hero.tsx` ya no necesita ser un componente de cliente y la portada carga
+  menos JavaScript. GSAP se sigue usando en las demás secciones (`AnimatedFeatureSection.tsx`).
+
+## Facturas: el año del número sale de la hora de España (2026-09-26)
 
 `create_invoice` (`backend/app/crud.py`) tomaba el año del número de factura de la hora UTC del
 servidor, que en invierno va una hora por detrás de la española: una factura emitida entre las
