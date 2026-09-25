@@ -11,7 +11,7 @@ listas que había repartidas por varios documentos. **Lo pendiente solo se apunt
   `docs/current_state.md` si es importante). Así este archivo solo tiene lo que falta.
 - Una tarea nueva se añade en su sección, con la fecha en que se vio.
 
-*Actualizado: 2026-09-25.*
+*Actualizado: 2026-09-26.*
 
 ---
 
@@ -19,6 +19,15 @@ listas que había repartidas por varios documentos. **Lo pendiente solo se apunt
 
 Por este orden:
 
+- [ ] 🤖 ⚠️ **Urgente e importante, en cuanto exista la ficha de Google** (Jorge la crea el
+      2026-09-26), con su enlace para escribir una reseña:
+  - botón "Déjanos tu reseña en Google" en lugar del formulario de reseñas de la portada: las
+    reseñas de la web no cuentan para Google (era la propuesta 10, aprobada el 2026-09-25; no se
+    pone antes para no enseñar un botón que no funciona);
+  - poner ese enlace en `company.reviewUrl` (`lib/company.ts`): lo usa el botón "Pedir reseña por
+    WhatsApp" de `/admin`, que hoy lleva a las reseñas de la portada. Retocar el mensaje si hace
+    falta (`reviewRequestUrl` en `ServiceExpediente.tsx`);
+  - añadir la ficha como `sameAs` en `StructuredData.tsx`.
 - [ ] 🤖 `/admin`: añadir `autocomplete="current-password"` al campo de contraseña
       (`AdminContent.tsx`). Sin él, el móvil puede no ofrecer guardarla. Conviene tenerlo antes de
       instalar el panel en el móvil de Jorge.
@@ -30,6 +39,9 @@ Por este orden:
   - enviar un formulario real desde `/contacto` y comprobar que llegan el aviso y el mensaje;
   - subir una foto a un servicio de prueba, reiniciar el backend (Manual Deploy → Restart
     service) y comprobar que la foto sigue;
+  - en un servicio de prueba con recogida y entrega, pulsar "Ver ruta": Google Maps debe pasar
+    primero por la recogida (Google avisa de que alguna de sus apps puede ignorar la parada);
+  - completar ese servicio y probar "Pedir reseña por WhatsApp" (con un teléfono propio);
   - borrar los datos de prueba.
 - [ ] 👤 Borrar `C:\Users\didac\Desktop\claves-vapid-produccion.txt` cuando lleguen las
       notificaciones (así queda validada la clave privada de Render).
@@ -38,6 +50,8 @@ Por este orden:
       cual (ver sección 6).
 - [ ] 👤 Confirmar a nombre de quién está el dominio en IONOS. Lo recomendable es que sea de Jorge,
       el titular del negocio.
+- [ ] 👤 (Opcional) En Render, quitar `https://gruassanfer-web.onrender.com` de `CORS_ORIGINS` del
+      backend: esa dirección ya redirige al dominio y no la necesita (checklist, sección 3).
 
 ## 2. SEO fuera de la web
 
@@ -62,8 +76,8 @@ Google y sus reseñas.
       lo tienen.
 - [ ] 👤 Crear las redes sociales previstas (Facebook, Instagram, TikTok y LinkedIn, según
       `company_information.md`) con el enlace a la web.
-- [ ] 🤖 Añadir la ficha de Google y las redes como `sameAs` en `StructuredData.tsx`, cuando
-      existan.
+- [ ] 🤖 Añadir las redes sociales como `sameAs` en `StructuredData.tsx`, cuando existan (la ficha
+      de Google va en la tarea urgente de la sección 1).
 - [ ] 👤 Conseguir enlaces desde webs de la zona: talleres, centros de baja, la aseguradora,
       prensa local.
 - [ ] 👤 (Opcional, de pago) Anuncios de Google para "grúa + zona": es la única forma de salir
@@ -71,21 +85,22 @@ Google y sus reseñas.
 
 ## 3. Fallos por corregir
 
-Ninguno conocido.
+- [ ] 🤖 `/admin` en móviles estrechos (390 px): la fila "Activar notificaciones · Cerrar sesión"
+      de la cabecera se sale 11 px por la derecha, "Cerrar sesión" queda cortado y aparece una barra
+      de desplazamiento horizontal (`AdminContent.tsx`). Visto el 2026-09-26.
 
-## 4. Propuestas pendientes de decisión (sí / no)
+## 4. Propuestas
 
-Numeradas para poder contestar "sí a la 1, 3 y 7".
+Las propuestas nuevas se numeran para poder contestar "sí a la 1, 3 y 7". Las 12 del 2026-09-25 ya
+están decididas: las rechazadas (5 y 6) están en `docs/decisions.md`, la 10 está en la sección 1 y
+el resto, hecho (`docs/CHANGELOG.md`). Quedan en curso, aprobadas el 2026-09-25:
 
-1. **Poblaciones y preguntas frecuentes en la portada** (SEO local). Necesita la lista de
-   poblaciones de Jorge; no se inventa.
-2. **Versión en catalán de la web.** Mucha gente de Lleida busca en catalán. Es el cambio más
-   grande de la lista.
-5. **`/sobre-nosotros`**: ocultar "Visor 3D en construcción" y las fotos "próximamente" hasta
-   tener el contenido.
-6. **Mapa de Google Maps que solo se cargue al pulsarlo**: evita sus cookies sin consentimiento.
-10. **Botón "Déjanos tu reseña en Google"** en lugar del formulario de reseñas de la web: las
-    reseñas de la web no cuentan para Google. Necesita el enlace de la ficha.
+1. **Poblaciones y preguntas frecuentes en la portada** (SEO local). Jorge trabaja en cualquier
+   sitio y dejó elegir la lista: las comarcas de Lleida con sus capitales y pueblos grandes, más los
+   cercanos de la Franja (Fraga, Binéfar, Monzón...). Unas 60, no los 231 municipios: Google trata
+   las listas largas de pueblos como relleno de palabras clave.
+2. **Versión en catalán de toda la web pública**, textos legales incluidos, con direcciones en
+   catalán (`/ca/serveis/...`) y botón ES | CA. El castellano no cambia. La mejor opción para el SEO.
 
 ## 5. Contenido y decisiones de Jorge
 

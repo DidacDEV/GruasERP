@@ -906,6 +906,25 @@ plantilla de Next.js. `app/favicon.ico` es ahora el logo (hexágono con el inter
 32, 48 y 256 px), y Google lo cogerá cuando vuelva a rastrear la portada. Si cambia el logo, este
 archivo hay que rehacerlo a mano (`docs/seo.md`).
 
+## Propuestas del backlog: primera tanda (2026-09-26)
+
+Ver `docs/CHANGELOG.md` (misma fecha). El 2026-09-25 se decidieron las 12 propuestas del backlog.
+Hecho en esta tanda:
+
+- Facturas: el año del número sale de la hora de España, no de la UTC del servidor.
+- Portada: vídeo de 1,4 MB (antes 14 MB) con imagen de portada y sin animación de entrada; y se sirve
+  desde caché, regenerándose como mucho cada 10 minutos (ISR), en vez de generarse en cada visita.
+- `public/` sin los archivos que no se usaban (los modelos 3D provisionales, guardados fuera del
+  repo).
+- `/admin`: "Ver ruta" pasa por la recogida hasta que se registra la llegada; y botón "Pedir reseña
+  por WhatsApp" en los servicios completados (hoy lleva a las reseñas de la portada; cuando exista
+  la ficha de Google, llevará a ella).
+- Calculadora: "Confirmar por WhatsApp" con los datos y el precio estimado ya escritos.
+- `gruassanfer-web.onrender.com` redirige a `gruassanfer.es`.
+
+Rechazadas: la 5 y la 6 (`docs/decisions.md`). Pendientes (`docs/backlog.md`): la 10, urgente, en
+cuanto exista la ficha de Google; y la 1 y la 2 (poblaciones en la portada y versión en catalán).
+
 ---
 
-*Last updated: 2026-09-25*
+*Last updated: 2026-09-26*

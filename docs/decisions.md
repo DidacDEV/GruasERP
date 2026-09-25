@@ -177,3 +177,44 @@ Status
 
 Current. Revisit if the monthly cost or the outbound traffic (5 GB/month included) grows
 significantly. Operating guide: `docs/deployment_checklist.md`.
+
+---
+
+## Mapa de Google Maps (2026-09-25)
+
+Selected
+
+Keep the embedded Google Maps map loading with the page (homepage coverage section and
+`/contacto`, `GoogleMapEmbed.tsx`).
+
+Rejected alternative
+
+Show a "Ver mapa" button and load the map only after a click (backlog proposal 6).
+
+Reason
+
+Strictly, the Spanish cookie law (LSSI-CE, art. 22.2) asks for consent before third-party cookies
+such as Google Maps' are set, and the privacy policy only informs about them. The risk was judged
+low for a business of this size (fines usually follow a complaint) and the map stays visible.
+
+Status
+
+Current. Revisit if a cookie banner is ever shown (e.g. when Google Analytics is set up): the map
+could then wait for the same consent.
+
+---
+
+## Visor 3D y fotos "próximamente" en /sobre-nosotros (2026-09-25)
+
+Selected
+
+Keep the "Visor 3D en construcción" notice and the "próximamente" photo placeholders visible on
+`/sobre-nosotros`.
+
+Rejected alternative
+
+Hide them until the final 3D models and photos exist (backlog proposal 5).
+
+Status
+
+Current, until the final models and photos arrive (`docs/backlog.md`, section 5).

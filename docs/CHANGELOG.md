@@ -1,5 +1,22 @@
 # Changelog
 
+## Backlog: decididas las 12 propuestas (2026-09-26)
+
+El 2026-09-25 se contestó a las 12 propuestas de `docs/backlog.md`. Las aprobadas y ya hechas tienen
+su entrada en este changelog (3, 4, 7, 8, 9, 11 y 12). El resto:
+
+- **Rechazadas**: la 5 (ocultar en `/sobre-nosotros` el visor 3D y las fotos "próximamente") y la 6
+  (cargar el mapa de Google solo al pulsarlo; se acepta el riesgo bajo de la ley de cookies). Quedan
+  en `docs/decisions.md` para no volver a proponerlas sin un motivo nuevo.
+- **La 10** (botón "Déjanos tu reseña en Google") está aprobada, pero espera a que exista la ficha de
+  Google para no enseñar un botón que no funciona. Pasa a la sección 1 del backlog como tarea
+  urgente e importante, junto con poner el enlace de la ficha en `company.reviewUrl` y en los datos
+  estructurados.
+- **La 1 y la 2** (poblaciones en la portada y versión en catalán) están aprobadas y en curso.
+- Nuevo en el backlog: un fallo de la cabecera de `/admin` en móviles estrechos (sección 3), la
+  prueba de "Ver ruta" y de "Pedir reseña" en el móvil (sección 1) y, como opcional, quitar la
+  dirección de Render de `CORS_ORIGINS`.
+
 ## La dirección de Render redirige a gruassanfer.es (2026-09-26)
 
 Era la propuesta 9 del backlog, aprobada el 2026-09-25 con un cambio: en vez de desactivar
