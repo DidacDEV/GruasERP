@@ -84,9 +84,6 @@ Numeradas para poder contestar "sí a la 1, 3 y 7".
 5. **`/sobre-nosotros`**: ocultar "Visor 3D en construcción" y las fotos "próximamente" hasta
    tener el contenido.
 6. **Mapa de Google Maps que solo se cargue al pulsarlo**: evita sus cookies sin consentimiento.
-7. **Borrar de `public/` los archivos sin uso**: 3 modelos `.glb` (70 MB: `grua.glb`,
-   `grua completa.glb` y `grua1.glb`; el visor está pausado), `media/00000.mp4` (10 MB) y la imagen
-   de Gemini (`.jfif`). Los `.glb` se pueden guardar fuera del repo hasta tener los definitivos.
 8. **"Ver ruta" en Mis servicios** (`MyServicesSection.tsx`, `ServiceExpediente.tsx`): pasar
    primero por la recogida. Hoy navega directamente a la entrega.
 9. **Desactivar la dirección `gruassanfer-web.onrender.com`** (Render → Custom Domains) para que
@@ -113,7 +110,9 @@ Numeradas para poder contestar "sí a la 1, 3 y 7".
       Idea suya: de portada, la grúa cargando 3 vehículos, cuando la cuchara esté reparada.
 - [ ] Logotipo oficial y colores corporativos definitivos (`company_information.md`). Al cambiar
       el logo, rehacer también `app/favicon.ico` (cómo, en `docs/seo.md`).
-- [ ] Modelos 3D `.glb` definitivos para el visor de `/sobre-nosotros`, que está pausado.
+- [ ] Modelos 3D `.glb` definitivos para el visor de `/sobre-nosotros`, que está pausado. Irán en
+      `frontend/public/models/`. Los provisionales están fuera del repo, en
+      `C:\Users\didac\Desktop\GruasERP-modelos-3d`.
 - [ ] Lista de poblaciones donde trabaja (para la propuesta 1).
 - [ ] ¿Quiere ya el formulario de presupuesto con marca, modelo, peso y longitud del vehículo?
       Lo pidió en `company_information.md` y se dejó para cuando lo pidiera; hoy la calculadora

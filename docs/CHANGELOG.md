@@ -1,5 +1,18 @@
 # Changelog
 
+## Fuera de public/ los archivos que no se usaban (2026-09-26)
+
+Era la propuesta 7 del backlog, aprobada el 2026-09-25. Nada del código hacía referencia a ellos;
+`frontend/public` pasa de unos 115 MB a 19 MB.
+
+- Los 3 modelos 3D provisionales (`grua.glb`, `grua completa.glb` y `grua1.glb`, 70 MB) se guardan
+  fuera del repo, en `C:\Users\didac\Desktop\GruasERP-modelos-3d`, hasta que lleguen los
+  definitivos. El visor de `/sobre-nosotros` sigue pausado (`ModelViewerComingSoon.tsx`) y
+  `ThreeDModelViewer.tsx` se conserva para cuando lleguen.
+- Borrados `public/media/00000.mp4` (10 MB) y la imagen de Gemini (`.jfif`, 2,6 MB).
+- Todos siguen en el historial de git, así que se pueden recuperar. Por lo mismo, el repositorio no
+  pesa menos: solo deja de copiarlos en cada compilación y despliegue.
+
 ## Portada en caché: se regenera cada 10 minutos en vez de en cada visita (2026-09-26)
 
 Era la propuesta 4 del backlog, aprobada el 2026-09-25. La portada se generaba de nuevo en cada
