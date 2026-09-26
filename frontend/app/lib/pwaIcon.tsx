@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 // Compone el logo centrado sobre fondo blanco a un tamaño dado, usado por los iconos de
 // instalación de la PWA (app/pwa-icon-192, app/pwa-icon-512 — ver
-// app/admin/manifest.webmanifest/route.ts). Mismo enfoque que app/apple-icon.tsx: no hay un
+// app/(es)/admin/manifest.webmanifest/route.ts). Mismo enfoque que app/apple-icon.tsx: no hay un
 // archivo cuadrado a esas resoluciones exactas.
 export async function renderPwaIcon(size: number): Promise<ImageResponse> {
   const logoData = await readFile(join(process.cwd(), "public/images/Logo.png"), "base64");

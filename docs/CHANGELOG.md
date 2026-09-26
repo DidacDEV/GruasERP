@@ -1,5 +1,69 @@
 # Changelog
 
+## La web, también en catalán (2026-09-26)
+
+Era la propuesta 2 del backlog, aprobada el 2026-09-25 con "lo que sea mejor para el SEO": toda la
+web pública en catalán, textos legales incluidos, con las direcciones traducidas. El castellano
+sigue en las mismas URLs y `/admin` sigue solo en castellano.
+
+- **Direcciones en catalán**: `/ca`, `/ca/serveis` y `/ca/serveis/auxili-en-carretera`,
+  `arrencada-de-bateria`, `canvi-de-rodes`, `transport-de-vehicles` y `baixa-de-vehicles`;
+  `/ca/pressupostos`, `/ca/qui-som`, `/ca/contacte`, `/ca/avis-legal` y
+  `/ca/politica-de-privacitat`. Todas están en `pagePaths` (`app/lib/i18n.ts`).
+- **Botón ES | CA** en el menú (y en el menú del móvil): lleva a la misma página en el otro idioma,
+  también en las páginas de cada servicio. No sale en `/admin`.
+- **Para Google**: cada página dice su idioma en `<html lang>` y enlaza su traducción con etiquetas
+  `hreflang` (`x-default`, el castellano). El `sitemap.xml` lista las 24 direcciones, cada una con sus
+  dos versiones. Títulos, descripciones, datos estructurados e imagen de vista previa, en el idioma
+  de cada página.
+- **Cómo está hecho**:
+  - un layout raíz por idioma: `app/(es)/layout.tsx` (todas las páginas en castellano y `/admin`,
+    movidas con `git mv` dentro del grupo `(es)`, que no forma parte de la URL) y
+    `app/ca/layout.tsx`. Lo que comparten está en `components/SiteShell.tsx`;
+  - el contenido de cada página vive en `app/views/` y lo usan las dos versiones; cada `page.tsx` solo
+    lleva sus metadatos;
+  - cada componente guarda sus textos en castellano y en catalán al principio del archivo.
+    TypeScript avisa si al catalán le falta o le sobra alguno;
+  - los servicios en catalán están en `servicesCa` (`lib/company.ts`), con el mismo `id` que los de
+    castellano. Ese `id` es el que guarda el backend y el que usa el panel; el `slug` es solo la
+    parte de la URL. Los textos de la empresa que cambian con el idioma (horario, cobertura, formas
+    de pago) están en `companyTexts`;
+  - los textos legales en catalán son dos archivos propios, traducción completa de los de
+    castellano.
+- **Página 404**: con un layout raíz por idioma, Next.js enseñaba su 404 genérica en inglés. Ahora
+  hay una propia y bilingüe (`app/global-not-found.tsx`), con la opción `globalNotFound` de
+  `next.config.ts`, que Next.js aún marca como experimental.
+- **Cambios que también se ven en castellano**:
+  - la calculadora escribe los números con coma decimal ("30,6 km", "27,54 €");
+  - la barra de navegación, entre 768 y 1023 px, usa una letra algo más pequeña para que quepa el
+    botón ES | CA;
+  - la imagen de vista previa pasa a `/opengraph-image-35z9gd` (Next.js añade ese sufijo dentro de
+    un grupo de rutas);
+  - el formulario de contacto saca las opciones de servicio de la lista de servicios, en vez de
+    tenerlas escritas a mano;
+  - "Sobre nosotros" pinta sus tarjetas a partir de listas, en vez de repetir el mismo código seis
+    veces;
+  - la respuesta "¿Trabajáis con aseguradoras?" de `/presupuestos` escribía "bizum" en minúscula.
+- Los textos en catalán los tradujo la IA: conviene que los revise alguien que hable catalán
+  (`docs/backlog.md`, sección 5).
+
+Verificado:
+- `npm run lint` y `npm run build` sin avisos: 42 páginas, las dos portadas con caché de 10 minutos.
+- Con `next start`, las 19 páginas públicas responden 200, cada una con su `lang`, `og:locale`,
+  título, canónica, `hreflang` e imagen de vista previa.
+- El sitemap tiene 24 direcciones con sus versiones.
+- `/no-existe`, `/ca/no-existe`, `/servicios/no-existe` y `/ca/serveis/no-existe` dan 404 con la
+  página bilingüe.
+- Siguen funcionando las redirecciones antiguas en inglés y la de la dirección de Render.
+- En el navegador (Playwright):
+  - el botón ES | CA lleva de `/servicios/auxilio-en-carretera` a
+    `/ca/serveis/auxili-en-carretera` y, desde el menú del móvil, de `/ca/qui-som` a
+    `/sobre-nosotros`;
+  - `/ca/contacte?servei=transport-de-vehicles` preselecciona el servicio;
+  - la calculadora en catalán da "30,6 km" y "27,54 €", con el mensaje de WhatsApp en catalán;
+  - la barra de navegación cabe en una línea a 768, 1024 y 1280 px en los dos idiomas;
+  - `/admin` sigue en castellano y sin botón de idioma.
+
 ## Portada: poblaciones por comarca y preguntas frecuentes (2026-09-26)
 
 Era la propuesta 1 del backlog (SEO local), aprobada el 2026-09-25. Jorge trabaja en cualquier sitio

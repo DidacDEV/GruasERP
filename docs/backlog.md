@@ -64,6 +64,9 @@ Google y sus reseñas.
       indexación", para que Google coja el favicon nuevo. Google cambia el icono del resultado (hoy,
       un mundo) cuando vuelve a rastrear la portada; puede tardar de días a semanas. Visto el
       2026-09-25.
+- [ ] 👤 Search Console: después de publicar la versión en catalán, Inspección de URLs →
+      `https://gruassanfer.es/ca` → "Solicitar indexación". El sitemap ya incluye las 12 páginas en
+      catalán, así que Google las irá encontrando igualmente. Visto el 2026-09-26.
 - [ ] 👤 Search Console: añadir a Jorge como usuario con permiso "Total" (Configuración →
       Usuarios y permisos).
 - [ ] 👤 Bing Webmaster Tools: "Importar desde Google Search Console".
@@ -91,17 +94,18 @@ Google y sus reseñas.
 
 ## 4. Propuestas
 
-Las propuestas nuevas se numeran para poder contestar "sí a la 1, 3 y 7". Las 12 del 2026-09-25 ya
-están decididas: las rechazadas (5 y 6) están en `docs/decisions.md`, la 10 está en la sección 1 y
-el resto, hecho (`docs/CHANGELOG.md`). Queda en curso, aprobada el 2026-09-25:
-
-2. **Versión en catalán de toda la web pública**, textos legales incluidos, con direcciones en
-   catalán (`/ca/serveis/...`) y botón ES | CA. El castellano no cambia. La mejor opción para el SEO.
+Las propuestas nuevas se numeran para poder contestar "sí a la 1, 3 y 7". Ahora mismo no hay
+ninguna pendiente: las 12 del 2026-09-25 están decididas (las rechazadas, 5 y 6, en
+`docs/decisions.md`; la 10, en la sección 1; el resto, hecho: `docs/CHANGELOG.md`).
 
 ## 5. Contenido y decisiones de Jorge
 
 - [ ] Leer los textos de las 5 páginas de servicio (`services` en `frontend/app/lib/company.ts`).
-- [ ] Que una gestoría o un abogado revise `/aviso-legal` y `/politica-de-privacidad`.
+- [ ] Que una gestoría o un abogado revise `/aviso-legal` y `/politica-de-privacidad`, y sus versiones
+      en catalán (`/ca/avis-legal`, `/ca/politica-de-privacitat`).
+- [ ] 👤 Revisar los textos en catalán de toda la web (`/ca`): los tradujo la IA el 2026-09-26. Cada
+      componente tiene sus textos en los dos idiomas al principio del archivo; los de los servicios
+      están en `servicesCa` (`frontend/app/lib/company.ts`).
 - [ ] Precio por km definitivo de la calculadora (`pricing.transportPricePerKm` en `company.ts`;
       hoy 0,90 €/km, provisional).
 - [ ] Nombres de las aseguradoras (`company_information.md`, "Pendiente de confirmar").

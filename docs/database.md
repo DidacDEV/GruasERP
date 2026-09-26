@@ -34,7 +34,7 @@ website collects from visitors. Two tables, defined in `backend/app/models.py`:
 
 ## contact_messages
 
-One row per submission of the general contact form (`frontend/app/contact/ContactForm.tsx`).
+One row per submission of the general contact form (`frontend/app/components/ContactForm.tsx`).
 
 | Column        | Type      | Notes                                                  |
 |---------------|-----------|---------------------------------------------------------|
@@ -43,7 +43,7 @@ One row per submission of the general contact form (`frontend/app/contact/Contac
 | email         | string    |                                                         |
 | phone         | string    |                                                         |
 | vehicle_type  | string    | One of the `<select>` options in the contact form       |
-| service_type  | string    | One of the 5 service slugs in `frontend/app/lib/company.ts` |
+| service_type  | string    | One of the 5 service ids (`id`) in `frontend/app/lib/company.ts` |
 | location      | text      | Free-text location/message                             |
 | created_at    | timestamp | Set by the database (`server_default=now()`)            |
 

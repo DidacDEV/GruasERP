@@ -1,24 +1,51 @@
 import { MdAccessTime, MdFavorite, MdPlace, MdChat, MdHandshake, MdPayments } from "react-icons/md";
 import { AnimatedFeatureSection } from "./AnimatedFeatureSection";
+import type { Locale } from "../lib/i18n";
 
-const WhyChooseUs = () => {
+const es = {
+  eyebrow: "La diferencia",
+  heading: "¿Por qué elegirnos?",
+  availability: "Disponibilidad 24/365",
+  care: "Cuidamos tu vehículo como propio",
+  coverage: "Cobertura sin límites",
+  whatsapp: "Respuesta directa por WhatsApp",
+  familyTreatment: "Trato cercano y familiar",
+  payments: "Efectivo, Bizum o transferencia",
+};
+
+const texts: Record<Locale, typeof es> = {
+  es,
+  ca: {
+    eyebrow: "La diferència",
+    heading: "Per què triar-nos?",
+    availability: "Disponibilitat 24/365",
+    care: "Cuidem el teu vehicle com si fos nostre",
+    coverage: "Cobertura sense límits",
+    whatsapp: "Resposta directa per WhatsApp",
+    familyTreatment: "Tracte proper i familiar",
+    payments: "Efectiu, Bizum o transferència",
+  },
+};
+
+const WhyChooseUs = ({ locale }: { locale: Locale }) => {
+  const t = texts[locale];
   const features = [
-    { icon: MdAccessTime, label: "Disponibilidad 24/365" },
-    { icon: MdFavorite, label: "Cuidamos tu vehículo como propio" },
-    { icon: MdPlace, label: "Cobertura sin límites" },
-    { icon: MdChat, label: "Respuesta directa por WhatsApp" },
-    { icon: MdHandshake, label: "Trato cercano y familiar" },
-    { icon: MdPayments, label: "Efectivo, Bizum o transferencia" },
+    { icon: MdAccessTime, label: t.availability },
+    { icon: MdFavorite, label: t.care },
+    { icon: MdPlace, label: t.coverage },
+    { icon: MdChat, label: t.whatsapp },
+    { icon: MdHandshake, label: t.familyTreatment },
+    { icon: MdPayments, label: t.payments },
   ];
 
   return (
     <section className="bg-gray-50 dark:bg-gray-900 py-16">
       <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <p className="font-display text-xs font-bold tracking-[0.14em] uppercase text-red-600 dark:text-red-400 text-center mb-3">
-          La diferencia
+          {t.eyebrow}
         </p>
         <h2 className="font-display text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
-          ¿Por qué elegirnos?
+          {t.heading}
         </h2>
         <AnimatedFeatureSection variant="fade-up">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

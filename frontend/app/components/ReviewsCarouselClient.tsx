@@ -2,6 +2,22 @@
 
 import { useEffect, useState } from 'react';
 import { FaChevronLeft, FaChevronRight, FaStar } from 'react-icons/fa';
+import type { Locale } from '../lib/i18n';
+
+const es = {
+  previous: "Reseña anterior",
+  next: "Reseña siguiente",
+  goTo: "Ir a la reseña",
+};
+
+const texts: Record<Locale, typeof es> = {
+  es,
+  ca: {
+    previous: "Ressenya anterior",
+    next: "Ressenya següent",
+    goTo: "Ves a la ressenya",
+  },
+};
 
 type Review = {
   id: number;
@@ -13,7 +29,8 @@ type Review = {
 
 const AUTOPLAY_INTERVAL_MS = 6000;
 
-export default function ReviewsCarouselClient({ reviews }: { reviews: Review[] }) {
+export default function ReviewsCarouselClient({ reviews, locale }: { reviews: Review[]; locale: Locale }) {
+  const t = texts[locale];
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -75,7 +92,7 @@ export default function ReviewsCarouselClient({ reviews }: { reviews: Review[] }
           <button
             type="button"
             onClick={goToPrevious}
-            aria-label="Reseña anterior"
+            aria-label={t.previous}
             className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 hidden sm:flex items-center justify-center h-9 w-9 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 shadow"
           >
             <FaChevronLeft className="h-4 w-4" />
@@ -83,7 +100,7 @@ export default function ReviewsCarouselClient({ reviews }: { reviews: Review[] }
           <button
             type="button"
             onClick={goToNext}
-            aria-label="Reseña siguiente"
+            aria-label={t.next}
             className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 hidden sm:flex items-center justify-center h-9 w-9 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 shadow"
           >
             <FaChevronRight className="h-4 w-4" />
@@ -95,7 +112,7 @@ export default function ReviewsCarouselClient({ reviews }: { reviews: Review[] }
                 key={review.id}
                 type="button"
                 onClick={() => setActiveIndex(index)}
-                aria-label={`Ir a la reseña ${index + 1}`}
+                aria-label={`${t.goTo} ${index + 1}`}
                 aria-current={index === activeIndex}
                 className={`h-2 rounded-full transition-all ${
                   index === activeIndex ? 'w-6 bg-red-600' : 'w-2 bg-gray-300 dark:bg-gray-600'

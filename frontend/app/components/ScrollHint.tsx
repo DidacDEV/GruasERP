@@ -2,11 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import { FaChevronDown } from 'react-icons/fa';
+import type { Locale } from '../lib/i18n';
+
+const texts: Record<Locale, string> = {
+  es: "Desliza para descubrir más",
+  ca: "Llisca per descobrir-ne més",
+};
 
 // Pista visual para recordar que se puede seguir bajando. No aparece de golpe
 // al cargar la página (molestaría): espera unos segundos sin scroll y, en
 // cuanto el usuario desliza, desaparece para siempre.
-export default function ScrollHint() {
+export default function ScrollHint({ locale }: { locale: Locale }) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -36,7 +42,7 @@ export default function ScrollHint() {
       }`}
     >
       <span className="text-xs font-medium tracking-wide uppercase drop-shadow-sm">
-        Desliza para descubrir más
+        {texts[locale]}
       </span>
       <FaChevronDown className="h-4 w-4 animate-bounce drop-shadow-sm" />
     </div>

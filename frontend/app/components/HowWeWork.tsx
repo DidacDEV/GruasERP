@@ -1,26 +1,53 @@
 import { FaWhatsapp, FaMapMarkerAlt, FaTruckLoading } from "react-icons/fa";
 import React from "react";
 import { AnimatedFeatureSection } from "./AnimatedFeatureSection";
+import type { Locale } from "../lib/i18n";
 
-const HowWeWork = () => {
+const es = {
+  eyebrow: "El proceso",
+  heading: "Cómo trabajamos",
+  step1Title: "Nos escribes",
+  step1Desc: "WhatsApp, 24/365",
+  step2Title: "Localizamos tu posición",
+  step2Desc: "Usamos GPS para llegar rápido",
+  step3Title: "Vamos a ayudarte",
+  step3Desc: "Servicio rápido y profesional",
+};
+
+const texts: Record<Locale, typeof es> = {
+  es,
+  ca: {
+    eyebrow: "El procés",
+    heading: "Com treballem",
+    step1Title: "Ens escrius",
+    step1Desc: "WhatsApp, 24/365",
+    step2Title: "Localitzem la teva posició",
+    step2Desc: "Fem servir el GPS per arribar ràpid",
+    step3Title: "Anem a ajudar-te",
+    step3Desc: "Servei ràpid i professional",
+  },
+};
+
+const HowWeWork = ({ locale }: { locale: Locale }) => {
+  const t = texts[locale];
   const steps = [
     {
       icon: <FaWhatsapp className="h-8 w-8 text-red-600 dark:text-red-400" />,
       badge: "bg-red-50 dark:bg-red-900/20",
-      title: "Nos escribes",
-      desc: "WhatsApp, 24/365",
+      title: t.step1Title,
+      desc: t.step1Desc,
     },
     {
       icon: <FaMapMarkerAlt className="h-8 w-8 text-green-600 dark:text-green-400" />,
       badge: "bg-green-50 dark:bg-green-900/20",
-      title: "Localizamos tu posición",
-      desc: "Usamos GPS para llegar rápido",
+      title: t.step2Title,
+      desc: t.step2Desc,
     },
     {
       icon: <FaTruckLoading className="h-8 w-8 text-orange-600 dark:text-orange-400" />,
       badge: "bg-orange-50 dark:bg-orange-900/20",
-      title: "Vamos a ayudarte",
-      desc: "Servicio rápido y profesional",
+      title: t.step3Title,
+      desc: t.step3Desc,
     },
   ];
 
@@ -28,10 +55,10 @@ const HowWeWork = () => {
     <section className="bg-white dark:bg-gray-800 py-16 border-t border-gray-200 dark:border-gray-700">
       <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <p className="font-display text-xs font-bold tracking-[0.14em] uppercase text-red-600 dark:text-red-400 text-center mb-3">
-          El proceso
+          {t.eyebrow}
         </p>
         <h2 className="font-display text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
-          Cómo trabajamos
+          {t.heading}
         </h2>
         <AnimatedFeatureSection variant="fade-up">
           <div className="flex flex-col sm:flex-row items-center justify-center gap-8">

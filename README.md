@@ -12,8 +12,9 @@ orientarte y arrancarlo todo.
 - **Web corporativa** (`frontend/app`, fuera de `/admin`): Inicio, Servicios (con una página
   propia por servicio en `/servicios/[slug]`), Presupuestos (calculadora de distancia/precio con
   autocompletado de direcciones), Sobre Nosotros, Contacto, Aviso legal y Política de privacidad.
-  URLs en español y SEO local preparado (ver `docs/seo.md`). Terminada salvo contenido pendiente del
-  propietario (fotos reales, aseguradoras).
+  En castellano (URLs de siempre) y en catalán (`/ca`, con direcciones en catalán y botón ES | CA),
+  con SEO local preparado (ver `docs/seo.md`). Terminada salvo contenido pendiente del propietario
+  (fotos reales, aseguradoras).
 - **Backend API** (`backend/`, FastAPI + PostgreSQL): recibe lo que la web pública genera
   (formulario de contacto, reseñas) y expone todo el ERP.
 - **Panel de administración** (`/admin`), un único login: pestañas para **Mis servicios** (la
@@ -116,12 +117,16 @@ variables de entorno y cómo publicar cambios sin romper nada: `docs/deployment_
 GruasERP/
 ├── frontend/              # Next.js (App Router) — web pública + /admin
 │   └── app/
-│       ├── admin/         # Panel de administración: shell + una sección por pestaña
-│       │                    (incluye MyServicesSection.tsx, la vista de campo del conductor)
-│       ├── driver/        # Solo un redirect a /admin (compatibilidad con enlaces antiguos)
+│       ├── (es)/          # Web en castellano (el paréntesis no forma parte de la URL): una
+│       │   │                carpeta por página, cada page.tsx con sus metadatos y su vista
+│       │   ├── admin/     # Panel de administración: shell + una sección por pestaña
+│       │   │                (incluye MyServicesSection.tsx, la vista de campo del conductor)
+│       │   └── driver/    # Solo un redirect a /admin (compatibilidad con enlaces antiguos)
+│       ├── ca/            # Web en catalán (/ca/...), mismas páginas con las direcciones traducidas
+│       ├── views/         # Contenido de cada página, compartido por los dos idiomas
 │       ├── api/           # Route handlers propios de Next (autocompletado, distancia)
-│       ├── components/    # Componentes reutilizables de la web pública
-│       └── lib/           # Datos de la empresa, cliente API
+│       ├── components/    # Componentes reutilizables de la web pública (textos en es y ca)
+│       └── lib/           # Datos de la empresa, idiomas (i18n.ts), cliente API
 ├── backend/                # FastAPI + SQLAlchemy + Alembic
 │   └── app/
 │       ├── models.py        # Tablas: ContactMessage, Review + ERP (Customer, Vehicle, Driver, Service, Document, Invoice)

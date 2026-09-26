@@ -45,7 +45,7 @@ def delete_review(review_id: int, db: Session = Depends(get_db)) -> Response:
 
 
 # Notificaciones push (Fase 4, ver docs/roadmap.md). El conductor se suscribe una vez desde
-# /admin (frontend/app/admin/usePushNotifications.ts) y a partir de ahí recibe avisos reales,
+# /admin (frontend/app/(es)/admin/usePushNotifications.ts) y a partir de ahí recibe avisos reales,
 # incluso con la pestaña o el navegador cerrados.
 
 @router.post("/push/subscribe", status_code=204)

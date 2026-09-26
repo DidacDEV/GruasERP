@@ -28,6 +28,13 @@ function getLocalNetworkIps(): string[] {
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: getLocalNetworkIps(),
+  experimental: {
+    // Cada idioma tiene su propio layout raíz (app/(es)/layout.tsx y app/ca/layout.tsx), así que la
+    // página 404 de las direcciones que no existen es app/global-not-found.tsx. Es una opción que
+    // Next.js todavía marca como experimental; si algún día deja de funcionar, se vería su 404
+    // genérica en vez de la nuestra.
+    globalNotFound: true,
+  },
   // Las páginas públicas pasaron a tener URLs en español (2026-09-23, ver docs/seo.md). Estas
   // redirecciones permanentes evitan enlaces rotos a las direcciones antiguas y le dicen a Google
   // que la página se ha movido. Los parámetros (?servicio=...) se conservan solos.

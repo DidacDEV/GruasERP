@@ -2,10 +2,17 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { company } from "./company";
+import type { Locale } from "./i18n";
+
+// Subtítulo de la imagen en cada idioma (el resto es igual: marca, 24/365, Linyola).
+export const ogSubtitle: Record<Locale, string> = {
+  es: "Auxilio en carretera y transporte de vehículos",
+  ca: "Auxili en carretera i transport de vehicles",
+};
 
 // Genera la imagen de marca (1200x630) usada tanto para Open Graph como para Twitter Card,
 // a partir del logo real en public/images/Logo.png — sin depender de fotos que aún no existen.
-export async function renderBrandOgImage() {
+export async function renderBrandOgImage(locale: Locale) {
   const logoData = await readFile(
     join(process.cwd(), "public/images/Logo.png"),
     "base64"
@@ -58,7 +65,7 @@ export async function renderBrandOgImage() {
             color: "#fca5a5",
           }}
         >
-          Auxilio en carretera y transporte de vehículos
+          {ogSubtitle[locale]}
         </div>
         <div
           style={{

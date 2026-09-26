@@ -1,33 +1,40 @@
 import { MdAccessTime, MdFavorite, MdPlace, MdFlashOn } from "react-icons/md";
-import { company } from "../lib/company";
+import { company, companyTexts } from "../lib/company";
+import type { Locale } from "../lib/i18n";
 
-// Las dos primeras tarjetas son las que más queremos destacar: disponibilidad 24/365
-// y cobertura sin límite de distancia (docs/company_information.md, "Filosofía de
-// cobertura"). Por eso llevan el hecho como titular en vez de una etiqueta genérica.
-const items = [
-  {
-    icon: MdAccessTime,
-    headline: company.hoursShort,
-    detail: "Disponibles siempre, festivos incluidos",
-  },
-  {
-    icon: MdPlace,
-    headline: company.coverage.note,
-    detail: company.coverage.areas.join(" · "),
-  },
-  {
-    icon: MdFavorite,
-    headline: "Trato cercano",
-    detail: "Tu vehículo, nuestra joya",
-  },
-  {
-    icon: MdFlashOn,
-    headline: "Respuesta rápida",
-    detail: "Llegamos pronto",
-  },
-];
+const es = {
+  alwaysAvailable: "Disponibles siempre, festivos incluidos",
+  closeTreatment: "Trato cercano",
+  yourVehicle: "Tu vehículo, nuestra joya",
+  fastResponse: "Respuesta rápida",
+  weArriveSoon: "Llegamos pronto",
+};
 
-const TrustBar = () => {
+const texts: Record<Locale, typeof es> = {
+  es,
+  ca: {
+    alwaysAvailable: "Disponibles sempre, festius inclosos",
+    closeTreatment: "Tracte proper",
+    yourVehicle: "El teu vehicle, la nostra joia",
+    fastResponse: "Resposta ràpida",
+    weArriveSoon: "Arribem aviat",
+  },
+};
+
+const TrustBar = ({ locale }: { locale: Locale }) => {
+  const t = texts[locale];
+  const { coverageNote, coverageAreas } = companyTexts[locale];
+
+  // Las dos primeras tarjetas son las que más queremos destacar: disponibilidad 24/365
+  // y cobertura sin límite de distancia (docs/company_information.md, "Filosofía de
+  // cobertura"). Por eso llevan el hecho como titular en vez de una etiqueta genérica.
+  const items = [
+    { icon: MdAccessTime, headline: company.hoursShort, detail: t.alwaysAvailable },
+    { icon: MdPlace, headline: coverageNote, detail: coverageAreas.join(" · ") },
+    { icon: MdFavorite, headline: t.closeTreatment, detail: t.yourVehicle },
+    { icon: MdFlashOn, headline: t.fastResponse, detail: t.weArriveSoon },
+  ];
+
   return (
     <section className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
       <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-12">

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { FaLocationArrow, FaMapMarkerAlt, FaSpinner } from 'react-icons/fa';
+import type { Locale } from '../lib/i18n';
 
 export type SelectedAddress = {
   label: string;
@@ -28,12 +29,36 @@ type Props = {
   onChange: (value: SelectedAddress) => void;
   maxLength?: number;
   required?: boolean;
+  // Idioma de los avisos. Opcional: el panel /admin, que también lo usa, solo está en castellano.
+  locale?: Locale;
+};
+
+const es = {
+  searchFailed: 'No se ha podido buscar direcciones ahora mismo. Puedes escribir la dirección completa a mano.',
+  noGeolocation: 'Este navegador no admite geolocalización.',
+  locationFailed: 'No se pudo obtener tu ubicación. Revisa los permisos del navegador.',
+  useMyLocation: 'Usar mi ubicación actual',
+  coordinatesNote: 'No se ha encontrado el nombre de la calle; se han puesto las coordenadas GPS, que sirven igual para llegar.',
+  searching: 'Buscando direcciones...',
+};
+
+const texts: Record<Locale, typeof es> = {
+  es,
+  ca: {
+    searchFailed: "Ara mateix no s'han pogut cercar adreces. Pots escriure l'adreça completa a mà.",
+    noGeolocation: 'Aquest navegador no admet la geolocalització.',
+    locationFailed: "No s'ha pogut obtenir la teva ubicació. Revisa els permisos del navegador.",
+    useMyLocation: 'Fes servir la meva ubicació actual',
+    coordinatesNote: "No s'ha trobat el nom del carrer; s'hi han posat les coordenades GPS, que serveixen igual per arribar-hi.",
+    searching: "S'estan cercant adreces...",
+  },
 };
 
 const DEBOUNCE_MS = 350;
 const MIN_QUERY_LENGTH = 3;
 
-export default function AddressAutocomplete({ id, label, placeholder, value, onChange, maxLength, required = true }: Props) {
+export default function AddressAutocomplete({ id, label, placeholder, value, onChange, maxLength, required = true, locale = 'es' }: Props) {
+  const t = texts[locale];
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -92,12 +117,12 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
         // una búsqueda que sí funcionó pero no encontró nada — el usuario puede seguir escribiendo
         // la dirección completa a mano, el campo la acepta igual.
         if (data.providerFailed) {
-          setSearchError('No se ha podido buscar direcciones ahora mismo. Puedes escribir la dirección completa a mano.');
+          setSearchError(t.searchFailed);
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return; // cancelada por una búsqueda más reciente
         setSuggestions([]);
-        setSearchError('No se ha podido buscar direcciones ahora mismo. Puedes escribir la dirección completa a mano.');
+        setSearchError(t.searchFailed);
       } finally {
         setIsLoading(false);
       }
@@ -151,7 +176,7 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
     setIsShowingCoordinates(false);
 
     if (!('geolocation' in navigator)) {
-      setLocationError('Este navegador no admite geolocalización.');
+      setLocationError(t.noGeolocation);
       return;
     }
 
@@ -176,7 +201,7 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
         }
       },
       () => {
-        setLocationError('No se pudo obtener tu ubicación. Revisa los permisos del navegador.');
+        setLocationError(t.locationFailed);
         setIsLocating(false);
       },
       { enableHighAccuracy: true, timeout: 10_000 }
@@ -210,8 +235,8 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
           type="button"
           onClick={useMyLocation}
           disabled={isLocating}
-          title="Usar mi ubicación actual"
-          aria-label="Usar mi ubicación actual"
+          title={t.useMyLocation}
+          aria-label={t.useMyLocation}
           className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-red-600 dark:hover:text-red-400 disabled:opacity-50"
         >
           {isLocating ? <FaSpinner className="h-4 w-4 animate-spin" /> : <FaLocationArrow className="h-4 w-4" />}
@@ -220,8 +245,7 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
       {locationError && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{locationError}</p>}
       {isShowingCoordinates && (
         <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
-          No se ha encontrado el nombre de la calle; se han puesto las coordenadas GPS, que sirven igual
-          para llegar.
+          {t.coordinatesNote}
         </p>
       )}
       {maxLength && (
@@ -242,7 +266,7 @@ export default function AddressAutocomplete({ id, label, placeholder, value, onC
           className="relative mt-1 w-full max-h-64 overflow-auto rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg"
         >
           {isLoading && (
-            <li className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">Buscando direcciones...</li>
+            <li className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">{t.searching}</li>
           )}
           {!isLoading && searchError && (
             <li className="px-4 py-2 text-sm text-amber-600 dark:text-amber-400">{searchError}</li>

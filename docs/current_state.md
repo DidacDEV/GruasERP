@@ -929,6 +929,22 @@ Después, en la misma fecha, la 1: la portada nombra 57 poblaciones de Lleida y 
 por comarca (debajo del mapa) y tiene una sección de 7 preguntas frecuentes. Las preguntas de toda la
 web comparten ahora el componente `FaqList.tsx`.
 
+## Web en catalán (2026-09-26)
+
+Ver `docs/CHANGELOG.md` (misma fecha) y `docs/seo.md`. Toda la web pública existe también en
+catalán bajo `/ca`, con las direcciones traducidas (`/ca/serveis`, `/ca/pressupostos`,
+`/ca/qui-som`...). Hay un botón ES | CA en el menú, y cada página declara su idioma y enlaza su
+traducción para Google (`hreflang`, también en el sitemap). El castellano no cambia de dirección y
+`/admin` sigue solo en castellano.
+
+Cambia la estructura de `frontend/app`: las páginas en castellano (y `/admin`) están en `app/(es)/`,
+las de catalán en `app/ca/` y el contenido compartido de cada página en `app/views/`. Cada componente
+lleva sus textos en los dos idiomas, y los datos que cambian con el idioma están en
+`lib/company.ts` (`companyTexts`, `servicesCa`, `townGroups`). Las direcciones de las páginas y lo
+necesario para enlazar las traducciones están en `lib/i18n.ts`. La página 404 es
+`app/global-not-found.tsx`, bilingüe. Los textos en catalán están pendientes de revisión humana
+(`docs/backlog.md`).
+
 ---
 
 *Last updated: 2026-09-26*

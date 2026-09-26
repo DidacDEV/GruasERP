@@ -9,7 +9,7 @@ from app import models, schemas
 
 # El formulario público de contacto no tiene un campo de "entrega" propio: para transporte de
 # vehículos, ContactForm.tsx mete origen y destino en el único campo `location` con este formato
-# (ver frontend/app/contact/ContactForm.tsx). Al convertir el mensaje en un Service, que sí separa
+# (ver frontend/app/components/ContactForm.tsx). Al convertir el mensaje en un Service, que sí separa
 # pickup_location/delivery_location, se deshace ese empaquetado en vez de volcarlo entero en
 # pickup_location (si no, el conductor ve las dos direcciones juntas en el cajetín de recogida).
 _TRANSPORT_LOCATION_RE = re.compile(r"^Recogida: (?P<pickup>.*) \| Entrega: (?P<delivery>.*)$", re.DOTALL)

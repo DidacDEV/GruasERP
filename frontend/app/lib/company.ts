@@ -1,5 +1,9 @@
 // Datos reales de la empresa, centralizados para no duplicarlos en cada componente.
 // Fuente: docs/company_information.md (rellenado por el propietario).
+// Lo que se escribe distinto en castellano y en catalán va por idioma: companyTexts, townGroups y
+// los servicios (services y servicesCa, que se piden con getServices()).
+
+import type { Locale } from "./i18n";
 
 // Dominio de la web (en funcionamiento desde el 2026-09-25). Las URLs canónicas, el sitemap, el
 // robots.txt, las vistas previas al compartir y los datos estructurados salen de aquí.
@@ -18,15 +22,8 @@ export const company = {
     postalCode: "25240",
     city: "Linyola",
     province: "Lleida",
-    country: "España",
   },
   hoursShort: "24/365",
-  hoursLong: "24 horas, 365 días al año",
-  coverage: {
-    areas: ["Cataluña", "Toda España", "Internacional"],
-    note: "Sin límite de distancia",
-  },
-  paymentMethods: ["Efectivo", "Bizum", "Transferencia instantánea", "Seguro"],
   legal: {
     fiscalName: "Jorge Sánchez Campo",
     taxId: "43541586-X",
@@ -37,6 +34,27 @@ export const company = {
   // su enlace para escribir una reseña: las reseñas de Google son las que cuentan para salir en Maps.
   reviewUrl: `${domain}/#resenas`,
 } as const;
+
+// Datos de la empresa que se escriben distinto en cada idioma.
+export const companyTexts: Record<
+  Locale,
+  { hoursLong: string; coverageAreas: string[]; coverageNote: string; paymentMethods: string[]; country: string }
+> = {
+  es: {
+    hoursLong: "24 horas, 365 días al año",
+    coverageAreas: ["Cataluña", "Toda España", "Internacional"],
+    coverageNote: "Sin límite de distancia",
+    paymentMethods: ["Efectivo", "Bizum", "Transferencia instantánea", "Seguro"],
+    country: "España",
+  },
+  ca: {
+    hoursLong: "24 hores, 365 dies l'any",
+    coverageAreas: ["Catalunya", "Tot Espanya", "Internacional"],
+    coverageNote: "Sense límit de distància",
+    paymentMethods: ["Efectiu", "Bizum", "Transferència instantània", "Assegurança"],
+    country: "Espanya",
+  },
+};
 
 // Tarifas usadas por la calculadora de presupuestos.
 // Provisional: el propietario todavía no ha confirmado el precio por km, ajustar aquí cuando lo haga.
@@ -58,7 +76,8 @@ export type TownGroup = {
 // en cualquier sitio y dejó elegir la lista (2026-09-25): las capitales de comarca de Lleida y sus
 // pueblos más grandes, más los cercanos de Aragón. No conviene alargarla mucho: Google trata las
 // listas largas de pueblos como relleno de palabras clave (spam) y puede bajar la página.
-export const townGroups: TownGroup[] = [
+// Los nombres de Lleida son los oficiales, iguales en los dos idiomas; los de Aragón, no.
+const lleidaTownGroups: TownGroup[] = [
   {
     comarca: "Pla d'Urgell",
     towns: ["Linyola", "Mollerussa", "Bellvís", "Golmés", "Bell-lloc d'Urgell", "Torregrossa", "el Palau d'Anglesola", "Ivars d'Urgell", "Vila-sana", "Miralcamp"],
@@ -78,11 +97,31 @@ export const townGroups: TownGroup[] = [
   { comarca: "Alta Ribagorça", towns: ["El Pont de Suert"] },
   { comarca: "Val d'Aran", towns: ["Vielha"] },
   { comarca: "Cerdanya", towns: ["Puigcerdà", "Bellver de Cerdanya"] },
-  { comarca: "Aragón", towns: ["Fraga", "Binéfar", "Monzón", "Tamarite de Litera", "Mequinenza", "Altorricón"] },
 ];
 
+export const townGroups: Record<Locale, TownGroup[]> = {
+  es: [
+    ...lleidaTownGroups,
+    { comarca: "Aragón", towns: ["Fraga", "Binéfar", "Monzón", "Tamarite de Litera", "Mequinenza", "Altorricón"] },
+  ],
+  ca: [
+    ...lleidaTownGroups,
+    { comarca: "Aragó", towns: ["Fraga", "Binèfar", "Montsó", "Tamarit de Llitera", "Mequinensa", "Altorricó"] },
+  ],
+};
+
+// Identificador de cada servicio: el mismo en los dos idiomas y el mismo que guarda el backend
+// (service_type en backend/app/schemas.py). No cambia aunque cambie la URL.
+export type ServiceId =
+  | "auxilio-en-carretera"
+  | "arranque-de-bateria"
+  | "cambio-de-ruedas"
+  | "transporte-de-vehiculos"
+  | "baja-de-vehiculos";
+
 export type ServiceInfo = {
-  slug: string;
+  id: ServiceId;
+  slug: string; // parte de la URL, en el idioma de la página (en castellano coincide con el id)
   title: string;
   shortDescription: string;
   whenNeeded: string;
@@ -100,6 +139,7 @@ export type ServiceInfo = {
 // Los 5 servicios reales ofrecidos actualmente (docs/company_information.md).
 export const services: ServiceInfo[] = [
   {
+    id: "auxilio-en-carretera",
     slug: "auxilio-en-carretera",
     title: "Auxilio en carretera",
     shortDescription: "Ayuda inmediata para vehículos averiados en la vía.",
@@ -134,6 +174,7 @@ export const services: ServiceInfo[] = [
     ],
   },
   {
+    id: "arranque-de-bateria",
     slug: "arranque-de-bateria",
     title: "Arranque por batería descargada",
     shortDescription: "Ponemos en marcha tu vehículo cuando la batería se ha quedado sin carga.",
@@ -168,6 +209,7 @@ export const services: ServiceInfo[] = [
     ],
   },
   {
+    id: "cambio-de-ruedas",
     slug: "cambio-de-ruedas",
     title: "Cambio de ruedas",
     shortDescription: "Sustitución de ruedas directamente en carretera.",
@@ -202,6 +244,7 @@ export const services: ServiceInfo[] = [
     ],
   },
   {
+    id: "transporte-de-vehiculos",
     slug: "transporte-de-vehiculos",
     title: "Transporte de vehículos",
     shortDescription: "Trasladamos tu vehículo desde donde se encuentra hasta el destino que necesites.",
@@ -248,6 +291,7 @@ export const services: ServiceInfo[] = [
     ],
   },
   {
+    id: "baja-de-vehiculos",
     slug: "baja-de-vehiculos",
     title: "Baja de vehículos",
     shortDescription: "Tramitamos la baja de tu vehículo y su traslado al punto autorizado.",
@@ -283,3 +327,200 @@ export const services: ServiceInfo[] = [
     ],
   },
 ];
+
+// Los mismos 5 servicios en catalán, en el mismo orden y con el mismo id. Si cambia algo de un
+// servicio en castellano, hay que cambiarlo también aquí.
+export const servicesCa: ServiceInfo[] = [
+  {
+    id: "auxilio-en-carretera",
+    slug: "auxili-en-carretera",
+    title: "Auxili en carretera",
+    shortDescription: "Ajuda immediata per a vehicles avariats a la via.",
+    whenNeeded: "Quan el teu vehicle pateix una avaria i no pot continuar la marxa pels seus propis mitjans.",
+    includes: [
+      "Desplaçament fins a la teva ubicació",
+      "Diagnòstic bàsic de l'avaria",
+      "Solució al mateix lloc quan és possible",
+    ],
+    image: "/images/asistenciaencarretera.jpg",
+    seoTitle: "Auxili en carretera 24 hores a Lleida",
+    seoDescription:
+      "Avaria a la carretera? Anem on siguis les 24 hores, els 365 dies de l'any, des de Linyola a tota la província de Lleida, Catalunya i la resta d'Espanya.",
+    heading: "Auxili en carretera 24 hores a Lleida",
+    intro: [
+      "Si el teu vehicle s'ha avariat i no pot continuar, escriu-nos per WhatsApp amb la teva ubicació i anirem on siguis, a qualsevol hora del dia o de la nit, festius inclosos.",
+      "Si l'avaria es pot resoldre al lloc, ho fem allà mateix. Si no, carreguem el teu vehicle a la grua i el portem al taller o al lloc que ens indiquis, sense límit de distància.",
+    ],
+    faqs: [
+      {
+        question: "A quina hora podeu venir?",
+        answer: "A qualsevol hora: el servei està disponible les 24 hores del dia, els 365 dies de l'any, festius inclosos.",
+      },
+      {
+        question: "Què passa si l'avaria no es pot arreglar al moment?",
+        answer: "Carreguem el teu vehicle a la grua i el traslladem al taller o a la destinació que prefereixis.",
+      },
+      {
+        question: "Quina és la manera més ràpida d'avisar-vos?",
+        answer: `Per WhatsApp, al ${company.phoneDisplay}: envia'ns la teva ubicació i explica'ns breument què li passa al vehicle.`,
+      },
+    ],
+  },
+  {
+    id: "arranque-de-bateria",
+    slug: "arrencada-de-bateria",
+    title: "Arrencada per bateria descarregada",
+    shortDescription: "Posem en marxa el teu vehicle quan la bateria s'ha quedat sense càrrega.",
+    whenNeeded: "Quan gires la clau i el vehicle no arrenca per falta de bateria.",
+    includes: [
+      "Cables d'arrencada professionals",
+      "Comprovació de l'estat de la bateria",
+      "Posada en marxa al mateix lloc",
+    ],
+    image: "/images/arranquebateria.jpg",
+    seoTitle: "Arrencada de bateria 24 hores a Lleida",
+    seoDescription:
+      "El teu vehicle no arrenca per la bateria? Anem on sigui i el posem en marxa amb cables professionals. Servei 24 hores des de Linyola (Lleida).",
+    heading: "Arrencada per bateria descarregada a Lleida",
+    intro: [
+      "Gires la clau i el vehicle no respon: la bateria descarregada és una de les avaries més habituals, sobretot amb el fred o després de diversos dies sense fer servir el cotxe.",
+      "Anem on el tinguis, comprovem l'estat de la bateria i el posem en marxa allà mateix amb cables d'arrencada professionals. Si tot i així no arrenca, el podem portar amb la grua al taller que triïs.",
+    ],
+    faqs: [
+      {
+        question: "He de portar el vehicle a algun lloc?",
+        answer: "No. Hi anem nosaltres, sigui on sigui: al carrer, a la feina o enmig de la carretera.",
+      },
+      {
+        question: "I si després d'arrencar-lo continua fallant?",
+        answer: "Si no arrenca o la bateria no aguanta, el podem traslladar amb la grua al taller que prefereixis.",
+      },
+      {
+        question: "Ateneu de nit i en festius?",
+        answer: "Sí, les 24 hores del dia, els 365 dies de l'any.",
+      },
+    ],
+  },
+  {
+    id: "cambio-de-ruedas",
+    slug: "canvi-de-rodes",
+    title: "Canvi de rodes",
+    shortDescription: "Substitució de rodes directament a la carretera.",
+    whenNeeded: "Quan tens una punxada o una roda malmesa que impedeix continuar circulant.",
+    includes: [
+      "Substitució de la roda malmesa",
+      "Eines adequades per al teu vehicle",
+      "Revisió ràpida abans de continuar el viatge",
+    ],
+    image: "/images/cambirodes.jpg",
+    seoTitle: "Canvi de rodes a la carretera a Lleida",
+    seoDescription:
+      "Punxada o roda malmesa? Et canviem la roda al lloc perquè puguis continuar el viatge. Assistència en carretera 24 hores des de Linyola (Lleida).",
+    heading: "Canvi de rodes a la carretera a Lleida",
+    intro: [
+      "Una punxada o una roda malmesa et poden deixar aturat en el pitjor moment. Anem a la teva ubicació i substituïm la roda allà mateix, amb les eines adequades per al teu vehicle.",
+      "Abans que continuïs el viatge fem una revisió ràpida. I si la roda no es pot canviar al lloc, traslladem el teu vehicle amb la grua al taller que triïs.",
+    ],
+    faqs: [
+      {
+        question: "Canvieu la roda enmig de la carretera?",
+        answer: "Sí: anem on siguis i la canviem al mateix lloc sempre que es pugui fer amb seguretat.",
+      },
+      {
+        question: "Què passa si no es pot canviar allà?",
+        answer: "Carreguem el vehicle a la grua i el portem al taller o a la destinació que ens diguis.",
+      },
+      {
+        question: "Quan esteu disponibles?",
+        answer: "Les 24 hores del dia, els 365 dies de l'any.",
+      },
+    ],
+  },
+  {
+    id: "transporte-de-vehiculos",
+    slug: "transport-de-vehicles",
+    title: "Transport de vehicles",
+    shortDescription: "Traslladem el teu vehicle des d'on es troba fins a la destinació que necessitis.",
+    whenNeeded: "Quan el teu vehicle no pot o no ha de circular i s'ha de traslladar a un altre lloc.",
+    includes: [
+      "Càrrega, transport i descàrrega",
+      "Automòbils, 4x4, motos, quads, furgonetes, furgons i maquinària",
+      "Fins a 3 vehicles alhora (2 a la plataforma + 1 a la cullera)",
+      "Fins a 7 metres de llargada i 3.500 kg en ordre de marxa",
+      "Cabina apta per a mascotes, amb espai per a fins a 2 acompanyants a més del conductor",
+    ],
+    image: "/images/transportedevehiculos.jpg",
+    seoTitle: "Transport de vehicles en grua des de Lleida",
+    seoDescription:
+      "Traslladem cotxes, 4x4, motos, furgonetes i maquinària a qualsevol punt d'Espanya o de l'estranger. Fins a 3 vehicles alhora. Calcula el teu pressupost.",
+    heading: "Transport de vehicles en grua des de Lleida",
+    intro: [
+      "Portem el teu vehicle des d'on és fins a la destinació que necessitis i ens encarreguem de tot: la càrrega, el transport i la descàrrega.",
+      "La nostra grua té plataforma de dos pisos i cullera de remolc, així que pot portar fins a 3 vehicles alhora: dos sobre la plataforma i un tercer a la cullera. Admetem automòbils, 4x4, motocicletes, quads, furgonetes, furgons i maquinària de fins a 7 metres de llargada i 3.500 kg en ordre de marxa.",
+      "No hi ha límit de distància: treballem a Catalunya, a tot Espanya i fora. I si vols acompanyar el teu vehicle, a la cabina hi caben fins a 2 acompanyants a més del conductor, també amb mascota.",
+    ],
+    faqs: [
+      {
+        question: "Quant costa transportar un vehicle?",
+        answer:
+          "Depèn dels quilòmetres de la ruta. A la pàgina de pressupostos pots calcular al moment un preu orientatiu; l'import final sempre el confirmem amb tu abans de començar.",
+      },
+      {
+        question: "Podeu portar diversos vehicles alhora?",
+        answer: "Sí, fins a 3: dos a la plataforma de dos pisos i un més a la cullera de remolc.",
+      },
+      {
+        question: "Quina mida i quin pes màxims admeteu?",
+        answer: "Vehicles de fins a 7 metres de llargada i 3.500 kg en ordre de marxa.",
+      },
+      {
+        question: "Puc viatjar amb el meu vehicle?",
+        answer: "Sí. A la cabina hi caben fins a 2 acompanyants a més del conductor, i és apta per a mascotes.",
+      },
+      {
+        question: "Feu trasllats fora d'Espanya?",
+        answer: "Sí. Treballem sense límit de distància: Catalunya, tot Espanya i internacional.",
+      },
+    ],
+  },
+  {
+    id: "baja-de-vehiculos",
+    slug: "baixa-de-vehicles",
+    title: "Baixa de vehicles",
+    shortDescription: "Tramitem la baixa del teu vehicle i el seu trasllat al punt autoritzat.",
+    whenNeeded: "Quan has de donar de baixa un vehicle i traslladar-lo a un centre de reciclatge o destrucció.",
+    includes: [
+      "Tramitació de la baixa del vehicle",
+      "Trasllat al punt autoritzat de reciclatge o destrucció",
+      "Gestió completa del procés",
+    ],
+    image: "/images/bajadel-vehiculo.jpg",
+    seoTitle: "Baixa de vehicles i trasllat al desballestament",
+    seoDescription:
+      "Tramitem la baixa del teu vehicle i el portem en grua a un centre autoritzat de reciclatge o destrucció, encara que no pugui circular. Des de Linyola (Lleida).",
+    heading: "Baixa de vehicles a Lleida",
+    intro: [
+      "Si el teu vehicle ha arribat al final de la seva vida útil, ens encarreguem de tot: en tramitem la baixa i el traslladem amb la nostra grua fins a un punt autoritzat de reciclatge o destrucció.",
+      "T'estalvies gestions i desplaçaments: recollim el vehicle on sigui, encara que ja no pugui circular.",
+    ],
+    faqs: [
+      {
+        question: "Què inclou el servei?",
+        answer:
+          "La tramitació de la baixa del vehicle i el seu trasllat al punt autoritzat de reciclatge o destrucció: ens ocupem de tot el procés.",
+      },
+      {
+        question: "He de portar-hi jo el vehicle?",
+        answer: "No. El recollim amb la grua on sigui, encara que no pugui circular.",
+      },
+      {
+        question: "Quina documentació necessito?",
+        answer: "Escriu-nos per WhatsApp i t'indiquem què cal en el teu cas.",
+      },
+    ],
+  },
+];
+
+export function getServices(locale: Locale): ServiceInfo[] {
+  return locale === "ca" ? servicesCa : services;
+}

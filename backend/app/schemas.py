@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field
 
-# Mismas opciones que los <select> de frontend/app/contact/ContactForm.tsx.
+# Mismas opciones que los <select> de frontend/app/components/ContactForm.tsx.
 VehicleType = Literal["automovil", "4x4", "moto", "quad", "furgoneta", "maquinaria", "otros"]
 ServiceType = Literal[
     "auxilio-en-carretera",
@@ -43,7 +43,7 @@ class ContactMessageCreate(BaseModel):
 class ContactMessageSubmit(ContactMessageCreate):
     """Lo que envía realmente el formulario público: los mismos campos más un campo trampa para
     bots, oculto en el formulario real y que un humano nunca rellena (ver
-    frontend/app/contact/ContactForm.tsx y app/routers/contact.py).
+    frontend/app/components/ContactForm.tsx y app/routers/contact.py).
 
     El campo se llama "hp_check" (no "website", "url", "company"...) a propósito: un nombre que
     suena a un campo real de verdad es justo lo que el autocompletado del navegador puede intentar
@@ -99,7 +99,7 @@ class PushSubscriptionKeys(BaseModel):
 
 class PushSubscriptionCreate(BaseModel):
     """Misma forma que devuelve `PushSubscription.toJSON()` en el navegador, para poder enviarla
-    tal cual desde el frontend (ver frontend/app/admin/usePushNotifications.ts)."""
+    tal cual desde el frontend (ver frontend/app/(es)/admin/usePushNotifications.ts)."""
 
     endpoint: str = Field(min_length=1, max_length=2000)
     keys: PushSubscriptionKeys
