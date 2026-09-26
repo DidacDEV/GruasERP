@@ -1,5 +1,45 @@
 # Changelog
 
+## Cookies: "Configurar cookies" y mapa de Google solo con permiso (2026-09-26)
+
+Era la propuesta 14 del backlog, aprobada el mismo día junto con un cambio de la decisión del
+2026-09-25 sobre el mapa (propuesta 6): ahora el mapa también espera al permiso.
+
+- **"Configurar cookies"** (`CookieSettingsButton.tsx`; en catalán, "Configura les galetes"): en el
+  pie de todas las páginas y en el apartado de cookies de la política de privacidad. Olvida la
+  elección guardada y vuelve a enseñar el aviso para aceptar o rechazar otra vez. Así, retirar el
+  consentimiento es tan fácil como darlo, como pide la guía de cookies de la AEPD.
+- **Mapa de Google Maps** (portada y `/contacto`, `GoogleMapEmbed.tsx`): ya no se carga con la
+  página, porque Google instala sus cookies al mostrarlo.
+  - Se carga solo si se aceptaron las cookies, o al pulsar "Ver el mapa" ("Mostra el mapa").
+  - "Ver el mapa" vale solo para esa vez y no activa Google Analytics.
+  - Mientras tanto se ve un recuadro del mismo tamaño con Linyola, una nota y ese botón.
+- **Aviso de cookies**: ahora nombra las dos cosas, Google Analytics y el mapa.
+  - Google Analytics deja de enviar datos en el momento en que se retira el permiso, sin recargar
+    la página.
+  - Al rechazar, se borran las cookies `_ga` que hubiera.
+- **`lib/cookieConsent.ts`**: antes, `Analytics.tsx` y el botón flotante de WhatsApp leían cada uno
+  la elección por su cuenta. Ahora la comparten, desde un solo archivo, el aviso, el botón flotante,
+  el mapa y "Configurar cookies", y todos se actualizan al momento cuando cambia.
+- **Política de privacidad** (castellano y catalán): explica cuándo se carga el mapa y cómo cambiar
+  la elección con "Configurar cookies".
+- **`docs/decisions.md`**: se actualiza la decisión sobre el mapa.
+
+Mientras no esté `NEXT_PUBLIC_GA_MEASUREMENT_ID` en Render (hoy no está), no salen ni el aviso ni
+"Configurar cookies", porque no hay nada que aceptar. El mapa se ve pulsando "Ver el mapa".
+
+Verificado:
+- `npm run lint` y `npm run build` sin avisos.
+- En el navegador (Playwright), sin ID de Google Analytics (como hoy en producción):
+  - `/contacto` carga sin ninguna petición a Google, sin aviso y sin "Configurar cookies";
+  - al pulsar "Ver el mapa" aparece el mapa y no se guarda ninguna elección.
+- Con un ID de prueba, en castellano y en catalán:
+  - al entrar sale el aviso con el texto nuevo, sin mapa ni Google Analytics, y el botón de
+    WhatsApp se aparta para no taparlo;
+  - "Aceptar" carga Google Analytics y el mapa sin recargar;
+  - "Configurar cookies" vuelve a sacar el aviso, quita el mapa y para Google Analytics;
+  - "Rechazar" borra las cookies `_ga` y el mapa sigue esperando al botón.
+
 ## La web, también en catalán (2026-09-26)
 
 Era la propuesta 2 del backlog, aprobada el 2026-09-25 con "lo que sea mejor para el SEO": toda la

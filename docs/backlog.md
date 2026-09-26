@@ -94,15 +94,11 @@ Google y sus reseñas.
 
 ## 4. Propuestas
 
-Las propuestas nuevas se numeran para poder contestar "sí a la 1, 3 y 7" (se sigue la numeración:
-las 12 del 2026-09-25 ya están decididas y la 13 era la del logo del pie).
+Las propuestas nuevas se numeran para poder contestar "sí a la 1, 3 y 7". La numeración sigue:
+las 12 del 2026-09-25 ya están decididas, la 13 era la del logo del pie y la 14 la de "Configurar
+cookies" (hechas). La siguiente será la 15.
 
-14. **Botón para cambiar la elección de cookies**, antes de conectar Google Analytics. Hoy, quien
-    acepta o rechaza el aviso solo puede cambiar de opinión borrando los datos del navegador, y la
-    guía de cookies de la AEPD pide que retirar el consentimiento sea tan fácil como darlo. Un
-    enlace "Configurar cookies" en el pie (y en el apartado de cookies de la política de
-    privacidad) que vuelva a enseñar el aviso. Cambio pequeño en `Analytics.tsx` y `Footer.tsx`.
-    Nueva, 2026-09-26.
+No hay propuestas pendientes.
 
 ## 5. Contenido y decisiones de Jorge
 
@@ -130,16 +126,22 @@ las 12 del 2026-09-25 ya están decididas y la 13 era la del logo del pie).
       solo pide las dos direcciones.
 - [ ] Posibles servicios adicionales (`company_information.md`).
 - [ ] 👤 Conectar Google Analytics 4 (opcional). El código está listo y probado (2026-09-26, con un ID
-      de prueba): el aviso de cookies sale en castellano y en catalán, y Google Analytics solo se
-      carga si se pulsa "Aceptar". Falta:
+      de prueba):
+  - el aviso de cookies sale en castellano y en catalán, y vale también para el mapa de Google;
+  - Google Analytics solo se carga si se pulsa "Aceptar";
+  - "Configurar cookies", en el pie, permite cambiar la elección.
+
+  Falta:
   1. En https://analytics.google.com, con la cuenta de Google del negocio (mejor la de Jorge, la
      misma de la ficha de Google): crear una propiedad "Grúas Sánfer" (zona horaria de España, euros)
      y un flujo de datos web para `https://gruassanfer.es`. Copiar su ID de medición (`G-...`).
   2. En Render → `gruassanfer-web` → Environment: añadir `NEXT_PUBLIC_GA_MEASUREMENT_ID` con ese ID
      y pulsar "Save, rebuild, and deploy" (va dentro del JavaScript: hace falta recompilar).
-  3. Comprobarlo: en una ventana de incógnito sale el aviso; tras "Aceptar", la visita aparece en
-     Analytics → Informes → Tiempo real.
-  Hasta entonces no se mide nada ni sale el aviso. Antes de activarlo, conviene la propuesta 14.
+  3. Comprobarlo: en una ventana de incógnito sale el aviso; tras "Aceptar", el mapa se carga solo
+     y la visita aparece en Analytics → Informes → Tiempo real.
+
+  Hasta entonces no se mide nada, no salen el aviso ni "Configurar cookies", y el mapa se ve
+  pulsando "Ver el mapa".
 
 ## 6. ERP (roadmap, sin fecha)
 

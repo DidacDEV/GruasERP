@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { company } from "../../lib/company";
 import { pageAlternates } from "../../lib/i18n";
+import CookieSettingsButton from "../../components/CookieSettingsButton";
 
 export const metadata: Metadata = {
   title: "Política de privacitat",
@@ -234,14 +235,19 @@ export default function PoliticaDePrivacitat() {
                 >
                   política de privacitat
                 </a>
-                .
+                . Per això el mapa no es carrega fins que acceptes les galetes a l&apos;avís o prems
+                «Mostra el mapa» (això darrer només val per a aquella vegada i no activa l&apos;analítica).
               </li>
             </ul>
             <p className="mt-4">
-              No fem servir galetes publicitàries. Pots canviar la teva decisió quan vulguis esborrant les
-              dades de navegació d&apos;aquest web a la configuració del teu navegador: quan hi tornis a
-              entrar, se&apos;t tornarà a preguntar.
+              No fem servir galetes publicitàries. Si has acceptat o rebutjat les galetes a l&apos;avís,
+              pots canviar la teva decisió quan vulguis amb «Configura les galetes», al peu de pàgina o
+              aquí mateix, o esborrant les dades de navegació d&apos;aquest web al teu navegador.
             </p>
+            <CookieSettingsButton
+              locale="ca"
+              className="mt-4 rounded-md border border-red-600 px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
+            />
           </section>
 
           <section>

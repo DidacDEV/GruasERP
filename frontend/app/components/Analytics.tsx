@@ -1,12 +1,19 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import Link from 'next/link';
 import Script from 'next/script';
 import { pagePaths, type Locale } from '../lib/i18n';
+import {
+  GA_MEASUREMENT_ID,
+  deleteAnalyticsCookies,
+  setCookieConsent,
+  useCookieConsent,
+} from '../lib/cookieConsent';
 
 const es = {
-  notice: 'Usamos cookies de análisis para entender cómo se usa la web. Puedes aceptarlas o rechazarlas — más info en la',
+  notice:
+    'Usamos cookies de Google para saber cómo se usa la web (Google Analytics) y para mostrar el mapa (Google Maps). Puedes aceptarlas o rechazarlas — más info en la',
   privacyLink: 'política de privacidad',
   reject: 'Rechazar',
   accept: 'Aceptar',
@@ -15,41 +22,33 @@ const es = {
 const texts: Record<Locale, typeof es> = {
   es,
   ca: {
-    notice: "Fem servir galetes d'anàlisi per entendre com s'utilitza el web. Les pots acceptar o rebutjar — més informació a la",
+    notice:
+      "Fem servir galetes de Google per saber com s'utilitza el web (Google Analytics) i per mostrar el mapa (Google Maps). Les pots acceptar o rebutjar — més informació a la",
     privacyLink: 'política de privacitat',
     reject: 'Rebutja',
     accept: 'Accepta',
   },
 };
 
-// Vacío por defecto: sin ID configurado, este componente no muestra nada ni carga ningún
-// script. Se activa poniendo NEXT_PUBLIC_GA_MEASUREMENT_ID en .env.local (ver .env.example).
-const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
-const CONSENT_STORAGE_KEY = 'cookie-consent';
-
-type Consent = 'granted' | 'denied' | null;
-
-// Google Analytics usa cookies, así que no se carga hasta que el usuario da su consentimiento
-// explícito (RGPD/LSSI) mediante este aviso. La elección se recuerda en localStorage.
+// Google Analytics usa cookies, así que no se carga hasta que el visitante da su consentimiento
+// explícito (RGPD/LSSI) en este aviso, que también vale para el mapa de Google Maps
+// (GoogleMapEmbed.tsx). La elección se guarda con lib/cookieConsent.ts y se puede cambiar con
+// "Configurar cookies" (CookieSettingsButton.tsx), que vuelve a mostrar este aviso.
+// Sin NEXT_PUBLIC_GA_MEASUREMENT_ID no se muestra nada ni se carga ningún script.
 export default function Analytics({ locale }: { locale: Locale }) {
   const t = texts[locale];
-  const [consent, setConsent] = useState<Consent>(null);
-  const [hydrated, setHydrated] = useState(false);
+  const consent = useCookieConsent();
 
+  // Sin permiso, Google Analytics deja de enviar datos al momento, también si ya estaba cargado y
+  // se pulsa "Configurar cookies" (ga-disable-<ID> es la forma que da Google de pararlo). Si se
+  // rechazan, además se borran sus cookies.
   useEffect(() => {
-    // localStorage no existe en el servidor, así que la elección guardada solo puede leerse
-    // después de montar en el cliente (mismo patrón que ya usa ContactForm.tsx).
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setConsent(window.localStorage.getItem(CONSENT_STORAGE_KEY) as Consent);
-    setHydrated(true);
-  }, []);
+    if (!GA_MEASUREMENT_ID) return;
+    (window as unknown as Record<string, boolean>)[`ga-disable-${GA_MEASUREMENT_ID}`] = consent !== 'granted';
+    if (consent === 'denied') deleteAnalyticsCookies();
+  }, [consent]);
 
   if (!GA_MEASUREMENT_ID) return null;
-
-  const handleChoice = (choice: 'granted' | 'denied') => {
-    window.localStorage.setItem(CONSENT_STORAGE_KEY, choice);
-    setConsent(choice);
-  };
 
   return (
     <>
@@ -70,7 +69,7 @@ export default function Analytics({ locale }: { locale: Locale }) {
         </>
       )}
 
-      {hydrated && consent === null && (
+      {consent === null && (
         <div className="fixed bottom-0 inset-x-0 z-[60] bg-gray-900 text-gray-100 px-4 py-4 sm:px-6 shadow-[0_-2px_10px_rgba(0,0,0,0.15)]">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center gap-4 justify-between">
             <p className="text-sm text-gray-300">
@@ -83,14 +82,14 @@ export default function Analytics({ locale }: { locale: Locale }) {
             <div className="flex gap-2 shrink-0">
               <button
                 type="button"
-                onClick={() => handleChoice('denied')}
+                onClick={() => setCookieConsent('denied')}
                 className="px-4 py-2 text-sm rounded-md border border-gray-600 hover:bg-gray-800 transition-colors"
               >
                 {t.reject}
               </button>
               <button
                 type="button"
-                onClick={() => handleChoice('granted')}
+                onClick={() => setCookieConsent('granted')}
                 className="px-4 py-2 text-sm rounded-md bg-red-600 hover:bg-red-700 font-medium transition-colors"
               >
                 {t.accept}

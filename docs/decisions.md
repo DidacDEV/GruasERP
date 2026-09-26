@@ -180,27 +180,40 @@ significantly. Operating guide: `docs/deployment_checklist.md`.
 
 ---
 
-## Mapa de Google Maps (2026-09-25)
+## Mapa de Google Maps (2026-09-25, changed on 2026-09-26)
 
 Selected
 
-Keep the embedded Google Maps map loading with the page (homepage coverage section and
-`/contacto`, `GoogleMapEmbed.tsx`).
+The embedded Google Maps map (homepage coverage section and `/contacto`, `GoogleMapEmbed.tsx`)
+loads only with the visitor's permission:
 
-Rejected alternative
+- by itself, if the visitor accepted the cookie banner;
+- or after pressing "Ver el mapa". This counts only for that visit and does not turn on Google
+  Analytics.
 
-Show a "Ver mapa" button and load the map only after a click (backlog proposal 6).
+Until then, a box of the same size shows the place, a short note and that button.
+
+Rejected alternatives
+
+- Load the map with the page. This was the decision of 2026-09-25, when backlog proposal 6 (a
+  "Ver mapa" button) was rejected: Google sets its cookies without asking.
+- A separate choice for the map in the banner (analytics and map apart): more buttons and more code
+  for a single map.
 
 Reason
 
-Strictly, the Spanish cookie law (LSSI-CE, art. 22.2) asks for consent before third-party cookies
-such as Google Maps' are set, and the privacy policy only informs about them. The risk was judged
-low for a business of this size (fines usually follow a complaint) and the map stays visible.
+The Spanish cookie law (LSSI-CE, art. 22.2) asks for consent before third-party cookies such as
+Google Maps' are set. On 2026-09-25 that risk was accepted to keep the map visible.
+
+On 2026-09-26 it was revisited, as planned for when a cookie banner existed. The site now has one
+(for Google Analytics) and a way to change the choice ("Configurar cookies", backlog proposal 14).
+So the map can wait for the same consent at little cost, and the one-time button keeps it one click
+away for everyone else.
 
 Status
 
-Current. Revisit if a cookie banner is ever shown (e.g. when Google Analytics is set up): the map
-could then wait for the same consent.
+Current. While `NEXT_PUBLIC_GA_MEASUREMENT_ID` is not set, there is no banner, so the map only
+appears with "Ver el mapa".
 
 ---
 

@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa';
 import { company } from '../lib/company';
+import { GA_MEASUREMENT_ID, useCookieConsent } from '../lib/cookieConsent';
 import type { Locale } from '../lib/i18n';
 
 const labels: Record<Locale, string> = {
@@ -10,20 +10,12 @@ const labels: Record<Locale, string> = {
   ca: 'Escriu-nos per WhatsApp',
 };
 
-// Mismas claves que Analytics.tsx: el banner de cookies solo puede aparecer si hay GA configurado
-// y el usuario todavía no ha elegido. Mientras esté visible, este botón sube para no solaparse
-// con él en móvil (ambos son "fixed" en la esquina inferior).
-const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
-const CONSENT_STORAGE_KEY = 'cookie-consent';
-
 const FloatingActionButton = ({ locale }: { locale: Locale }) => {
-  const [bannerVisible, setBannerVisible] = useState(false);
-
-  useEffect(() => {
-    if (!GA_MEASUREMENT_ID) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setBannerVisible(window.localStorage.getItem(CONSENT_STORAGE_KEY) === null);
-  }, []);
+  // El aviso de cookies (Analytics.tsx) sale si hay Google Analytics configurado y el visitante
+  // todavía no ha elegido. Mientras está visible, este botón sube para no solaparse con él en el
+  // móvil (los dos son "fixed" en la esquina inferior), y baja en cuanto se elige.
+  const consent = useCookieConsent();
+  const bannerVisible = Boolean(GA_MEASUREMENT_ID) && consent === null;
 
   return (
     <a

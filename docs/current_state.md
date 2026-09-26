@@ -945,6 +945,17 @@ necesario para enlazar las traducciones están en `lib/i18n.ts`. La página 404 
 `app/global-not-found.tsx`, bilingüe. Los textos en catalán están pendientes de revisión humana
 (`docs/backlog.md`).
 
+## Cookies: "Configurar cookies" y mapa con permiso (2026-09-26)
+
+Ver `docs/CHANGELOG.md` (misma fecha) y `docs/decisions.md` ("Mapa de Google Maps").
+
+- El mapa de Google (portada y `/contacto`) solo se carga si se aceptaron las cookies o al pulsar
+  "Ver el mapa".
+- "Configurar cookies", en el pie y en la política de privacidad, vuelve a enseñar el aviso.
+- La elección del visitante vive en `lib/cookieConsent.ts`, y la usan el aviso, el mapa y el botón
+  flotante.
+- Sin `NEXT_PUBLIC_GA_MEASUREMENT_ID` (hoy, en producción) no hay aviso ni "Configurar cookies".
+
 ---
 
 *Last updated: 2026-09-26*

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { company } from "../../lib/company";
 import { pageAlternates } from "../../lib/i18n";
+import CookieSettingsButton from "../../components/CookieSettingsButton";
 
 export const metadata: Metadata = {
   title: "Política de privacidad",
@@ -235,14 +236,19 @@ export default function PrivacyPolicy() {
                 >
                   política de privacidad
                 </a>
-                .
+                . Por eso el mapa no se carga hasta que aceptas las cookies en el aviso o pulsas «Ver el
+                mapa» (esto último vale solo para esa vez y no activa la analítica).
               </li>
             </ul>
             <p className="mt-4">
-              No usamos cookies publicitarias. Puedes cambiar tu decisión cuando quieras borrando los
-              datos de navegación de esta web en la configuración de tu navegador: al volver a entrar
-              se te preguntará de nuevo.
+              No usamos cookies publicitarias. Si has aceptado o rechazado las cookies en el aviso,
+              puedes cambiar tu decisión cuando quieras con «Configurar cookies», en el pie de página o
+              aquí mismo, o borrando los datos de navegación de esta web en tu navegador.
             </p>
+            <CookieSettingsButton
+              locale="es"
+              className="mt-4 rounded-md border border-red-600 px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
+            />
           </section>
 
           <section>
@@ -254,7 +260,7 @@ export default function PrivacyPolicy() {
               versión vigente es siempre la publicada en esta página.
             </p>
             <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-              Última actualización: 23 de septiembre de 2026.
+              Última actualización: 26 de septiembre de 2026.
             </p>
           </section>
         </div>

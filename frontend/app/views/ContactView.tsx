@@ -92,7 +92,7 @@ export default function ContactView({ locale }: { locale: Locale }) {
               <div className="space-y-4">
                 <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-1">{t.location}</h3>
                 <div className="relative w-full h-64 overflow-hidden rounded-lg shadow">
-                  <GoogleMapEmbed className="h-full w-full" />
+                  <GoogleMapEmbed locale={locale} className="h-full w-full" />
                 </div>
               </div>
 

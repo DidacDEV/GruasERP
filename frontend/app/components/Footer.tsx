@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { FaWhatsapp } from 'react-icons/fa';
 import { company, companyTexts, getServices } from '../lib/company';
 import { pagePaths, servicePath, type Locale } from '../lib/i18n';
+import CookieSettingsButton from './CookieSettingsButton';
 
 const es = {
   logoAlt: "Logo Grúas Sánfer",
@@ -163,6 +164,7 @@ const Footer = ({ locale }: { locale: Locale }) => {
             <Link href={pagePaths.legalNotice[locale]} className="hover:text-white transition-colors">{t.legalNotice}</Link>
             <Link href={pagePaths.privacy[locale]} className="hover:text-white transition-colors">{t.privacy}</Link>
             <Link href={`${pagePaths.privacy[locale]}#cookies`} className="hover:text-white transition-colors">{t.cookies}</Link>
+            <CookieSettingsButton locale={locale} className="hover:text-white transition-colors" />
           </div>
           <p className="mt-4 text-gray-500">
             © {new Date().getFullYear()} {company.name}. {t.rights}
