@@ -37,12 +37,24 @@ Por este orden:
   - dar de alta a Jorge en Conductores (sin conductor activo no hay asignación automática);
   - instalar el panel en su móvil y activar las notificaciones;
   - enviar un formulario real desde `/contacto` y comprobar que llegan el aviso y el mensaje;
+  - en esa notificación, pulsar **Ocupado** (si no se ve, deslizar la notificación hacia abajo
+    para desplegarla): debe abrirse WhatsApp en el chat del cliente con el mensaje escrito, sin
+    enviarlo. Antes, abrir el panel una vez para que el móvil coja la versión nueva de las
+    notificaciones (2026-09-26);
   - subir una foto a un servicio de prueba, reiniciar el backend (Manual Deploy → Restart
     service) y comprobar que la foto sigue;
   - en un servicio de prueba con recogida y entrega, pulsar "Ver ruta": Google Maps debe pasar
     primero por la recogida (Google avisa de que alguna de sus apps puede ignorar la parada);
   - completar ese servicio y probar "Pedir reseña por WhatsApp" (con un teléfono propio);
   - borrar los datos de prueba.
+- [ ] 👤 Avisos de "ocupado" en el móvil de Jorge, para cuando no puede atender (el botón "Ocupado"
+      de las notificaciones ya cubre los formularios de la web). Visto el 2026-09-26.
+  - Llamadas: un buzón de voz con saludo propio, por ejemplo: "Has llamado a Grúas Sánfer. Ahora
+    mismo estamos atendiendo otro servicio: escríbenos por WhatsApp a este mismo número y te
+    respondemos en cuanto terminemos."
+  - WhatsApp directos: tener este texto a mano para copiarlo y pegarlo (fijado en el portapapeles
+    del teclado, o en el chat de WhatsApp de Jorge consigo mismo): "Hola, somos Grúas Sánfer. Ahora
+    mismo estamos atendiendo otro servicio: en cuanto terminemos, te respondemos."
 - [ ] 👤 Borrar `C:\Users\didac\Desktop\claves-vapid-produccion.txt` cuando lleguen las
       notificaciones (así queda validada la clave privada de Render).
 - [ ] 👤 ⚠️ Antes de emitir facturas reales desde `/admin`: confirmar la situación fiscal de Jorge

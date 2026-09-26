@@ -956,6 +956,14 @@ Ver `docs/CHANGELOG.md` (misma fecha) y `docs/decisions.md` ("Mapa de Google Map
   flotante.
 - Sin `NEXT_PUBLIC_GA_MEASUREMENT_ID` (hoy, en producción) no hay aviso ni "Configurar cookies".
 
+## Botón "Ocupado" en las notificaciones (2026-09-26)
+
+Ver `docs/CHANGELOG.md` (misma fecha). La notificación de un formulario nuevo trae un botón
+"Ocupado" (solo en Android). Al pulsarlo se abre WhatsApp en el chat del cliente con un mensaje ya
+escrito: "estamos atendiendo otro servicio; en cuanto terminemos, te escribimos". El texto está en
+`backend/app/whatsapp.py`, y el botón lo pinta `frontend/public/sw.js`. Pendiente de probar en el
+móvil de Jorge (`docs/backlog.md`, sección 1).
+
 ---
 
 *Last updated: 2026-09-26*

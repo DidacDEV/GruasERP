@@ -11,14 +11,21 @@ from app.config import settings
 logger = logging.getLogger("uvicorn.error")
 
 
-def send_push_to_all(db: Session, title: str, body: str) -> None:
+def send_push_to_all(db: Session, title: str, body: str, busy_url: str | None = None) -> None:
     """Envía una notificación push real (Fase 4, ver docs/roadmap.md) a todos los dispositivos
     suscritos — en la práctica, el móvil del conductor. Llamada en segundo plano: si falla, no
-    debe romper la petición que la disparó (p. ej. el envío del formulario público)."""
+    debe romper la petición que la disparó (p. ej. el envío del formulario público).
+
+    busy_url: si se pasa, la notificación lleva un botón "Ocupado" que abre este enlace (el
+    WhatsApp del cliente con un mensaje ya escrito, ver app/whatsapp.py). La notificación viaja
+    cifrada: solo la pueden leer los dispositivos suscritos."""
     if not settings.vapid_configured:
         return
 
-    payload = json.dumps({"title": title, "body": body})
+    content = {"title": title, "body": body}
+    if busy_url:
+        content["busy_url"] = busy_url
+    payload = json.dumps(content)
     for subscription in crud.get_all_push_subscriptions(db):
         _send_one(db, subscription, payload)
 

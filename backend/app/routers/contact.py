@@ -7,6 +7,7 @@ from app import crud, schemas
 from app.database import get_db
 from app.push import send_push_to_all
 from app.rate_limit import RateLimiter
+from app.whatsapp import busy_message_url
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -37,6 +38,12 @@ def create_contact_message(
         return None
     message = crud.create_contact_message(db, schemas.ContactMessageCreate(**data.model_dump(exclude={"hp_check"})))
     # Aviso al conductor en tiempo real (Fase 4, ver docs/roadmap.md). No debe poder tumbar el
-    # envío del formulario del cliente si algo falla al enviar el push.
-    send_push_to_all(db, "Nuevo formulario de contacto", message.name)
+    # envío del formulario del cliente si algo falla al enviar el push. Lleva el botón "Ocupado",
+    # para avisar al cliente por WhatsApp si ahora no se le puede atender.
+    send_push_to_all(
+        db,
+        "Nuevo formulario de contacto",
+        message.name,
+        busy_url=busy_message_url(message.name, message.phone),
+    )
     return message

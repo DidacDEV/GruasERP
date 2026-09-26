@@ -1,5 +1,45 @@
 # Changelog
 
+## Botón "Ocupado" en la notificación de un formulario nuevo (2026-09-26)
+
+Si Jorge no puede atender en ese momento, con un toque el cliente sabe que se le contestará. La
+notificación de un formulario nuevo de la web trae ahora un botón **Ocupado**, como el "Marcar como
+leído" de WhatsApp. Al pulsarlo, se abre WhatsApp en el chat del cliente con este
+mensaje ya escrito y sin enviar:
+
+> Hola, {nombre}. Somos Grúas Sánfer y hemos recibido tu solicitud. Ahora mismo estamos atendiendo
+> otro servicio: en cuanto terminemos, te escribimos.
+
+Jorge solo tiene que darle a enviar, o retocarlo antes. Si toca la notificación en sí, se abre el
+panel, como antes.
+
+- **`backend/app/whatsapp.py`** (nuevo): arma ese enlace de WhatsApp. El texto del mensaje está
+  aquí; para cambiarlo basta con desplegar el backend. El número se prepara con la misma regla que
+  `whatsappNumber()` de `frontend/app/lib/phone.ts`.
+- **`push.py`**: `send_push_to_all` acepta `busy_url`, el enlace del botón. `routers/contact.py`
+  se lo pasa con cada formulario nuevo. La notificación viaja cifrada: solo la pueden leer los
+  dispositivos con las notificaciones del panel activadas.
+- **`public/sw.js`**: muestra el botón cuando llega `busy_url` y, al pulsarlo, abre el enlace. Además,
+  cada versión nueva de este archivo se activa en cuanto el móvil la descarga, sin tener que cerrar
+  el panel.
+- El botón solo sale en **Android** (el móvil de Jorge). En iPhone, las notificaciones de las web
+  apps no admiten botones.
+
+Las llamadas se cubrirán con un buzón de voz con un saludo propio, y los mensajes directos de
+WhatsApp, pegando un texto preparado. Las dos cosas las hace Jorge en su móvil, sin cambios en el
+código; los textos están en `docs/backlog.md`, sección 1.
+
+Verificado:
+- El backend importa sin errores.
+- El número sale bien con "682 41 53 69", "682415369", "+34 …", "0034 …" y números extranjeros.
+- La notificación de un formulario nuevo lleva `busy_url`, y el resto no.
+- `npm run lint` y `npm run build` sin avisos.
+- En Chrome (Playwright), enviando al service worker una notificación como las del servidor:
+  - la de un formulario nuevo sale con el botón "Ocupado" y el enlace de WhatsApp con el mensaje
+    correcto (tildes incluidas);
+  - una notificación sin `busy_url` sale sin botón.
+- Queda probar en el móvil de Jorge que el botón abre WhatsApp (`docs/backlog.md`, sección 1).
+
 ## Cookies: "Configurar cookies" y mapa de Google solo con permiso (2026-09-26)
 
 Era la propuesta 14 del backlog, aprobada el mismo día junto con un cambio de la decisión del

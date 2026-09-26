@@ -81,7 +81,8 @@ handling, offline support) rather than new capability, and naturally overlaps wi
 Status: **Partly done** (2026-09-21, see `docs/CHANGELOG.md`)
 
 - ✅ Push notifications (Web Push / VAPID + service worker, `public/sw.js`) — verified end-to-end,
-  works with the panel/browser closed
+  works with the panel/browser closed. Since 2026-09-26, a new web form's notification has an
+  "Ocupado" button that opens WhatsApp with a ready-written message for the customer (Android only)
 - ✅ Installation on mobile devices (`app/admin/manifest.webmanifest/route.ts` makes `/admin`
   installable; since 2026-09-24 only `/admin` links it, not the public website)
 - ✅ Convert the ERP into a Progressive Web App — scoped to the above; no offline support yet
