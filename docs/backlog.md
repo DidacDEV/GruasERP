@@ -19,14 +19,12 @@ _Actualizado: 2026-10-03._
 
 Por este orden:
 
-- [ ] 👤 Después de subir los cambios del 2026-10-03, comprobar en `https://gruassanfer.es`, en una
-      ventana de incógnito:
-  - sale el aviso de cookies (solo habla de Google Analytics) y, tras "Aceptar", la visita aparece
-    en Analytics → Informes → Tiempo real. El ID (`G-2SW5WWRGD4`) va en `render.yaml` y llega a
-    Render con el push; si el aviso no sale, mirar en Render → `gruassanfer-web` → Environment que
-    esté `NEXT_PUBLIC_GA_MEASUREMENT_ID` y, si falta, añadirlo con ese valor y pulsar "Save,
-    rebuild, and deploy";
-  - los mapas de la portada y de `/contacto` salen solos, sin pulsar nada;
+- [ ] 👤 Google Analytics, ya publicado (2026-10-03; comprobado en producción: sale el aviso, los
+      mapas cargan solos y Analytics no se carga hasta "Aceptar"):
+  - en una ventana de incógnito de `https://gruassanfer.es`, pulsar "Aceptar" y ver la visita en
+    Analytics → Informes → Tiempo real. La prueba "Probar" de Analytics puede decir que no encuentra
+    la etiqueta: es normal, porque la web solo la carga tras "Aceptar". El aviso de que la recogida
+    de datos no está activa se quita solo cuando llegan visitas (24-48 h);
   - en la propiedad de Analytics, dejar desactivados "Google Signals" y la vinculación con Google
     Ads: la política de privacidad dice que la web no usa cookies publicitarias.
 - [ ] 🤖 `/admin`: añadir `autocomplete="current-password"` al campo de contraseña

@@ -991,7 +991,7 @@ que se dice del mapa en "Cookies: 'Configurar cookies' y mapa con permiso" (2026
 - los mapas de Google (portada y `/contacto`) se cargan solos, para todos, sin pedir permiso:
   comprobado ese día, no instalan cookies ni guardan datos en el navegador;
 - el aviso de cookies y "Configurar cookies" son solo para Google Analytics, que se conecta con el ID
-  `G-2SW5WWRGD4` escrito en `render.yaml` (en producción, cuando se suban los cambios);
+  `G-2SW5WWRGD4` escrito en `render.yaml` (en producción desde el mismo día);
 - el NIF se escribe sin guion: `43541586X`.
 
 ---

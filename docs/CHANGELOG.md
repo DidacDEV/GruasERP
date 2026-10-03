@@ -36,7 +36,12 @@ Verificado:
   botón; el aviso sale con el texto nuevo; y Google Analytics no se carga hasta pulsar "Aceptar"
   (después, sí). A 390 px, el mapa y el aviso se ven bien.
 - El aviso legal y la política de privacidad enseñan "NIF: 43541586X".
-- Falta comprobarlo en producción después del push (backlog, sección 1).
+- En producción, tras el push (Render lo publicó en menos de 2 minutos): el ID de Analytics está en
+  el JavaScript publicado (la sincronización de `render.yaml` funcionó); en un navegador limpio sale
+  el aviso con el texto nuevo, el mapa de `/contacto` carga solo, Analytics no se carga antes de
+  "Aceptar" y no se instala ninguna cookie de Google. También están en línea el botón de reseñas,
+  el NIF sin guion y el `sameAs`. Falta ver una visita en Tiempo real de Analytics (backlog,
+  sección 1).
 
 ## Ficha de Google: botón de reseñas, mensaje de /admin y datos estructurados (2026-10-03)
 
