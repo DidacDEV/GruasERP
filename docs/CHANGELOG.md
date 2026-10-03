@@ -1,5 +1,132 @@
 # Changelog
 
+## Mapas sin pulsar nada, Google Analytics conectado y NIF sin guion (2026-10-03)
+
+Tres cambios que pidió el propietario el mismo día:
+
+- **Los mapas se cargan solos** (portada y `/contacto`, `GoogleMapEmbed.tsx`). Desde el 2026-09-26
+  solo salían si se aceptaban las cookies o se pulsaba "Ver el mapa", y el propietario quiere que
+  funcionen sin activarlos.
+  - Antes de cambiarlo se comprobó en Chrome (Playwright), con un navegador limpio: el mapa de
+    Google no instala cookies ni guarda nada en el navegador (ni `localStorage` ni IndexedDB),
+    tampoco al moverlo o ampliarlo. Lo único es que, si el visitante ya tiene cookies de Google (por
+    ejemplo, con sesión iniciada), el navegador se las envía a Google. El de OpenStreetMap, probado
+    también, no hace nada de eso, pero se descartó para no cambiar de mapa.
+  - `GoogleMapEmbed.tsx` queda en un iframe con carga diferida (`loading="lazy"`): sin botón, sin
+    textos y sin `'use client'`. Ya no recibe el idioma.
+  - El aviso de cookies (`Analytics.tsx`) solo habla de Google Analytics, y `lib/cookieConsent.ts`
+    ya no tiene que ver con el mapa.
+  - Política de privacidad (castellano y catalán), apartado de cookies: el mapa se carga con la
+    página, con el interés legítimo como base legal, y se explica qué recibe Google y cómo
+    evitarlo. Última actualización: 3 de octubre de 2026.
+  - `docs/decisions.md` ("Mapa de Google Maps"): la decisión nueva, con lo comprobado y las
+    alternativas.
+- **Google Analytics 4**: el ID de medición (`G-2SW5WWRGD4`) va en `render.yaml`, no en el panel de
+  Render. No es secreto (Google lo enseña en cada página), y así queda en el repositorio con el resto
+  de la configuración. Llega a Render con el próximo push. El aviso y la carga con permiso ya
+  existían (2026-09-26): el fragmento de `gtag.js` que da Google es el mismo que carga
+  `Analytics.tsx` después de "Aceptar", así que no hay que pegarlo en ningún sitio.
+- **NIF**: `43541586X`, sin guion (`company.legal.taxId` y `docs/company_information.md`). Sale así
+  en el aviso legal, en la política de privacidad y en las facturas.
+
+Verificado:
+- `npm run lint` y `npm run build` sin avisos.
+- Con `next start` y un ID de Analytics de prueba, en el navegador (Playwright) y sin elegir nada en
+  el aviso: los mapas de la portada y de `/contacto` se cargan solos, en castellano y en catalán, sin
+  botón; el aviso sale con el texto nuevo; y Google Analytics no se carga hasta pulsar "Aceptar"
+  (después, sí). A 390 px, el mapa y el aviso se ven bien.
+- El aviso legal y la política de privacidad enseñan "NIF: 43541586X".
+- Falta comprobarlo en producción después del push (backlog, sección 1).
+
+## Ficha de Google: botón de reseñas, mensaje de /admin y datos estructurados (2026-10-03)
+
+Jorge ya tiene la ficha de Google (Perfil de Empresa). Era la tarea urgente de la sección 1 del
+backlog, con la propuesta 10 (aprobada el 2026-09-25): las reseñas se piden ahora en Google, que son
+las que cuentan para salir en Google Maps.
+
+- **Enlaces** (`lib/company.ts`). Los dos que pasó el propietario llevan a la misma ficha:
+  - `company.reviewUrl` = `https://g.page/r/CeJxwa270y3JEBM/review`, el de "Pedir reseñas", que abre
+    directamente "Escribir una reseña". Antes llevaba a las reseñas de la portada (`/#resenas`);
+  - `company.googleProfileUrl` (nuevo) = `https://www.google.com/maps?cid=14496475578602975714`, el
+    enlace fijo de la ficha en Google Maps. El de compartir (`share.google/...`) lleva a una búsqueda
+    de Google que enseña la misma ficha, y el `cid` es el que va dentro del enlace de reseñas;
+  - `company.domain` vuelve a escribirse dentro de `company`: la constante aparte solo hacía falta
+    para el enlace de reseñas antiguo.
+- **Portada** (`ReviewsCarousel.tsx`): el formulario de reseñas de la web se sustituye por un texto y
+  el botón "Déjanos tu reseña en Google" ("Deixa'ns la teva ressenya a Google"), que abre la ficha en
+  otra pestaña. El texto se dirige a todos los clientes, no solo a los contentos, como pide Google.
+  - El carrusel sigue saliendo si hay reseñas de la web publicadas en `/admin` (hoy, ninguna).
+  - El ancla `#resenas` se mantiene, para los mensajes que ya se enviaron con ella.
+  - `ReviewForm.tsx` se borra: ya no lo usaba nada.
+- **`/admin`** ("Pedir reseña por WhatsApp", `ServiceExpediente.tsx`): el mensaje es ahora el de
+  `docs/seo.md`: "Hola, {nombre}. Gracias por confiar en Grúas Sánfer. ¿Nos dejarías tu opinión en
+  Google? Nos ayuda mucho a que otros conductores de la zona nos encuentren: {enlace}". Ya no empieza
+  por "Si te ha gustado el servicio": Google prohíbe pedir reseñas solo a los clientes contentos.
+- **Datos estructurados** (`StructuredData.tsx`): la ficha va en `sameAs`, en todas las páginas y en
+  los dos idiomas. Así Google sabe que la web y la ficha son el mismo negocio.
+
+Revisión de la ficha, desde fuera (Google y Google Maps):
+- Bien: nombre "Grúas Sánfer", categoría "Servicio de grúa", web, teléfono, abierta 24 horas,
+  descripción y dirección oculta (ficha de zona de servicio). Con el enlace de compartir sale el
+  panel de la ficha.
+- Falta: fotos (no se ve ninguna) y reseñas (ninguna todavía).
+- **A corregir**: Google Maps pone el punto de la ficha en Bujaraloz (Zaragoza), a 90 km de Linyola.
+  Al buscar "grúa" en el mapa alrededor de Linyola no sale entre los primeros, y buscando "grúas
+  sánfer" desde el Pla d'Urgell salen en el mapa otras empresas "Sanfer" (entre ellas la de
+  Asturias), aunque la web sale la primera. Lo más probable es que las zonas de servicio sean
+  demasiado amplias o que falte la dirección. Tarea para Jorge en el backlog (sección 2); cómo
+  comprobarlo, en `docs/seo.md` (Paso 1, punto 12).
+
+Nuevo en el backlog: la propuesta 16 (quitar lo que queda de las reseñas de la web: carrusel, pestaña
+de `/admin`, rutas del backend, tabla y textos legales) y las tareas de la ubicación y las fotos de
+la ficha. Sale del backlog la creación de la ficha, ya hecha.
+
+Verificado:
+- `npm run lint` y `npm run build` sin avisos (42 páginas).
+- Con `next start`: las portadas en castellano y en catalán llevan el texto y el botón con el enlace
+  de reseñas, ya sin el formulario, y todas las páginas llevan la ficha en `sameAs`. La versión
+  compilada de `/admin` lleva el mensaje nuevo con `company.reviewUrl`.
+- En el navegador (Playwright), en escritorio y a 390 px: la sección se ve bien y sin desbordes.
+- El enlace de reseñas abre "Escribir una reseña" de Grúas Sánfer (pide iniciar sesión con una
+  cuenta de Google) y el del `cid` abre la ficha en Google Maps.
+
+## SEO fuera de la web: comprobación y guía paso a paso (2026-09-30)
+
+Sin cambios en el código. Objetivo: salir lo más arriba posible en "grúas Lleida" y en "grúa +
+pueblo". Se comprobó desde fuera cómo ven la web Google, Google Maps y Bing, y se escribió la guía
+de todo lo que hay que hacer fuera de ella: `docs/seo.md` → "SEO fuera de la web", con los textos
+listos para copiar. Las tareas, por orden, están en `docs/backlog.md` (sección 2).
+
+Lo encontrado:
+- **Google** ya indexa las páginas nuevas. En "grúa Linyola" la web sale la primera; en "grúas
+  lleida" y "grúa Mollerussa", todavía no sale en la primera página.
+- **No hay ficha en Google Maps.** Buscando "Grúas Sánfer Linyola", Google lleva a Grúas y Talleres
+  Sanfer, de Infiesto (Asturias).
+- **El dominio tuvo otro dueño**: de 2013 a 2023, `gruassanfer.es` fue la web de esa empresa de
+  Asturias, que ahora usa `gruassanfer.com` (Wayback Machine). Su ficha de Google ya enlaza a su
+  `.com`. No hay ninguna marca "Sanfer" registrada para grúas o transporte (TMview).
+- **Bing** no tiene ninguna página de la web.
+- La competencia del mapa en Lleida y el Pla d'Urgell tiene pocas reseñas (el primero en "grúas
+  lleida", 3).
+- En "grúas lleida", "grúa linyola" y "grúa mollerussa" salen en la primera página Páginas Amarillas,
+  QDQ, Infoisinfo, Empresite, Vulka y Wallapop: son los directorios que recomienda la guía.
+- **Datos estructurados validados** en la prueba de resultados enriquecidos de Google (tarea del
+  backlog hecha): "Empresas locales" y "Organización" válidos; solo falta `priceRange`, opcional.
+- **PageSpeed en móvil**: rendimiento 96, accesibilidad 94, prácticas recomendadas 96 y SEO 92
+  (por un enlace "Más información", sin efecto en el posicionamiento).
+
+Correcciones a la guía anterior:
+- La categoría principal de la ficha sigue siendo "Servicio de grúa", pero ahora se explica que en
+  la versión española de Google es la de grúas de obra (*crane service*), y se añade "Servicio de
+  remolque" (*towing service*) como adicional. Comprobado con las fichas de la competencia vistas en
+  inglés.
+- El mensaje del botón "Pedir reseña por WhatsApp" de `/admin` empieza por "Si te ha gustado el
+  servicio", y Google prohíbe pedir reseñas solo a los clientes contentos. Se corregirá junto con el
+  enlace de la ficha (backlog, sección 1).
+
+Nuevo en el backlog: la propuesta 15 (páginas por población, para decidir más adelante con datos) y,
+como opción para Jorge, registrar la marca en la OEPM.
+
 ## Botón "Ocupado" en la notificación de un formulario nuevo (2026-09-26)
 
 Si Jorge no puede atender en ese momento, con un toque el cliente sabe que se le contestará. La

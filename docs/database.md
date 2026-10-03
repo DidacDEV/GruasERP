@@ -49,9 +49,10 @@ One row per submission of the general contact form (`frontend/app/components/Con
 
 ## reviews
 
-One row per customer review submitted from the homepage (`ReviewForm.tsx`). Reviews are not shown
-publicly until `is_published` is manually set to `true` — there is no moderation UI yet, so this is
-done directly in the database (e.g. `psql`/pgAdmin) by the owner.
+One row per customer review submitted from the homepage form (`ReviewForm.tsx`). That form was
+removed on 2026-10-03: reviews are now requested on the Google Business Profile (`docs/seo.md`), so
+no new rows arrive (see backlog proposal 16). Reviews are not shown publicly until `is_published`
+is set to `true` from `/admin → Reseñas`.
 
 | Column       | Type      | Notes                                   |
 |--------------|-----------|------------------------------------------|

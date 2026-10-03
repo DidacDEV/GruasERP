@@ -249,7 +249,7 @@ Jorge Sánchez Campo
 
 ## CIF / NIF
 
-43541586-X
+43541586X
 
 ## Dirección fiscal
 

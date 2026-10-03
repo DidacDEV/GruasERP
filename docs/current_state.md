@@ -964,6 +964,36 @@ escrito: "estamos atendiendo otro servicio; en cuanto terminemos, te escribimos"
 `backend/app/whatsapp.py`, y el botón lo pinta `frontend/public/sw.js`. Pendiente de probar en el
 móvil de Jorge (`docs/backlog.md`, sección 1).
 
+## SEO fuera de la web (2026-09-30)
+
+Ver `docs/CHANGELOG.md` (misma fecha). Sin cambios en el código. La web está bien posicionada
+técnicamente (Google ya la indexa y sale la primera en "grúa Linyola"), pero todavía no hay ficha en
+Google Maps y Bing no tiene ninguna página. El dominio fue de 2013 a 2023 de otra grúa, de Asturias,
+y por eso buscar el nombre lleva todavía a ella. La guía con todo lo que hay que hacer fuera de la
+web (ficha de Google, reseñas, Bing, Apple, directorios y enlaces de la zona) está en `docs/seo.md`,
+"SEO fuera de la web", y las tareas, en `docs/backlog.md` (sección 2).
+
+## Ficha de Google enlazada (2026-10-03)
+
+Ver `docs/CHANGELOG.md` (misma fecha). Jorge ya tiene la ficha de Google. La portada pide las
+reseñas con el botón "Déjanos tu reseña en Google" en vez de con el formulario de la web, que se ha
+quitado. "Pedir reseña por WhatsApp" de `/admin` manda el enlace de la ficha, con un mensaje que ya
+no dice "si te ha gustado". Los datos estructurados enlazan la ficha (`sameAs`). Los dos enlaces
+están en `lib/company.ts` (`reviewUrl` y `googleProfileUrl`). En la revisión, el punto de la ficha
+salía en Bujaraloz (Zaragoza), a 90 km de Linyola: lo tiene que corregir Jorge en la ficha
+(`docs/backlog.md`, sección 2).
+
+## Mapas sin pulsar nada, Google Analytics y NIF (2026-10-03)
+
+Ver `docs/CHANGELOG.md` (misma fecha) y `docs/decisions.md` ("Mapa de Google Maps"). Sustituye a lo
+que se dice del mapa en "Cookies: 'Configurar cookies' y mapa con permiso" (2026-09-26):
+
+- los mapas de Google (portada y `/contacto`) se cargan solos, para todos, sin pedir permiso:
+  comprobado ese día, no instalan cookies ni guardan datos en el navegador;
+- el aviso de cookies y "Configurar cookies" son solo para Google Analytics, que se conecta con el ID
+  `G-2SW5WWRGD4` escrito en `render.yaml` (en producción, cuando se suban los cambios);
+- el NIF se escribe sin guion: `43541586X`.
+
 ---
 
-*Last updated: 2026-09-26*
+*Last updated: 2026-10-03*

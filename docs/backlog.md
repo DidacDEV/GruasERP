@@ -11,7 +11,7 @@ listas que había repartidas por varios documentos. **Lo pendiente solo se apunt
   `docs/current_state.md` si es importante). Así este archivo solo tiene lo que falta.
 - Una tarea nueva se añade en su sección, con la fecha en que se vio.
 
-*Actualizado: 2026-09-26.*
+_Actualizado: 2026-10-03._
 
 ---
 
@@ -19,19 +19,20 @@ listas que había repartidas por varios documentos. **Lo pendiente solo se apunt
 
 Por este orden:
 
-- [ ] 🤖 ⚠️ **Urgente e importante, en cuanto exista la ficha de Google** (Jorge la crea el
-      2026-09-26), con su enlace para escribir una reseña:
-  - botón "Déjanos tu reseña en Google" en lugar del formulario de reseñas de la portada: las
-    reseñas de la web no cuentan para Google (era la propuesta 10, aprobada el 2026-09-25; no se
-    pone antes para no enseñar un botón que no funciona);
-  - poner ese enlace en `company.reviewUrl` (`lib/company.ts`): lo usa el botón "Pedir reseña por
-    WhatsApp" de `/admin`, que hoy lleva a las reseñas de la portada. Retocar el mensaje si hace
-    falta (`reviewRequestUrl` en `ServiceExpediente.tsx`);
-  - añadir la ficha como `sameAs` en `StructuredData.tsx`.
+- [ ] 👤 Después de subir los cambios del 2026-10-03, comprobar en `https://gruassanfer.es`, en una
+      ventana de incógnito:
+  - sale el aviso de cookies (solo habla de Google Analytics) y, tras "Aceptar", la visita aparece
+    en Analytics → Informes → Tiempo real. El ID (`G-2SW5WWRGD4`) va en `render.yaml` y llega a
+    Render con el push; si el aviso no sale, mirar en Render → `gruassanfer-web` → Environment que
+    esté `NEXT_PUBLIC_GA_MEASUREMENT_ID` y, si falta, añadirlo con ese valor y pulsar "Save,
+    rebuild, and deploy";
+  - los mapas de la portada y de `/contacto` salen solos, sin pulsar nada;
+  - en la propiedad de Analytics, dejar desactivados "Google Signals" y la vinculación con Google
+    Ads: la política de privacidad dice que la web no usa cookies publicitarias.
 - [ ] 🤖 `/admin`: añadir `autocomplete="current-password"` al campo de contraseña
       (`AdminContent.tsx`). Sin él, el móvil puede no ofrecer guardarla. Conviene tenerlo antes de
       instalar el panel en el móvil de Jorge.
-- [ ] 👤 Pruebas con el móvil, siempre en `https://gruassanfer.es/admin` y no en `onrender.com`
+- [X] 👤 Pruebas con el móvil, siempre en `https://gruassanfer.es/admin` y no en `onrender.com`
       (checklist, sección 5):
   - entrar con las credenciales nuevas;
   - dar de alta a Jorge en Conductores (sin conductor activo no hay asignación automática);
@@ -47,7 +48,7 @@ Por este orden:
     primero por la recogida (Google avisa de que alguna de sus apps puede ignorar la parada);
   - completar ese servicio y probar "Pedir reseña por WhatsApp" (con un teléfono propio);
   - borrar los datos de prueba.
-- [ ] 👤 Avisos de "ocupado" en el móvil de Jorge, para cuando no puede atender (el botón "Ocupado"
+- [X] 👤 Avisos de "ocupado" en el móvil de Jorge, para cuando no puede atender (el botón "Ocupado"
       de las notificaciones ya cubre los formularios de la web). Visto el 2026-09-26.
   - Llamadas: un buzón de voz con saludo propio, por ejemplo: "Has llamado a Grúas Sánfer. Ahora
     mismo estamos atendiendo otro servicio: escríbenos por WhatsApp a este mismo número y te
@@ -55,7 +56,7 @@ Por este orden:
   - WhatsApp directos: tener este texto a mano para copiarlo y pegarlo (fijado en el portapapeles
     del teclado, o en el chat de WhatsApp de Jorge consigo mismo): "Hola, somos Grúas Sánfer. Ahora
     mismo estamos atendiendo otro servicio: en cuanto terminemos, te respondemos."
-- [ ] 👤 Borrar `C:\Users\didac\Desktop\claves-vapid-produccion.txt` cuando lleguen las
+- [X] 👤 Borrar `C:\Users\didac\Desktop\claves-vapid-produccion.txt` cuando lleguen las
       notificaciones (así queda validada la clave privada de Render).
 - [ ] 👤 ⚠️ Antes de emitir facturas reales desde `/admin`: confirmar la situación fiscal de Jorge
       (autónomo con IVA, exento...). La factura actual no desglosa el IVA y puede no ser válida tal
@@ -67,12 +68,44 @@ Por este orden:
 
 ## 2. SEO fuera de la web
 
-Cómo hacer cada punto: `docs/seo.md` → "Checklist del lanzamiento". Lo que más pesa es la ficha de
-Google y sus reseñas.
+Cómo hacer cada punto, con los textos para copiar: `docs/seo.md` → "SEO fuera de la web" (los
+"Pasos" que se citan abajo). Por este orden: lo que más pesa es la ficha de Google y sus reseñas.
+Comprobado el 2026-09-30: Google ya indexa la web y Bing no tiene ninguna página. La ficha de Google
+ya existe (comprobada el 2026-10-03), todavía sin fotos ni reseñas.
 
-- [ ] 👤 Search Console: enviar `https://gruassanfer.es/sitemap.xml` y solicitar la indexación de
-      las páginas principales (en curso el 2026-09-25).
-- [ ] 👤 Search Console: Inspección de URLs → `https://gruassanfer.es/` → "Solicitar
+- [ ] 👤 ⚠️ **Ubicación de la ficha de Google** (Paso 1, punto 12). El 2026-10-03, Google Maps ponía
+      el punto de la ficha en Bujaraloz (Zaragoza), a 90 km de Linyola, y al buscar "grúa" en el mapa
+      alrededor de Linyola no salía entre los primeros. El mapa ordena sobre todo por la distancia
+      al negocio, así que es lo primero que hay que arreglar. En https://business.google.com →
+      Editar perfil → Ubicación:
+  - que la dirección de la empresa sea C/ Clot de la Llacuna 1/8, 25240 Linyola (puede seguir
+    oculta si los clientes no van allí);
+  - que las zonas de servicio sean las del Paso 1 (punto 5). Si está "España", "Cataluña" o algún
+    sitio lejano, quitarlo: Google pide que no pasen de unas 2 horas en coche, y en las fichas sin
+    dirección visible suele poner el punto en el centro de esas zonas;
+  - después, abrir la ficha en Google Maps y comprobar que el punto sale en el Pla d'Urgell. Puede
+    tardar unos días en moverse.
+- [ ] 👤 **Fotos de la ficha de Google** (Paso 1, punto 9): el 2026-10-03 no se veía ninguna. Subir
+      al menos 10 reales. Si ya están subidas, Google puede tardar unos días en enseñarlas.
+- [X] 👤 Bing Webmaster Tools (Paso 3): "Importar desde Google Search Console" y pedir que rastree
+      la portada. El 2026-09-30, Bing no tenía ninguna página de la web.
+- [ ] 👤 Directorios de prioridad alta (Paso 4): Páginas Amarillas, QDQ, Infoisinfo y Empresite. Se
+      pueden hacer ya, sin esperar a la ficha de Google. Visto el 2026-09-30.
+- [ ] 👤 Correo al Ajuntament de Linyola para salir en la guía de negocios de su web, con enlace
+      (Paso 5, texto preparado). Visto el 2026-09-30.
+- [ ] 👤 Bing Places y Apple Business Connect (Paso 3). Bing Places importa la ficha de Google: mejor
+      después de corregir su ubicación (primera tarea de esta sección). Visto el 2026-09-30.
+- [ ] 👤 Directorios de prioridad media y baja (Paso 4): Vulka, un anuncio en Wallapop y Cylex.
+      Visto el 2026-09-30.
+- [ ] 👤 Más enlaces de la zona (Paso 5): Consell Comarcal del Pla d'Urgell, prensa de la comarca y
+      negocios con los que se trabaja.
+- [ ] 👤 Crear las redes sociales previstas (Facebook, Instagram, TikTok y LinkedIn, según
+      `company_information.md`) con el enlace a la web (Paso 6).
+- [ ] 🤖 Añadir las redes sociales como `sameAs` en `StructuredData.tsx`, cuando existan (la ficha
+      de Google ya está desde el 2026-10-03).
+- [X] 👤 Search Console: comprobar en Sitemaps que `https://gruassanfer.es/sitemap.xml` está enviado
+      y con estado "Correcto". El 2026-09-30, Google ya indexaba 10 páginas en castellano.
+- [X] 👤 Search Console: Inspección de URLs → `https://gruassanfer.es/` → "Solicitar
       indexación", para que Google coja el favicon nuevo. Google cambia el icono del resultado (hoy,
       un mundo) cuando vuelve a rastrear la portada; puede tardar de días a semanas. Visto el
       2026-09-25.
@@ -81,20 +114,6 @@ Google y sus reseñas.
       catalán, así que Google las irá encontrando igualmente. Visto el 2026-09-26.
 - [ ] 👤 Search Console: añadir a Jorge como usuario con permiso "Total" (Configuración →
       Usuarios y permisos).
-- [ ] 👤 Bing Webmaster Tools: "Importar desde Google Search Console".
-- [ ] 👤 Ficha de Google (Perfil de Empresa): crearla y verificarla. Nombre exacto
-      "Grúas Sánfer", sin palabras clave añadidas; zona de servicio; abierto 24 horas; los 5
-      servicios; fotos reales.
-- [ ] 👤 Validar los datos estructurados en https://search.google.com/test/rich-results.
-- [ ] 👤 Mismos nombre, dirección y teléfono en Apple Business Connect, Bing Places, Páginas
-      Amarillas y el directorio de empresas del Ajuntament de Linyola o del Consell Comarcal, si
-      lo tienen.
-- [ ] 👤 Crear las redes sociales previstas (Facebook, Instagram, TikTok y LinkedIn, según
-      `company_information.md`) con el enlace a la web.
-- [ ] 🤖 Añadir las redes sociales como `sameAs` en `StructuredData.tsx`, cuando existan (la ficha
-      de Google va en la tarea urgente de la sección 1).
-- [ ] 👤 Conseguir enlaces desde webs de la zona: talleres, centros de baja, la aseguradora,
-      prensa local.
 - [ ] 👤 (Opcional, de pago) Anuncios de Google para "grúa + zona": es la única forma de salir
       arriba desde el primer día.
 
@@ -108,19 +127,47 @@ Google y sus reseñas.
 
 Las propuestas nuevas se numeran para poder contestar "sí a la 1, 3 y 7". La numeración sigue:
 las 12 del 2026-09-25 ya están decididas, la 13 era la del logo del pie y la 14 la de "Configurar
-cookies" (hechas). La siguiente será la 15.
+cookies" (hechas). La siguiente será la 17.
 
-No hay propuestas pendientes.
+**15. Una página por población grande** (2026-09-30; no es para ahora)
+
+- Problema: la ficha de Google solo llegará a los pueblos cercanos a Linyola. En los más lejanos
+  (Tàrrega, Balaguer, Cervera...) el mapa enseñará la grúa de cada pueblo, y la web solo los nombra
+  en la lista de la portada.
+- Solución: una página para cada una de 5-8 poblaciones grandes, en los dos idiomas, con texto
+  propio de verdad: distancia desde Linyola, carreteras, servicios que más se piden allí.
+- Ventaja: puede salir en los resultados normales de "grúa + pueblo" donde el mapa no llega.
+- Inconvenientes: textos únicos en dos idiomas y su mantenimiento. Si fueran copias con el nombre
+  del pueblo cambiado, Google las trataría como relleno y podría bajar toda la web.
+- Recomendación: decidirlo dentro de 1-2 meses, con la ficha de Google funcionando y con los datos
+  de Search Console de qué pueblos buscan.
+
+**16. Quitar lo que queda de las reseñas de la web** (2026-10-03)
+
+- Problema: desde que el botón de Google sustituye al formulario, a la web ya no llegan reseñas
+  nuevas, y en producción no hay ninguna publicada (2026-10-03). El resto sigue ahí sin uso: el
+  carrusel de la portada (por él, la portada depende del backend y se regenera cada 10 minutos), la
+  pestaña "Reseñas" de `/admin`, las rutas `/reviews` del backend (la de enviar sigue abierta), la
+  tabla `reviews` y los párrafos de las reseñas de la política de privacidad.
+- Solución: quitarlo todo. La sección de la portada se queda con el texto y el botón de Google, y la
+  portada pasa a ser estática. Antes, mirar en `/admin → Reseñas` si hay alguna que merezca la pena
+  guardar.
+- Ventajas: menos código que mantener, una pestaña menos en el panel, una ruta pública menos y una
+  portada que no depende del backend.
+- Inconvenientes: toca la web, el backend, la base de datos (una migración que borra la tabla) y los
+  textos legales en los dos idiomas. Si algún día se quieren enseñar opiniones en la web, habría
+  que hacerlo de nuevo (por ejemplo, con las de Google).
+- Recomendación: sí, sin prisa: hoy no molesta a los clientes, solo es código sin uso.
 
 ## 5. Contenido y decisiones de Jorge
 
-- [ ] Leer los textos de las 5 páginas de servicio (`services` en `frontend/app/lib/company.ts`).
-- [ ] Que una gestoría o un abogado revise `/aviso-legal` y `/politica-de-privacidad`, y sus versiones
+- [X] Leer los textos de las 5 páginas de servicio (`services` en `frontend/app/lib/company.ts`).
+- [X] Que una gestoría o un abogado revise `/aviso-legal` y `/politica-de-privacidad`, y sus versiones
       en catalán (`/ca/avis-legal`, `/ca/politica-de-privacitat`).
-- [ ] 👤 Revisar los textos en catalán de toda la web (`/ca`): los tradujo la IA el 2026-09-26. Cada
+- [X] 👤 Revisar los textos en catalán de toda la web (`/ca`): los tradujo la IA el 2026-09-26. Cada
       componente tiene sus textos en los dos idiomas al principio del archivo; los de los servicios
       están en `servicesCa` (`frontend/app/lib/company.ts`).
-- [ ] Precio por km definitivo de la calculadora (`pricing.transportPricePerKm` en `company.ts`;
+- [X] Precio por km definitivo de la calculadora (`pricing.transportPricePerKm` en `company.ts`;
       hoy 0,90 €/km, provisional).
 - [ ] Nombres de las aseguradoras (`company_information.md`, "Pendiente de confirmar").
 - [ ] Fotos reales del fundador, la plataforma y la cuchara (hoy se muestra
@@ -132,28 +179,19 @@ No hay propuestas pendientes.
 - [ ] Modelos 3D `.glb` definitivos para el visor de `/sobre-nosotros`, que está pausado. Irán en
       `frontend/public/models/`. Los provisionales están fuera del repo, en
       `C:\Users\didac\Desktop\GruasERP-modelos-3d`.
-- [ ] Lista de poblaciones donde trabaja (para la propuesta 1).
+- [X] Lista de poblaciones donde trabaja (para la propuesta 1).
 - [ ] ¿Quiere ya el formulario de presupuesto con marca, modelo, peso y longitud del vehículo?
       Lo pidió en `company_information.md` y se dejó para cuando lo pidiera; hoy la calculadora
       solo pide las dos direcciones.
 - [ ] Posibles servicios adicionales (`company_information.md`).
-- [ ] 👤 Conectar Google Analytics 4 (opcional). El código está listo y probado (2026-09-26, con un ID
-      de prueba):
-  - el aviso de cookies sale en castellano y en catalán, y vale también para el mapa de Google;
-  - Google Analytics solo se carga si se pulsa "Aceptar";
-  - "Configurar cookies", en el pie, permite cambiar la elección.
-
-  Falta:
-  1. En https://analytics.google.com, con la cuenta de Google del negocio (mejor la de Jorge, la
-     misma de la ficha de Google): crear una propiedad "Grúas Sánfer" (zona horaria de España, euros)
-     y un flujo de datos web para `https://gruassanfer.es`. Copiar su ID de medición (`G-...`).
-  2. En Render → `gruassanfer-web` → Environment: añadir `NEXT_PUBLIC_GA_MEASUREMENT_ID` con ese ID
-     y pulsar "Save, rebuild, and deploy" (va dentro del JavaScript: hace falta recompilar).
-  3. Comprobarlo: en una ventana de incógnito sale el aviso; tras "Aceptar", el mapa se carga solo
-     y la visita aparece en Analytics → Informes → Tiempo real.
-
-  Hasta entonces no se mide nada, no salen el aviso ni "Configurar cookies", y el mapa se ve
-  pulsando "Ver el mapa".
+- [ ] (Opcional) Registrar "Grúas Sánfer" como marca en la OEPM (clase 39: remolque y transporte de
+      vehículos), mejor con una gestoría, para proteger el nombre en el que se invierten la ficha de
+      Google y las reseñas. El 2026-09-30 no había ninguna marca "Sanfer" en esa clase, ni en España
+      ni en la UE (`docs/seo.md`, "El dominio tuvo otro dueño"). Visto el 2026-09-30.
+- [ ] 👤 Si la gestoría revisó los textos legales: enseñarle el cambio del 2026-10-03 en la política de
+      privacidad (apartado 8, "Cookies", en castellano y en catalán). El mapa de Google se carga ya
+      sin pedir permiso, con el interés legítimo como base legal (`docs/decisions.md`, "Mapa de
+      Google Maps"). Visto el 2026-10-03.
 
 ## 6. ERP (roadmap, sin fecha)
 
@@ -183,12 +221,14 @@ No hay propuestas pendientes.
 
 ## 8. Mantenimiento periódico (no se tacha: se repite)
 
-- **Después de cada servicio**: pedir la reseña en Google.
+- **Después de cada servicio**: pedir la reseña en Google, con el botón "Pedir reseña por WhatsApp"
+  del servicio completado en `/admin` (`docs/seo.md`, "Paso 2. Reseñas").
+- **Cada una o dos semanas**: una foto nueva y una publicación en "Novedades" de la ficha de Google, y
+  responder a las reseñas nuevas.
 - **Cada mes**: descargar una copia de la base de datos (Render → `gruassanfer-db` → Recovery →
   "Create export") y guardarla fuera de Render (checklist, sección 2).
-- **Cada mes**: mirar el consumo en Render (Billing; 5 GB/mes de tráfico incluidos) y el informe de
-  Search Console.
-- **De vez en cuando**: publicar en "Novedades" de la ficha de Google.
+- **Cada mes**: mirar el consumo en Render (Billing; 5 GB/mes de tráfico incluidos), el informe de
+  Search Console y el "Rendimiento" de la ficha de Google.
 - **Cada año**: renovar el dominio en IONOS.
 
 ## 9. Git

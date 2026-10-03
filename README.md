@@ -16,7 +16,8 @@ orientarte y arrancarlo todo.
   con SEO local preparado (ver `docs/seo.md`). Terminada salvo contenido pendiente del propietario
   (fotos reales, aseguradoras).
 - **Backend API** (`backend/`, FastAPI + PostgreSQL): recibe lo que la web pública genera
-  (formulario de contacto, reseñas) y expone todo el ERP.
+  (formulario de contacto) y expone todo el ERP. Las reseñas se piden en la ficha de Google
+  (`docs/seo.md`).
 - **Panel de administración** (`/admin`), un único login: pestañas para **Mis servicios** (la
   vista de campo — aceptar un servicio, subir fotos, capturar la firma del cliente, navegar hasta
   la dirección), Resumen, Servicios, Clientes, Vehículos, Conductores, Facturas, Formularios de

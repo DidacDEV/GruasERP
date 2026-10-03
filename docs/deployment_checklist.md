@@ -60,7 +60,7 @@ resto están escritas en `render.yaml`.
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | URL del backend, p. ej. `https://gruassanfer-api.onrender.com`. Si falta, aparece el aviso amarillo de `ConfigWarningBanner.tsx` en toda la web | Dashboard |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | El mismo valor que `VAPID_PUBLIC_KEY` del backend | Dashboard |
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Opcional, solo si se crea la propiedad de GA4. Sin ella no hay analítica ni aviso de cookies | Dashboard (añadirla) |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | `G-2SW5WWRGD4`, el ID de medición de Google Analytics 4 (desde el 2026-10-03). No es secreto: Google lo enseña en cada página. Sin él no hay analítica ni aviso de cookies | `render.yaml` |
 | `NODE_VERSION` | `24.18.0`, la de local | `render.yaml` |
 
 Las `NEXT_PUBLIC_*` se copian dentro del JavaScript al compilar: después de cambiarlas hay que
@@ -98,8 +98,8 @@ volver a compilar la web (al guardar, "Save, rebuild, and deploy").
 - Subir una foto desde "Mis servicios" y volver a verla. Reiniciar el backend (Manual Deploy →
   Restart service) y comprobar que la foto sigue ahí (valida el disco persistente).
 - `https://<web>/robots.txt` y `/sitemap.xml` salen con `https://gruassanfer.es`.
-- Pasar la portada por https://search.google.com/test/rich-results y seguir el checklist SEO del
-  lanzamiento de `docs/seo.md` (Search Console, ficha de Google...). A Google se le da siempre
+- Pasar la portada por https://search.google.com/test/rich-results y seguir la guía "SEO fuera de
+  la web" de `docs/seo.md` (Search Console, ficha de Google...). A Google se le da siempre
   `gruassanfer.es`, nunca la dirección de `onrender.com`.
 
 ## 6. Dominio propio `gruassanfer.es`

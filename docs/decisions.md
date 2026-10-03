@@ -180,40 +180,48 @@ significantly. Operating guide: `docs/deployment_checklist.md`.
 
 ---
 
-## Mapa de Google Maps (2026-09-25, changed on 2026-09-26)
+## Mapa de Google Maps (2026-09-25, changed on 2026-09-26 and on 2026-10-03)
 
-Selected
+Selected (2026-10-03)
 
 The embedded Google Maps map (homepage coverage section and `/contacto`, `GoogleMapEmbed.tsx`)
-loads only with the visitor's permission:
+loads with the page, for every visitor, without asking. The cookie banner only covers Google
+Analytics.
 
-- by itself, if the visitor accepted the cookie banner;
-- or after pressing "Ver el mapa". This counts only for that visit and does not turn on Google
-  Analytics.
+History
 
-Until then, a box of the same size shows the place, a short note and that button.
+- 2026-09-25: load the map with the page; backlog proposal 6 (a "Ver mapa" button) was rejected and
+  the low risk under the cookie law was accepted to keep the map visible.
+- 2026-09-26: the map waited for consent: it loaded if the visitor accepted the cookie banner, or
+  after pressing "Ver el mapa" (only for that visit). The reason was that Google was believed to
+  set its cookies when showing the map, and the site was getting a banner anyway (backlog proposal
+  14).
+- 2026-10-03: the owner asked for the maps to work without anyone having to turn them on. Tested
+  that day in Chrome (Playwright): in a clean browser, the map sets no cookies and stores nothing
+  (no `localStorage` or IndexedDB), not even after dragging and zooming. What it does do is what any
+  embedded Google content does: if the visitor already has Google cookies (for example, signed in
+  to a Google account), the browser sends them to Google with the map's requests.
 
 Rejected alternatives
 
-- Load the map with the page. This was the decision of 2026-09-25, when backlog proposal 6 (a
-  "Ver mapa" button) was rejected: Google sets its cookies without asking.
-- A separate choice for the map in the banner (analytics and map apart): more buttons and more code
-  for a single map.
+- Keep waiting for consent ("Ver el mapa"): the owner wants the map visible without a click.
+- An OpenStreetMap map instead of Google's (also tested on 2026-10-03: no cookies and no stored
+  data, and it never sends Google cookies). It is the zero-risk option, but it looks different
+  from the map people know, and the owner asked for the existing maps to work.
 
 Reason
 
-The Spanish cookie law (LSSI-CE, art. 22.2) asks for consent before third-party cookies such as
-Google Maps' are set. On 2026-09-25 that risk was accepted to keep the map visible.
-
-On 2026-09-26 it was revisited, as planned for when a cookie banner existed. The site now has one
-(for Google Analytics) and a way to change the choice ("Configurar cookies", backlog proposal 14).
-So the map can wait for the same consent at little cost, and the one-time button keeps it one click
-away for everyone else.
+The Spanish cookie law (LSSI-CE, art. 22.2) is about storing or reading data on the visitor's
+device. Since the map stores nothing, the only remaining point is Google receiving the cookies it
+already had. That risk is low and was already accepted on 2026-09-25, when it was believed to be
+higher. The privacy policy says so in its cookies section, with legitimate interest (showing where
+the business is) as the legal basis for showing the map.
 
 Status
 
-Current. While `NEXT_PUBLIC_GA_MEASUREMENT_ID` is not set, there is no banner, so the map only
-appears with "Ver el mapa".
+Current. If Google changes the map and it starts setting cookies, or if the privacy reviewer
+disagrees, the options are going back to the 2026-09-26 behaviour (the code is in git history,
+commit `614f0dd`) or switching to OpenStreetMap.
 
 ---
 
