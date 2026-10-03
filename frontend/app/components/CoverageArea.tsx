@@ -51,7 +51,7 @@ const CoverageArea = ({ locale }: { locale: Locale }) => {
         <AnimatedFeatureSection variant="fade-up">
           {/* Mapa de cobertura centrado en Linyola */}
           <div className="animate-item aspect-video w-full overflow-hidden rounded-xl bg-gray-200 dark:bg-gray-600">
-            <GoogleMapEmbed locale={locale} className="h-full w-full" zoom={4} />
+            <GoogleMapEmbed className="h-full w-full" zoom={4} />
           </div>
         </AnimatedFeatureSection>
 

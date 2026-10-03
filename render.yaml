@@ -86,3 +86,8 @@ services:
         sync: false # URL del backend, p. ej. https://gruassanfer-api.onrender.com
       - key: NEXT_PUBLIC_VAPID_PUBLIC_KEY
         sync: false # el mismo valor que VAPID_PUBLIC_KEY del backend
+      # ID de medición de Google Analytics 4 (propiedad "Grúas Sánfer"). No es secreto: Google lo
+      # enseña en el código de cada página. Con él salen el aviso de cookies y la analítica, que
+      # solo se carga si el visitante la acepta (app/components/Analytics.tsx).
+      - key: NEXT_PUBLIC_GA_MEASUREMENT_ID
+        value: G-2SW5WWRGD4

@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from "react";
 
-// Elección del visitante sobre las cookies de Google: Google Analytics y el mapa de Google Maps.
-// Se guarda en el navegador (localStorage) y la comparten el aviso de cookies (Analytics.tsx), el
-// botón flotante de WhatsApp, el mapa (GoogleMapEmbed.tsx) y el botón "Configurar cookies".
-// Cuando cambia, se avisa a todos con un evento, así que se actualizan sin recargar la página.
+// Elección del visitante sobre las cookies de Google Analytics. Se guarda en el navegador
+// (localStorage) y la comparten el aviso de cookies (Analytics.tsx), el botón flotante de WhatsApp
+// y el botón "Configurar cookies". Cuando cambia, se avisa a todos con un evento, así que se
+// actualizan sin recargar la página.
 
 // Sin ID de Google Analytics (NEXT_PUBLIC_GA_MEASUREMENT_ID, ver .env.example) no hay aviso de
-// cookies ni nada que configurar: el mapa se carga solo si se pulsa "Ver el mapa".
+// cookies ni nada que configurar.
 export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
 export type CookieConsent = "granted" | "denied" | null; // null: todavía no ha elegido

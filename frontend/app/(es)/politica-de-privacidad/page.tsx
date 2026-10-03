@@ -225,9 +225,12 @@ export default function PrivacyPolicy() {
                 analítica.
               </li>
               <li>
-                <strong>De terceros por contenido incrustado:</strong> el mapa de Google Maps de las
-                páginas de inicio y de contacto lo sirve Google, que puede instalar sus propias cookies
-                al mostrarlo, según su{" "}
+                <strong>De terceros, por contenido incrustado:</strong> el mapa de las páginas de inicio
+                y de contacto lo sirve Google Maps (Google Ireland Limited) y se carga con la página,
+                porque nos interesa enseñarte dónde estamos (interés legítimo, art. 6.1.f RGPD). Al
+                mostrarlo, tu navegador se conecta con Google, que recibe tu dirección IP y, si ya tienes
+                cookies de Google (por ejemplo, porque has iniciado sesión en una cuenta de Google),
+                también esas cookies, según su{" "}
                 <a
                   href="https://policies.google.com/privacy"
                   target="_blank"
@@ -236,8 +239,9 @@ export default function PrivacyPolicy() {
                 >
                   política de privacidad
                 </a>
-                . Por eso el mapa no se carga hasta que aceptas las cookies en el aviso o pulsas «Ver el
-                mapa» (esto último vale solo para esa vez y no activa la analítica).
+                . En nuestras comprobaciones (octubre de 2026), el mapa no instala cookies nuevas. Si no
+                quieres que Google reciba sus cookies desde esta web, puedes bloquear las cookies de
+                terceros en tu navegador.
               </li>
             </ul>
             <p className="mt-4">
@@ -260,7 +264,7 @@ export default function PrivacyPolicy() {
               versión vigente es siempre la publicada en esta página.
             </p>
             <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-              Última actualización: 26 de septiembre de 2026.
+              Última actualización: 3 de octubre de 2026.
             </p>
           </section>
         </div>

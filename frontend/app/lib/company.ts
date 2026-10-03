@@ -22,7 +22,7 @@ export const company = {
   hoursShort: "24/365",
   legal: {
     fiscalName: "Jorge Sánchez Campo",
-    taxId: "43541586-X",
+    taxId: "43541586X",
   },
   // Dominio de la web (en funcionamiento desde el 2026-09-25). Las URLs canónicas, el sitemap, el
   // robots.txt, las vistas previas al compartir y los datos estructurados salen de aquí.

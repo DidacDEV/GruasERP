@@ -224,9 +224,12 @@ export default function PoliticaDePrivacitat() {
                 d&apos;analítica.
               </li>
               <li>
-                <strong>De tercers per contingut incrustat:</strong> el mapa de Google Maps de les pàgines
-                d&apos;inici i de contacte el serveix Google, que pot instal·lar les seves pròpies galetes en
-                mostrar-lo, segons la seva{" "}
+                <strong>De tercers, per contingut incrustat:</strong> el mapa de les pàgines d&apos;inici i
+                de contacte el serveix Google Maps (Google Ireland Limited) i es carrega amb la pàgina,
+                perquè ens interessa ensenyar-te on som (interès legítim, art. 6.1.f RGPD). En
+                mostrar-lo, el teu navegador es connecta amb Google, que rep la teva adreça IP i, si ja
+                tens galetes de Google (per exemple, perquè has iniciat la sessió en un compte de Google),
+                també aquestes galetes, segons la seva{" "}
                 <a
                   href="https://policies.google.com/privacy"
                   target="_blank"
@@ -235,8 +238,9 @@ export default function PoliticaDePrivacitat() {
                 >
                   política de privacitat
                 </a>
-                . Per això el mapa no es carrega fins que acceptes les galetes a l&apos;avís o prems
-                «Mostra el mapa» (això darrer només val per a aquella vegada i no activa l&apos;analítica).
+                . En les nostres comprovacions (octubre de 2026), el mapa no instal·la galetes noves. Si no
+                vols que Google rebi les seves galetes des d&apos;aquest web, pots bloquejar les galetes de
+                tercers al teu navegador.
               </li>
             </ul>
             <p className="mt-4">
@@ -259,7 +263,7 @@ export default function PoliticaDePrivacitat() {
               vigent és sempre la publicada en aquesta pàgina.
             </p>
             <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-              Última actualització: 26 de setembre de 2026.
+              Última actualització: 3 d&apos;octubre de 2026.
             </p>
           </section>
         </div>

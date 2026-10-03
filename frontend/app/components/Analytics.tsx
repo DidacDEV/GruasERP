@@ -13,7 +13,7 @@ import {
 
 const es = {
   notice:
-    'Usamos cookies de Google para saber cómo se usa la web (Google Analytics) y para mostrar el mapa (Google Maps). Puedes aceptarlas o rechazarlas — más info en la',
+    'Usamos cookies de Google Analytics para saber cómo se usa la web. Puedes aceptarlas o rechazarlas — más info en la',
   privacyLink: 'política de privacidad',
   reject: 'Rechazar',
   accept: 'Aceptar',
@@ -23,7 +23,7 @@ const texts: Record<Locale, typeof es> = {
   es,
   ca: {
     notice:
-      "Fem servir galetes de Google per saber com s'utilitza el web (Google Analytics) i per mostrar el mapa (Google Maps). Les pots acceptar o rebutjar — més informació a la",
+      "Fem servir galetes de Google Analytics per saber com s'utilitza el web. Les pots acceptar o rebutjar — més informació a la",
     privacyLink: 'política de privacitat',
     reject: 'Rebutja',
     accept: 'Accepta',
@@ -31,7 +31,7 @@ const texts: Record<Locale, typeof es> = {
 };
 
 // Google Analytics usa cookies, así que no se carga hasta que el visitante da su consentimiento
-// explícito (RGPD/LSSI) en este aviso, que también vale para el mapa de Google Maps
+// explícito (RGPD/LSSI) en este aviso. El mapa de Google Maps no depende de él: se carga siempre
 // (GoogleMapEmbed.tsx). La elección se guarda con lib/cookieConsent.ts y se puede cambiar con
 // "Configurar cookies" (CookieSettingsButton.tsx), que vuelve a mostrar este aviso.
 // Sin NEXT_PUBLIC_GA_MEASUREMENT_ID no se muestra nada ni se carga ningún script.
