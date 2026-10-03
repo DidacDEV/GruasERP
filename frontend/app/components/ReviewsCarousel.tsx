@@ -1,14 +1,18 @@
+import { FaGoogle } from 'react-icons/fa';
 import { API_URL } from '../lib/api';
+import { company } from '../lib/company';
 import type { Locale } from '../lib/i18n';
-import ReviewForm from './ReviewForm';
 import ReviewsCarouselClient from './ReviewsCarouselClient';
 import { AnimatedFeatureSection } from './AnimatedFeatureSection';
 
+// El texto se dirige a cualquier cliente, no solo a los contentos: Google prohíbe pedir reseñas
+// solo a quien ha quedado satisfecho (docs/seo.md, "Paso 2. Reseñas").
 const es = {
   eyebrow: "Opiniones",
   heading: "Qué dicen nuestros clientes",
-  noReviews:
-    "Todavía no tenemos reseñas publicadas. Si confías en nosotros para tu próximo servicio, sé el primero en compartir tu experiencia.",
+  googleIntro:
+    "¿Ya has contado con nosotros? Cuéntanos qué tal en Google: tu opinión ayuda a otros conductores de la zona a encontrarnos.",
+  googleButton: "Déjanos tu reseña en Google",
 };
 
 const texts: Record<Locale, typeof es> = {
@@ -16,8 +20,9 @@ const texts: Record<Locale, typeof es> = {
   ca: {
     eyebrow: "Opinions",
     heading: "Què diuen els nostres clients",
-    noReviews:
-      "Encara no tenim ressenyes publicades. Si confies en nosaltres per al teu proper servei, sigues el primer a compartir la teva experiència.",
+    googleIntro:
+      "Ja has comptat amb nosaltres? Explica'ns com ha anat a Google: la teva opinió ajuda altres conductors de la zona a trobar-nos.",
+    googleButton: "Deixa'ns la teva ressenya a Google",
   },
 };
 
@@ -49,14 +54,18 @@ async function getPublishedReviews(): Promise<Review[]> {
   }
 }
 
-// Las reseñas son las mismas en los dos idiomas: se enseñan tal como las escribió cada cliente.
+// Desde el 2026-10-03, las reseñas se piden en la ficha de Google (company.reviewUrl) en vez de con un
+// formulario de la web: las de la web no cuentan para salir en Google Maps. El carrusel solo sale si
+// hay reseñas de la web publicadas en /admin. Son las mismas en los dos idiomas: se enseñan tal como
+// las escribió cada cliente.
 const ReviewsCarousel = async ({ locale }: { locale: Locale }) => {
   const reviews = await getPublishedReviews();
   const t = texts[locale];
 
   return (
-    // id="resenas": a esta sección lleva el enlace del mensaje "Pedir reseña por WhatsApp" de /admin
-    // (company.reviewUrl). scroll-mt-16 deja el título por debajo de la barra de navegación fija.
+    // id="resenas": hasta el 2026-10-03, el mensaje de "Pedir reseña por WhatsApp" de /admin llevaba
+    // aquí; se mantiene para que esos enlaces sigan funcionando. scroll-mt-16 deja el título por debajo
+    // de la barra de navegación fija.
     <section id="resenas" className="py-16 scroll-mt-16 bg-gray-50 dark:bg-gray-900">
       <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <p className="font-display text-xs font-bold tracking-[0.14em] uppercase text-red-600 dark:text-red-400 text-center mb-3">
@@ -68,15 +77,24 @@ const ReviewsCarousel = async ({ locale }: { locale: Locale }) => {
 
         <AnimatedFeatureSection variant="fade-up">
           <div className="animate-item">
-            {reviews.length > 0 ? (
+            {reviews.length > 0 && (
               <div className="mb-10">
                 <ReviewsCarouselClient reviews={reviews} locale={locale} />
               </div>
-            ) : (
-              <p className="text-center text-gray-600 dark:text-gray-300 mb-10 max-w-xl mx-auto">{t.noReviews}</p>
             )}
 
-            <ReviewForm locale={locale} />
+            <div className="max-w-xl mx-auto text-center">
+              <p className="text-gray-600 dark:text-gray-300 mb-6">{t.googleIntro}</p>
+              <a
+                href={company.reviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition-colors focus:outline-none focus:ring-2 focus:ring-red-400"
+              >
+                <FaGoogle className="h-5 w-5" />
+                {t.googleButton}
+              </a>
+            </div>
           </div>
         </AnimatedFeatureSection>
       </div>

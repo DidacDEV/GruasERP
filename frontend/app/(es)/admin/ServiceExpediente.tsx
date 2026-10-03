@@ -198,11 +198,13 @@ export function navigationUrl(service: Service): string {
 }
 
 // Enlace de "Pedir reseña por WhatsApp": abre un chat con el cliente con el mensaje ya escrito (se
-// puede retocar antes de enviarlo). El enlace de la reseña sale de company.reviewUrl.
+// puede retocar antes de enviarlo). El enlace de la reseña sale de company.reviewUrl (ficha de
+// Google). El mensaje no dice "si te ha gustado": Google prohíbe pedir reseñas solo a los clientes
+// contentos (docs/seo.md, "Paso 2. Reseñas").
 function reviewRequestUrl(customer: Customer): string {
   const message =
-    `Hola, ${customer.name}. Muchas gracias por confiar en ${company.name}.\n` +
-    `Si te ha gustado el servicio, ¿nos dejarías una reseña? Nos ayuda mucho a que otras personas nos conozcan:\n` +
+    `Hola, ${customer.name}. Gracias por confiar en ${company.name}.\n` +
+    `¿Nos dejarías tu opinión en Google? Nos ayuda mucho a que otros conductores de la zona nos encuentren:\n` +
     company.reviewUrl;
   return `https://wa.me/${whatsappNumber(customer.phone)}?text=${encodeURIComponent(message)}`;
 }

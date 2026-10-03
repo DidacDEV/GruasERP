@@ -5,10 +5,6 @@
 
 import type { Locale } from "./i18n";
 
-// Dominio de la web (en funcionamiento desde el 2026-09-25). Las URLs canónicas, el sitemap, el
-// robots.txt, las vistas previas al compartir y los datos estructurados salen de aquí.
-const domain = "https://gruassanfer.es";
-
 export const company = {
   name: "Grúas Sánfer",
   slogan: "24/365, don't stop.",
@@ -28,11 +24,17 @@ export const company = {
     fiscalName: "Jorge Sánchez Campo",
     taxId: "43541586-X",
   },
-  domain,
-  // Dónde se pide la reseña a los clientes (botón "Pedir reseña por WhatsApp" de /admin). De
-  // momento, el formulario de reseñas de la portada. Cuando exista la ficha de Google, poner aquí
-  // su enlace para escribir una reseña: las reseñas de Google son las que cuentan para salir en Maps.
-  reviewUrl: `${domain}/#resenas`,
+  // Dominio de la web (en funcionamiento desde el 2026-09-25). Las URLs canónicas, el sitemap, el
+  // robots.txt, las vistas previas al compartir y los datos estructurados salen de aquí.
+  domain: "https://gruassanfer.es",
+  // Ficha de Google (Perfil de Empresa), en marcha el 2026-10-03. Va en los datos estructurados
+  // (sameAs) para que Google sepa que la web y la ficha son el mismo negocio. Es el enlace fijo de
+  // la ficha en Google Maps (su "cid"); el enlace de compartir (share.google) lleva a la misma.
+  googleProfileUrl: "https://www.google.com/maps?cid=14496475578602975714",
+  // Enlace que abre directamente "Escribir una reseña" en la ficha de Google (ficha → "Pedir
+  // reseñas"). Lo usan el botón de la portada y el de "Pedir reseña por WhatsApp" de /admin. Las
+  // reseñas de Google son las que cuentan para salir en Google Maps.
+  reviewUrl: "https://g.page/r/CeJxwa270y3JEBM/review",
 } as const;
 
 // Datos de la empresa que se escriben distinto en cada idioma.

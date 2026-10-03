@@ -24,7 +24,9 @@ const texts: Record<Locale, typeof es> = {
 // grúa y asistencia en carretera: ayuda a aparecer en Google Maps/búsquedas locales con más
 // contexto (teléfono, horario, zona de servicio, servicios) directamente en los resultados.
 // - AutomotiveBusiness: el negocio en sí, el mismo en los dos idiomas (mismo @id), con los textos y
-//   las páginas de servicio del idioma de la página. Los servicios salen de lib/company.ts.
+//   las páginas de servicio del idioma de la página. Los servicios salen de lib/company.ts. En
+//   sameAs, los perfiles del negocio en otros sitios (hoy, la ficha de Google; cuando existan, las
+//   redes sociales): así Google sabe que son el mismo negocio que la web.
 // - WebSite: le dice a Google qué nombre mostrar como nombre del sitio en los resultados.
 // Se puede validar con https://search.google.com/test/rich-results una vez publicada la web.
 export default function StructuredData({ locale }: { locale: Locale }) {
@@ -45,6 +47,7 @@ export default function StructuredData({ locale }: { locale: Locale }) {
         image: [`${company.domain}/images/grua_2coches.png`, `${company.domain}/images/grua.png`],
         telephone: company.phoneHref.replace("tel:", ""),
         email: company.email,
+        sameAs: [company.googleProfileUrl],
         founder: { "@type": "Person", name: company.founder },
         address: {
           "@type": "PostalAddress",
