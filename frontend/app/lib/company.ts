@@ -19,6 +19,10 @@ export const company = {
     city: "Linyola",
     province: "Lleida",
   },
+  // La sede en el mapa: el punto de la calle C/ Clot de la Llacuna en OpenStreetMap (Photon,
+  // 2026-10-09). De aquí sale y aquí vuelve la grúa en cada presupuesto de transporte, y el
+  // buscador de direcciones prioriza los resultados cercanos a este punto (lib/photon.ts).
+  baseLocation: { lat: 41.7086914, lon: 0.8955387 },
   hoursShort: "24/365",
   legal: {
     fiscalName: "Jorge Sánchez Campo",
@@ -58,11 +62,25 @@ export const companyTexts: Record<
   },
 };
 
-// Tarifas usadas por la calculadora de presupuestos.
-// Provisional: el propietario todavía no ha confirmado el precio por km, ajustar aquí cuando lo haga.
+// Tarifas de la calculadora de presupuestos (confirmadas el 2026-10-09). La grúa sale de la sede,
+// va a la recogida, lleva el vehículo a la entrega y vuelve a la sede: los kilómetros sin cargar y
+// los kilómetros con el vehículo cargado tienen precios distintos.
 export const pricing = {
-  transportPricePerKm: 0.9, // €/km
+  emptyPricePerKm: 0.7, // €/km sin cargar: de la sede a la recogida y de la entrega a la sede
+  loadedPricePerKm: 0.8, // €/km con el vehículo cargado: de la recogida a la entrega
 } as const;
+
+// Kilómetros de cada tramo de un transporte, con un decimal (los calcula /api/route-distance).
+export type TransportLegs = {
+  toPickupKm: number; // de la sede a la recogida, sin cargar
+  loadedKm: number; // de la recogida a la entrega, con el vehículo cargado
+  returnKm: number; // de la entrega a la sede, sin cargar
+};
+
+export function transportPrice({ toPickupKm, loadedKm, returnKm }: TransportLegs): number {
+  const euros = (toPickupKm + returnKm) * pricing.emptyPricePerKm + loadedKm * pricing.loadedPricePerKm;
+  return Math.round(euros * 100) / 100;
+}
 
 export type Faq = {
   question: string;
@@ -272,7 +290,7 @@ export const services: ServiceInfo[] = [
       {
         question: "¿Cuánto cuesta transportar un vehículo?",
         answer:
-          "Depende de los kilómetros de la ruta. En la página de presupuestos puedes calcular al momento un precio orientativo; el importe final siempre lo confirmamos contigo antes de empezar.",
+          "Depende de los kilómetros que recorre la grúa, que sale de Linyola y vuelve allí al terminar. En la página de presupuestos puedes calcular al momento un precio orientativo; el importe final siempre lo confirmamos contigo antes de empezar.",
       },
       {
         question: "¿Podéis llevar varios vehículos a la vez?",
@@ -465,7 +483,7 @@ export const servicesCa: ServiceInfo[] = [
       {
         question: "Quant costa transportar un vehicle?",
         answer:
-          "Depèn dels quilòmetres de la ruta. A la pàgina de pressupostos pots calcular al moment un preu orientatiu; l'import final sempre el confirmem amb tu abans de començar.",
+          "Depèn dels quilòmetres que fa la grua, que surt de Linyola i hi torna en acabar. A la pàgina de pressupostos pots calcular al moment un preu orientatiu; l'import final sempre el confirmem amb tu abans de començar.",
       },
       {
         question: "Podeu portar diversos vehicles alhora?",

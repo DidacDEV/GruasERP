@@ -1,3 +1,4 @@
+import { company } from './company';
 import { fetchWithRetry } from './httpRetry';
 
 // Photon (Komoot), gratuito y sin API key: geocodificador basado en los mismos datos de
@@ -9,12 +10,10 @@ export const PHOTON_URL = 'https://photon.komoot.io/api/';
 // Sin barra final, tal como la documenta Photon.
 export const PHOTON_REVERSE_URL = 'https://photon.komoot.io/reverse';
 
-// Coordenadas de Linyola (sede de la empresa). Es un sesgo suave (prioriza, no descarta): la
-// empresa también hace traslados a cualquier punto de España o internacionales, así que una
-// dirección lejana debe poder seguir encontrándose si el usuario la escribe entera.
-export const COMPANY_LAT = 41.7104501;
-export const COMPANY_LON = 0.9037626;
-export const BIAS_ZOOM = 12;
+// Las búsquedas priorizan lo cercano a la sede (company.baseLocation). Es un sesgo suave (prioriza,
+// no descarta): la empresa también hace traslados a cualquier punto de España o internacionales,
+// así que una dirección lejana debe poder seguir encontrándose si el usuario la escribe entera.
+const BIAS_ZOOM = 12;
 
 export type PhotonProperties = {
   name?: string;
@@ -34,7 +33,8 @@ export type PhotonFeature = {
 // una lista vacía en silencio — así el llamador puede distinguir "sin resultados" de "no se pudo
 // buscar" y reintentar con Nominatim como reserva (/api/address-suggestions, /api/route-distance).
 export async function searchPhoton(query: string): Promise<PhotonFeature[]> {
-  const url = `${PHOTON_URL}?limit=8&q=${encodeURIComponent(query)}&lat=${COMPANY_LAT}&lon=${COMPANY_LON}&zoom=${BIAS_ZOOM}`;
+  const { lat, lon } = company.baseLocation;
+  const url = `${PHOTON_URL}?limit=8&q=${encodeURIComponent(query)}&lat=${lat}&lon=${lon}&zoom=${BIAS_ZOOM}`;
   const response = await fetchWithRetry(url);
   const data = await response.json();
   return data.features ?? [];

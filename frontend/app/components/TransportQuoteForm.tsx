@@ -2,18 +2,18 @@
 
 import { useState } from 'react';
 import { FaRoute, FaWhatsapp } from 'react-icons/fa';
-import { company, pricing } from '../lib/company';
+import { company, pricing, transportPrice, type TransportLegs } from '../lib/company';
 import { formatNumber, type Locale } from '../lib/i18n';
 import AddressAutocomplete, { type SelectedAddress } from './AddressAutocomplete';
 
-type QuoteResult = {
-  distanceKm: number;
+type QuoteResult = TransportLegs & {
   originLabel: string;
   destinationLabel: string;
-  price: number;
 };
 
 const EMPTY_ADDRESS: SelectedAddress = { label: '' };
+// Sede de la grúa: de aquí sale y aquí vuelve en cada transporte.
+const BASE = company.address.city;
 
 const es = {
   intro:
@@ -36,17 +36,22 @@ const es = {
   delivery: 'Entrega',
   wrongAddressTip:
     '¿Alguna dirección no es la correcta? Elígela en la lista de sugerencias al escribirla y vuelve a calcular.',
+  routeHeading: 'Recorrido de la grúa',
+  legToPickup: `${BASE} → recogida`,
+  legLoaded: 'Recogida → entrega',
+  legReturn: `Entrega → ${BASE}`,
+  empty: 'Sin cargar',
+  loaded: 'Con tu vehículo cargado',
   totalDistance: 'Distancia total',
   estimatedPrice: 'Precio estimado',
-  disclaimer: (pricePerKm: string) =>
-    `Precio orientativo calculado a ${pricePerKm} €/km. No incluye posibles recargos y está sujeto a confirmación final por parte de ${company.name}.`,
+  disclaimer: `Precio orientativo. No incluye posibles recargos y está sujeto a confirmación final por parte de ${company.name}.`,
   // El precio va marcado como estimado y el mensaje pide confirmación: es una consulta, no un
   // precio cerrado que se exige.
   confirmMessage: (origin: string, destination: string, km: string, price: string) =>
     `Hola, me gustaría pedir un transporte de vehículo.\n` +
     `Recogida: ${origin}\n` +
     `Entrega: ${destination}\n` +
-    `Distancia: ${km} km\n` +
+    `Distancia total (con la salida y la vuelta a ${BASE}): ${km} km\n` +
     `Precio estimado por la calculadora de la web: ${price} €\n` +
     `¿Me podéis confirmar si es posible y el precio final? Gracias.`,
   confirm: 'Confirmar por WhatsApp',
@@ -75,15 +80,20 @@ const texts: Record<Locale, typeof es> = {
     delivery: 'Entrega',
     wrongAddressTip:
       'Alguna adreça no és correcta? Tria-la a la llista de suggeriments en escriure-la i torna a calcular.',
+    routeHeading: 'Recorregut de la grua',
+    legToPickup: `${BASE} → recollida`,
+    legLoaded: 'Recollida → entrega',
+    legReturn: `Entrega → ${BASE}`,
+    empty: 'Sense carregar',
+    loaded: 'Amb el teu vehicle carregat',
     totalDistance: 'Distància total',
     estimatedPrice: 'Preu estimat',
-    disclaimer: (pricePerKm: string) =>
-      `Preu orientatiu calculat a ${pricePerKm} €/km. No inclou possibles recàrrecs i està subjecte a la confirmació final de ${company.name}.`,
+    disclaimer: `Preu orientatiu. No inclou possibles recàrrecs i està subjecte a la confirmació final de ${company.name}.`,
     confirmMessage: (origin: string, destination: string, km: string, price: string) =>
       `Hola, voldria demanar un transport de vehicle.\n` +
       `Recollida: ${origin}\n` +
       `Entrega: ${destination}\n` +
-      `Distància: ${km} km\n` +
+      `Distància total (amb la sortida i la tornada a ${BASE}): ${km} km\n` +
       `Preu estimat per la calculadora del web: ${price} €\n` +
       `Em podeu confirmar si és possible i el preu final? Gràcies.`,
     confirm: 'Confirma per WhatsApp',
@@ -130,10 +140,11 @@ export default function TransportQuoteForm({ locale }: { locale: Locale }) {
       }
 
       setResult({
-        distanceKm: data.distanceKm,
+        toPickupKm: data.toPickupKm,
+        loadedKm: data.loadedKm,
+        returnKm: data.returnKm,
         originLabel: data.originLabel,
         destinationLabel: data.destinationLabel,
-        price: Math.round(data.distanceKm * pricing.transportPricePerKm * 100) / 100,
       });
     } catch {
       setError(t.connectionError);
@@ -142,8 +153,18 @@ export default function TransportQuoteForm({ locale }: { locale: Locale }) {
     }
   };
 
-  const distance = result ? formatNumber(result.distanceKm, locale, 1) : '';
-  const price = result ? formatNumber(result.price, locale, 2) : '';
+  const totalKm = result ? result.toPickupKm + result.loadedKm + result.returnKm : 0;
+  const distance = formatNumber(totalKm, locale, 1);
+  const price = result ? formatNumber(transportPrice(result), locale, 2) : '';
+  const emptyRate = `${t.empty} · ${formatNumber(pricing.emptyPricePerKm, locale, 2)} €/km`;
+  const loadedRate = `${t.loaded} · ${formatNumber(pricing.loadedPricePerKm, locale, 2)} €/km`;
+  const legs = result
+    ? [
+        { label: t.legToPickup, rate: emptyRate, km: result.toPickupKm },
+        { label: t.legLoaded, rate: loadedRate, km: result.loadedKm },
+        { label: t.legReturn, rate: emptyRate, km: result.returnKm },
+      ]
+    : [];
 
   return (
     <div className="space-y-6">
@@ -216,6 +237,24 @@ export default function TransportQuoteForm({ locale }: { locale: Locale }) {
             </dl>
             <p className="text-xs text-gray-500 dark:text-gray-400">{t.wrongAddressTip}</p>
           </div>
+          {/* El precio cuenta todo el recorrido de la grúa, no solo de la recogida a la entrega:
+              enseñar cada tramo con su tarifa evita que el total sorprenda. */}
+          <div>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">{t.routeHeading}</p>
+            <ul className="divide-y divide-gray-200 dark:divide-gray-700 rounded-lg border border-gray-200 dark:border-gray-700">
+              {legs.map((leg) => (
+                <li key={leg.label} className="flex items-center justify-between gap-4 px-4 py-2">
+                  <div>
+                    <p className="font-medium text-gray-900 dark:text-white">{leg.label}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">{leg.rate}</p>
+                  </div>
+                  <p className="font-medium text-gray-900 dark:text-white whitespace-nowrap">
+                    {formatNumber(leg.km, locale, 1)} km
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <p className="text-sm text-gray-500 dark:text-gray-400">{t.totalDistance}</p>
@@ -226,9 +265,7 @@ export default function TransportQuoteForm({ locale }: { locale: Locale }) {
               <p className="text-2xl font-bold text-red-600 dark:text-red-400">{price} €</p>
             </div>
           </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            {t.disclaimer(formatNumber(pricing.transportPricePerKm, locale, 2))}
-          </p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{t.disclaimer}</p>
           {/* El mensaje lleva los datos del cálculo para que el cliente no tenga que repetirlos. */}
           <a
             href={`${company.whatsappHref}?text=${encodeURIComponent(

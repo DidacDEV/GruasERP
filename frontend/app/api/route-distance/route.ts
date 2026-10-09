@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { company } from "../../lib/company";
 import { fetchWithRetry } from "../../lib/httpRetry";
 import { geocodeOne, GeoSuggestion } from "../../lib/nominatim";
 import { buildLabel, PhotonFeature, searchPhoton } from "../../lib/photon";
@@ -40,6 +41,17 @@ async function resolvePoint(input: AddressInput | undefined): Promise<GeoSuggest
 
 const ROUTE_ERROR = "No se pudo calcular la ruta entre esas direcciones.";
 
+type Point = { lat: number; lon: number };
+
+function osrmCoordinates({ lat, lon }: Point): string {
+  return `${lon},${lat}`;
+}
+
+// Metros de OSRM a kilómetros con un decimal, como se enseñan en la calculadora.
+function toKm(meters: number): number {
+  return Math.round((meters / 1000) * 10) / 10;
+}
+
 export async function POST(request: NextRequest) {
   let body: { origin?: AddressInput; destination?: AddressInput };
   try {
@@ -74,11 +86,16 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // El recorrido completo de la grúa, en una sola ruta de OSRM: sale de la sede, va a la recogida,
+  // lleva el vehículo a la entrega y vuelve a la sede. OSRM devuelve los kilómetros de cada tramo
+  // (legs), que se cobran a precios distintos (pricing en lib/company.ts).
+  const stops = [company.baseLocation, originPoint, destinationPoint, company.baseLocation];
+  const routeUrl = `${OSRM_URL}/${stops.map(osrmCoordinates).join(";")}?overview=false`;
+
   // Mismo timeout + reintento que el resto de servicios gratuitos sin SLA (lib/httpRetry.ts): sin
   // él, un OSRM lento dejaba la calculadora "Calculando..." indefinidamente, y un fallo de red
   // acababa en un error 500 genérico en vez de este mensaje.
-  const routeUrl = `${OSRM_URL}/${originPoint.lon},${originPoint.lat};${destinationPoint.lon},${destinationPoint.lat}?overview=false`;
-  let routeData: { routes?: { distance?: number }[] };
+  let routeData: { routes?: { legs?: { distance?: number }[] }[] };
   try {
     const routeResponse = await fetchWithRetry(routeUrl);
     routeData = await routeResponse.json();
@@ -86,14 +103,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: ROUTE_ERROR }, { status: 502 });
   }
 
-  const distanceMeters = routeData?.routes?.[0]?.distance;
+  const legs = routeData?.routes?.[0]?.legs ?? [];
+  const [toPickupMeters, loadedMeters, returnMeters] = legs.map((leg) => leg.distance);
 
-  if (typeof distanceMeters !== "number") {
+  if (typeof toPickupMeters !== "number" || typeof loadedMeters !== "number" || typeof returnMeters !== "number") {
     return NextResponse.json({ error: ROUTE_ERROR }, { status: 502 });
   }
 
   return NextResponse.json({
-    distanceKm: Math.round((distanceMeters / 1000) * 10) / 10,
+    toPickupKm: toKm(toPickupMeters),
+    loadedKm: toKm(loadedMeters),
+    returnKm: toKm(returnMeters),
     originLabel: originPoint.label,
     destinationLabel: destinationPoint.label,
   });
