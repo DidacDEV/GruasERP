@@ -76,6 +76,14 @@ Verificado en local:
 - `/contacto`, `/ca/contacte`, la página de transporte y la portada, a 390 px: sin desbordes ni
   errores de consola.
 
+En producción, tras el push (Render publicó la web en unos 90 s), sin enviar ningún formulario real:
+- `/contacto`, `/ca/contacte`, `/presupuestos` y la página de transporte enseñan los textos nuevos, y
+  `/contacto` ya no dice "la forma más rápida";
+- el correo sigue siendo obligatorio: el campo lleva `required` y la API responde 422 a un formulario
+  sin correo, sin guardarlo ni avisar a Jorge;
+- la calculadora publicada devuelve los tres tramos (Mollerussa → Lleida: 10,2 + 25,2 + 33,2 km);
+- falta comprobar el aviso en el móvil de Jorge (`docs/backlog.md`, sección 1).
+
 ## Mapas sin pulsar nada, Google Analytics conectado y NIF sin guion (2026-10-03)
 
 Tres cambios que pidió el propietario el mismo día:
