@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { FaBell } from 'react-icons/fa';
 import { getClientApiUrl } from '../lib/api';
 import { company, getServices } from '../lib/company';
 import { contactServiceParam, pagePaths, type Locale } from '../lib/i18n';
@@ -16,6 +17,12 @@ const EMPTY_LOCATION: SelectedAddress = { label: '' };
 const VEHICLE_VALUES = ['automovil', '4x4', 'moto', 'quad', 'furgoneta', 'maquinaria', 'otros'] as const;
 
 const es = {
+  // Los clientes casi no usaban el formulario, y la sospecha es que lo tomaban por uno de esos que
+  // nadie lee. Este sí se lee al momento: cada envío manda un aviso push al móvil del conductor
+  // (backend/app/push.py). Por eso se dice aquí, en el botón y al terminar (2026-10-09).
+  instantTitle: 'Aviso al momento en el móvil del conductor',
+  instantText:
+    'Este formulario no se queda en un buzón: en cuanto lo envías, al conductor le llega un aviso al móvil con tu solicitud, a cualquier hora, y te contesta él mismo.',
   nameLabel: 'Nombre completo',
   namePlaceholder: 'Ingrese su nombre completo',
   emailLabel: 'Correo electrónico',
@@ -39,12 +46,14 @@ const es = {
   locationPlaceholder: 'Ej: Carrer Major 5, Linyola (o una referencia cercana si no tienes la dirección)',
   deliveryLabel: 'Dirección de entrega',
   deliveryPlaceholder: 'Ej: Carrer de Balmes 200, Barcelona',
-  sending: 'Enviando...',
-  send: 'Enviar Solicitud',
+  sending: 'Avisando al conductor...',
+  send: 'Enviar y avisar al conductor',
   privacyTitle: 'Protección de datos.',
   privacyText: `Responsable: ${company.legal.fiscalName} (${company.name}). Finalidad: atender tu solicitud y, si la contratas, prestarte el servicio. Legitimación: tu propia petición (medidas precontractuales). Destinatarios: no se ceden a terceros salvo obligación legal o, si el servicio lo paga tu seguro, a tu aseguradora. Derechos: acceso, rectificación, supresión y los demás que se explican en la`,
   privacyLink: 'política de privacidad',
-  success: '¡Gracias por contactarnos! Nos pondremos en contacto contigo pronto.',
+  // Repite el teléfono que ha escrito el cliente: así puede ver si se equivocó al teclearlo.
+  success: (phone: string) =>
+    `¡Enviado! El conductor ya tiene el aviso en el móvil y te contestará al ${phone} por WhatsApp o por teléfono.`,
   errorNetwork:
     'No se ha podido conectar. Comprueba tu conexión a internet e inténtalo de nuevo, o escríbenos por WhatsApp.',
   errorServer: 'Hubo un error al enviar la solicitud. Por favor, inténtalo de nuevo en unos minutos.',
@@ -55,6 +64,9 @@ const es = {
 const texts: Record<Locale, typeof es> = {
   es,
   ca: {
+    instantTitle: "Avís a l'instant al mòbil del conductor",
+    instantText:
+      "Aquest formulari no es queda en una bústia: tan bon punt l'envies, al conductor li arriba un avís al mòbil amb la teva sol·licitud, a qualsevol hora, i et respon ell mateix.",
     nameLabel: 'Nom complet',
     namePlaceholder: 'Escriu el teu nom complet',
     emailLabel: 'Correu electrònic',
@@ -78,12 +90,13 @@ const texts: Record<Locale, typeof es> = {
     locationPlaceholder: "Ex.: Carrer Major 5, Linyola (o una referència propera si no tens l'adreça)",
     deliveryLabel: "Adreça d'entrega",
     deliveryPlaceholder: 'Ex.: Carrer de Balmes 200, Barcelona',
-    sending: "S'està enviant...",
-    send: 'Envia la sol·licitud',
+    sending: "S'està avisant el conductor...",
+    send: 'Envia i avisa el conductor',
     privacyTitle: 'Protecció de dades.',
     privacyText: `Responsable: ${company.legal.fiscalName} (${company.name}). Finalitat: atendre la teva sol·licitud i, si la contractes, prestar-te el servei. Legitimació: la teva pròpia petició (mesures precontractuals). Destinataris: no es cedeixen a tercers llevat d'obligació legal o, si el servei el paga la teva assegurança, a la teva asseguradora. Drets: accés, rectificació, supressió i la resta que s'expliquen a la`,
     privacyLink: 'política de privacitat',
-    success: 'Gràcies per contactar amb nosaltres! Et respondrem aviat.',
+    success: (phone: string) =>
+      `Enviat! El conductor ja té l'avís al mòbil i et respondrà al ${phone} per WhatsApp o per telèfon.`,
     errorNetwork:
       "No s'ha pogut connectar. Comprova la connexió a internet i torna-ho a provar, o escriu-nos per WhatsApp.",
     errorServer: "Hi ha hagut un error en enviar la sol·licitud. Torna-ho a provar d'aquí a uns minuts.",
@@ -115,6 +128,8 @@ export default function ContactForm({ locale }: { locale: Locale }) {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'success' | 'error-network' | 'error-server' | 'error-rate-limit' | null>(null);
+  // El formulario se vacía al enviarlo: el teléfono se guarda aparte para el mensaje de éxito.
+  const [sentPhone, setSentPhone] = useState('');
 
   // Preselecciona el servicio si se llega desde un botón "Solicitar" (/contacto?servicio=... o
   // /ca/contacte?servei=..., con la dirección del servicio en ese idioma).
@@ -196,6 +211,7 @@ export default function ContactForm({ locale }: { locale: Locale }) {
     }
 
     setSubmitStatus('success');
+    setSentPhone(phone);
     formEl.reset();
     setFormData({ vehicle: '', issue: '' });
     setLocation(EMPTY_LOCATION);
@@ -206,6 +222,16 @@ export default function ContactForm({ locale }: { locale: Locale }) {
   return (
     <>
       <div className="space-y-6">
+        <div className="flex items-start gap-4 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+          <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-600 text-white">
+            <FaBell className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="font-semibold text-gray-900 dark:text-white">{t.instantTitle}</p>
+            <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">{t.instantText}</p>
+          </div>
+        </div>
+
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Campo trampa antispam: oculto de la vista y del tabulador, un humano nunca lo
               rellena. Se llama "hp_check" y no algo como "website" a propósito — un nombre que
@@ -342,8 +368,9 @@ export default function ContactForm({ locale }: { locale: Locale }) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
+            <FaBell className="h-4 w-4" />
             {isSubmitting ? t.sending : t.send}
           </button>
 
@@ -360,8 +387,11 @@ export default function ContactForm({ locale }: { locale: Locale }) {
         </form>
 
         {submitStatus === 'success' && (
-          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-md p-4 text-green-800 dark:text-green-300">
-            {t.success}
+          <div
+            role="status"
+            className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-md p-4 text-green-800 dark:text-green-300"
+          >
+            {t.success(sentPhone)}
           </div>
         )}
 

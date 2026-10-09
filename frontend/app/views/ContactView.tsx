@@ -8,7 +8,9 @@ import type { Locale } from "../lib/i18n";
 
 const es = {
   heading: "Pide tu grúa 24 horas",
-  intro: `Escríbenos por WhatsApp (la forma más rápida), por correo o desde el formulario. Atendemos en ${company.address.city}, ${company.address.province} y toda España.`,
+  // No decir que WhatsApp es "la forma más rápida": el formulario también le llega al momento al
+  // conductor, y antes se presentaba como la opción lenta (2026-10-09).
+  intro: `Escríbenos por WhatsApp o déjanos tus datos en el formulario: los dos le llegan al momento al móvil del conductor, a cualquier hora. Atendemos en ${company.address.city}, ${company.address.province} y toda España.`,
   email: "Correo electrónico",
   phone: "Teléfono",
   location: "Ubicación",
@@ -21,7 +23,7 @@ const texts: Record<Locale, typeof es> = {
   es,
   ca: {
     heading: "Demana la teva grua 24 hores",
-    intro: `Escriu-nos per WhatsApp (la manera més ràpida), per correu o des del formulari. Atenem a ${company.address.city}, ${company.address.province} i tot Espanya.`,
+    intro: `Escriu-nos per WhatsApp o deixa'ns les teves dades al formulari: tots dos arriben a l'instant al mòbil del conductor, a qualsevol hora. Atenem a ${company.address.city}, ${company.address.province} i tot Espanya.`,
     email: "Correu electrònic",
     phone: "Telèfon",
     location: "Ubicació",

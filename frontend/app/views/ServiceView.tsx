@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { FaArrowLeft, FaCalculator, FaCheckCircle, FaWhatsapp } from "react-icons/fa";
+import { FaArrowLeft, FaBell, FaCalculator, FaCheckCircle, FaWhatsapp } from "react-icons/fa";
 import FaqList from "../components/FaqList";
 import FinalCTA from "../components/FinalCTA";
 import { serviceIcons } from "../components/serviceIcons";
@@ -19,6 +19,8 @@ const es = {
   whatsappMessage: (title: string) => `Hola, necesito el servicio de ${title.toLowerCase()}.`,
   requestWhatsapp: "Pedir por WhatsApp",
   requestForm: "Solicitar por formulario",
+  // Que nadie descarte el formulario pensando que no se lee (ver ContactForm.tsx).
+  formHint: "El formulario le llega al conductor al momento, con un aviso en el móvil.",
   calculateBudget: "Calcular presupuesto",
   whenNeeded: "¿Cuándo lo necesitas?",
   includes: "Qué incluye",
@@ -40,6 +42,7 @@ const texts: Record<Locale, typeof es> = {
     whatsappMessage: (title: string) => `Hola, necessito aquest servei: ${title.toLowerCase()}.`,
     requestWhatsapp: "Demana-ho per WhatsApp",
     requestForm: "Sol·licita-ho pel formulari",
+    formHint: "El formulari li arriba al conductor a l'instant, amb un avís al mòbil.",
     calculateBudget: "Calcula el pressupost",
     whenNeeded: "Quan el necessites?",
     includes: "Què inclou",
@@ -116,6 +119,9 @@ export default function ServiceView({ service, locale }: { service: ServiceInfo;
                   </Link>
                 )}
               </div>
+              <p className="mt-3 flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                <FaBell className="h-3.5 w-3.5 flex-shrink-0 text-red-600 dark:text-red-400" /> {t.formHint}
+              </p>
             </div>
 
             <div className="relative aspect-video lg:aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-xl">

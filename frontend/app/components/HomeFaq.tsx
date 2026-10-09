@@ -17,7 +17,7 @@ const faqs: Record<Locale, Faq[]> = {
     },
     {
       question: "¿Cómo pido una grúa?",
-      answer: `Lo más rápido es escribirnos por WhatsApp al ${company.phoneDisplay} con tu ubicación y lo que le pasa al vehículo. También puedes escribirnos a ${company.email}, usar el formulario de contacto o llamarnos.`,
+      answer: `Escríbenos por WhatsApp al ${company.phoneDisplay} con tu ubicación y lo que le pasa al vehículo, o rellena el formulario de contacto: los dos le llegan al momento al móvil del conductor. También puedes escribirnos a ${company.email} o llamarnos.`,
     },
     {
       question: "¿Cuánto cuesta?",
@@ -49,7 +49,7 @@ const faqs: Record<Locale, Faq[]> = {
     },
     {
       question: "Com demano una grua?",
-      answer: `El més ràpid és escriure'ns per WhatsApp al ${company.phoneDisplay} amb la teva ubicació i què li passa al vehicle. També ens pots escriure a ${company.email}, fer servir el formulari de contacte o trucar-nos.`,
+      answer: `Escriu-nos per WhatsApp al ${company.phoneDisplay} amb la teva ubicació i què li passa al vehicle, o omple el formulari de contacte: tots dos arriben a l'instant al mòbil del conductor. També ens pots escriure a ${company.email} o trucar-nos.`,
     },
     {
       question: "Quant costa?",
