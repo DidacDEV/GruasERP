@@ -11,7 +11,7 @@ listas que había repartidas por varios documentos. **Lo pendiente solo se apunt
   `docs/current_state.md` si es importante). Así este archivo solo tiene lo que falta.
 - Una tarea nueva se añade en su sección, con la fecha en que se vio.
 
-_Actualizado: 2026-10-03._
+_Actualizado: 2026-10-09._
 
 ---
 
@@ -19,7 +19,18 @@ _Actualizado: 2026-10-03._
 
 Por este orden:
 
-- [ ] 👤 Google Analytics, ya publicado (2026-10-03; comprobado en producción: sale el aviso, los
+- [X] 🤖 Publicar los cambios del 2026-10-09 (`docs/CHANGELOG.md`): el formulario que dice que avisa
+      al conductor al momento, los avisos push que no se pierden y el precio nuevo de la calculadora.
+      Sin cambios en la base de datos. Publicado el 2026-10-09.
+- [ ] 👤 Después de publicar, probar los avisos en el móvil de Jorge, enviando formularios desde otro
+      móvil:
+  - con su pantalla apagada desde hace un buen rato (el móvil en reposo): el aviso debe llegar al
+    momento;
+  - con su modo avión puesto: al quitarlo, el aviso debe llegar igualmente.
+- [ ] 👤 Hacia el 2026-11-09: mirar en `/admin → Formularios` si llegan más formularios que antes del
+      cambio. Si siguen sin llegar, se puede probar otra idea, como enseñar junto al formulario una
+      imagen del aviso tal como lo ve el conductor en su móvil.
+- [X] 👤 Google Analytics, ya publicado (2026-10-03; comprobado en producción: sale el aviso, los
       mapas cargan solos y Analytics no se carga hasta "Aceptar"):
   - en una ventana de incógnito de `https://gruassanfer.es`, pulsar "Aceptar" y ver la visita en
     Analytics → Informes → Tiempo real. La prueba "Probar" de Analytics puede decir que no encuentra
@@ -107,10 +118,10 @@ ya existe (comprobada el 2026-10-03), todavía sin fotos ni reseñas.
       indexación", para que Google coja el favicon nuevo. Google cambia el icono del resultado (hoy,
       un mundo) cuando vuelve a rastrear la portada; puede tardar de días a semanas. Visto el
       2026-09-25.
-- [ ] 👤 Search Console: después de publicar la versión en catalán, Inspección de URLs →
+- [X] 👤 Search Console: después de publicar la versión en catalán, Inspección de URLs →
       `https://gruassanfer.es/ca` → "Solicitar indexación". El sitemap ya incluye las 12 páginas en
       catalán, así que Google las irá encontrando igualmente. Visto el 2026-09-26.
-- [ ] 👤 Search Console: añadir a Jorge como usuario con permiso "Total" (Configuración →
+- [X] 👤 Search Console: añadir a Jorge como usuario con permiso "Total" (Configuración →
       Usuarios y permisos).
 - [ ] 👤 (Opcional, de pago) Anuncios de Google para "grúa + zona": es la única forma de salir
       arriba desde el primer día.
@@ -165,8 +176,8 @@ cookies" (hechas). La siguiente será la 17.
 - [X] 👤 Revisar los textos en catalán de toda la web (`/ca`): los tradujo la IA el 2026-09-26. Cada
       componente tiene sus textos en los dos idiomas al principio del archivo; los de los servicios
       están en `servicesCa` (`frontend/app/lib/company.ts`).
-- [X] Precio por km definitivo de la calculadora (`pricing.transportPricePerKm` en `company.ts`;
-      hoy 0,90 €/km, provisional).
+- [X] Precio definitivo de la calculadora: 0,70 €/km sin cargar y 0,80 €/km con el vehículo cargado,
+      contando la salida desde Linyola y la vuelta (2026-10-09; `pricing` en `company.ts`).
 - [ ] Nombres de las aseguradoras (`company_information.md`, "Pendiente de confirmar").
 - [ ] Fotos reales del fundador, la plataforma y la cuchara (hoy se muestra
       `ImagePlaceholder.tsx`), y de la grúa sin retocar: las dos actuales muestran matrículas

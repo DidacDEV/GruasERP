@@ -205,6 +205,26 @@ El propietario prefiere el siguiente orden de contacto:
 
 Prefiere disponer de tiempo para responder correctamente antes que atender llamadas continuamente.
 
+> **Cambio del 2026-10-09**
+>
+> La web presenta el formulario al mismo nivel que WhatsApp: los dos llegan al momento al móvil del
+> conductor (el formulario, con un aviso push).
+
+---
+
+# Tarifas
+
+## Transporte de vehículos (confirmada el 2026-10-09)
+
+El precio cuenta el recorrido completo de la grúa:
+
+- De Linyola (la sede) al lugar de recogida: **0,70 €/km** (sin cargar).
+- Del lugar de recogida al de entrega: **0,80 €/km** (con el vehículo cargado).
+- Del lugar de entrega a Linyola: **0,70 €/km** (sin cargar).
+
+La calculadora de `/presupuestos` da un precio orientativo con esta tarifa. El precio final se
+confirma siempre con el cliente.
+
 ---
 
 # Formas de pago

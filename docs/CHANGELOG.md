@@ -1,5 +1,81 @@
 # Changelog
 
+## Formulario que avisa al momento, avisos push que no se pierden y precio con ida y vuelta (2026-10-09)
+
+Dos peticiones del propietario, más una mejora que aprobó el mismo día al revisarlas. Probado en
+local y publicado el mismo día.
+
+Se probó también hacer opcional el correo del formulario, y se descartó antes de publicar: necesitaba
+una migración de la base de datos de producción, y el propietario prefiere no tocarla. El correo
+sigue siendo obligatorio, como antes.
+
+**El formulario dice que avisa al conductor al momento.** Los clientes casi no usan el formulario de
+contacto, y la sospecha es que lo toman por uno de esos formularios que nadie lee. Este sí: cada
+envío manda un aviso push al móvil del conductor (desde el 2026-09-21). Ahora la web lo cuenta:
+
+- `ContactForm.tsx`: encima de los campos, un recuadro con una campana: "Aviso al momento en el
+  móvil del conductor. Este formulario no se queda en un buzón: en cuanto lo envías, al conductor le
+  llega un aviso al móvil con tu solicitud, a cualquier hora, y te contesta él mismo".
+  - El botón pasa a ser "Enviar y avisar al conductor" ("Avisando al conductor..." mientras se
+    envía).
+  - Al terminar: "¡Enviado! El conductor ya tiene el aviso en el móvil y te contestará al
+    {teléfono} por WhatsApp o por teléfono". Antes decía "Nos pondremos en contacto contigo
+    pronto", la frase típica de los formularios que nadie lee. El teléfono se repite para que el
+    cliente vea si lo escribió mal.
+- `/contacto` ya no dice que WhatsApp es "la forma más rápida", que dejaba al formulario como la
+  opción lenta: "Escríbenos por WhatsApp o déjanos tus datos en el formulario: los dos le llegan al
+  momento al móvil del conductor, a cualquier hora".
+- La misma idea en la pregunta "¿Cómo pido una grúa?" de la portada y en una línea bajo los botones
+  de cada página de servicio ("El formulario le llega al conductor al momento, con un aviso en el
+  móvil").
+- Todo en castellano y en catalán. No se promete ningún tiempo de respuesta, solo lo que hace el
+  sistema: que el aviso llega al momento.
+
+**Avisos push que no se pierden** (aprobado el mismo día). `pywebpush` envía con caducidad 0 si no se
+le dice otra cosa: si el móvil no estaba conectado justo en ese momento (sin cobertura, en ahorro de
+batería...), el servicio push de Google descartaba el aviso, y el formulario solo se veía al abrir el
+panel. `push.py` envía ahora:
+
+- con una caducidad de 24 horas (`PUSH_TTL_SECONDS`): el aviso espera a que el móvil vuelva a
+  conectarse;
+- con prioridad alta (`Urgency: high`): Android lo entrega al momento aunque el móvil esté en reposo.
+
+**Calculadora: el precio cuenta el recorrido completo de la grúa.** Tarifa nueva del propietario: la
+grúa sale de la sede (Linyola), va a la recogida, lleva el vehículo a la entrega y vuelve a la sede.
+Los kilómetros sin cargar cuestan 0,70 €/km y los kilómetros con el vehículo cargado, 0,80 €/km.
+Sustituye a los 0,90 €/km provisionales, que solo contaban de la recogida a la entrega.
+
+- `lib/company.ts`: `pricing.emptyPricePerKm` y `pricing.loadedPricePerKm`, la función
+  `transportPrice()` y `company.baseLocation`, las coordenadas de la sede (la calle C/ Clot de la
+  Llacuna en OpenStreetMap). `lib/photon.ts` usa esas mismas coordenadas para priorizar las
+  direcciones cercanas, en vez de tener las suyas (las del centro del pueblo, a 700 m).
+- `/api/route-distance`: una sola ruta de OSRM con los 4 puntos (sede → recogida → entrega → sede),
+  que devuelve los kilómetros de cada tramo.
+- `TransportQuoteForm.tsx`: el resultado enseña el "Recorrido de la grúa", con los kilómetros y la
+  tarifa de cada tramo, la distancia total y el precio. El mensaje de "Confirmar por WhatsApp" lleva
+  la distancia total "con la salida y la vuelta a Linyola".
+- Textos de `/presupuestos` (pasos 2 y 3 y una pregunta nueva, "¿Cómo se calcula el precio?") y la
+  respuesta sobre el precio de la página de transporte, en los dos idiomas.
+- Límite conocido: OSRM busca la ruta más rápida, no la más corta, y en algún caso sale más larga de
+  lo esperado. Por ejemplo, de Linyola a Bellvís calcula 21,8 km por la A-2, cuando la vuelta por el
+  Poal son 12 km. A Lleida, Mollerussa, Balaguer y el Poal sale lo mismo a la ida y a la vuelta. El
+  precio es orientativo y el final lo confirma Jorge.
+
+Verificado en local:
+
+- `npm run lint` y `npm run build` sin avisos (42 páginas). El backend importa sin errores. Sin
+  cambios en la base de datos: no hay migración nueva.
+- Calculadora en el navegador (Playwright), en escritorio y a 390 px, en los dos idiomas: Mollerussa
+  → Tàrrega da 10,2 + 24,5 + 30,8 = 65,5 km y 48,30 € (41 km × 0,70 € + 24,5 km × 0,80 €), y el
+  mensaje de WhatsApp lleva esa distancia total y ese precio; con las direcciones escritas a mano,
+  sin elegir sugerencia, también calcula.
+- Formulario enviado desde `/contacto`: se guarda, sale el mensaje final con el teléfono, y el aviso
+  push llega de verdad a través del servicio de Google (FCM), con la caducidad y la prioridad nuevas
+  y el botón "Ocupado". Sin correo, el navegador no deja enviarlo, como antes. Datos de prueba
+  borrados.
+- `/contacto`, `/ca/contacte`, la página de transporte y la portada, a 390 px: sin desbordes ni
+  errores de consola.
+
 ## Mapas sin pulsar nada, Google Analytics conectado y NIF sin guion (2026-10-03)
 
 Tres cambios que pidió el propietario el mismo día:

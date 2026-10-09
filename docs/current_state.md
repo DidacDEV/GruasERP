@@ -994,6 +994,18 @@ que se dice del mapa en "Cookies: 'Configurar cookies' y mapa con permiso" (2026
   `G-2SW5WWRGD4` escrito en `render.yaml` (en producción desde el mismo día);
 - el NIF se escribe sin guion: `43541586X`.
 
+## Formulario que avisa al momento, avisos push y precio con ida y vuelta (2026-10-09)
+
+Ver `docs/CHANGELOG.md` (misma fecha). Publicado el mismo día, sin cambios en la base de datos:
+
+- el formulario de contacto explica que llega al momento al móvil del conductor (recuadro con una
+  campana, botón "Enviar y avisar al conductor" y mensaje final con el teléfono del cliente), y
+  `/contacto` ya no presenta WhatsApp como "la forma más rápida". El correo sigue siendo
+  obligatorio;
+- los avisos push esperan hasta 24 horas a que el móvil se conecte y van con prioridad alta;
+- la calculadora cobra el recorrido completo de la grúa: Linyola → recogida y entrega → Linyola a
+  0,70 €/km (sin cargar), y recogida → entrega a 0,80 €/km (cargado), con el desglose de cada tramo.
+
 ---
 
-*Last updated: 2026-10-03*
+*Last updated: 2026-10-09*
