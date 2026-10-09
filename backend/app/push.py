@@ -10,6 +10,12 @@ from app.config import settings
 
 logger = logging.getLogger("uvicorn.error")
 
+# Cuánto tiempo guarda el aviso el servicio push (el de Google, en Android) si el móvil no está
+# conectado en ese momento: sin cobertura, apagado, en ahorro de batería... Se entrega en cuanto
+# vuelve a conectarse. pywebpush manda 0 si no se le dice nada, y con 0 el aviso se descartaba en
+# vez de esperar (2026-10-09).
+PUSH_TTL_SECONDS = 24 * 60 * 60
+
 
 def send_push_to_all(db: Session, title: str, body: str, busy_url: str | None = None) -> None:
     """Envía una notificación push real (Fase 4, ver docs/roadmap.md) a todos los dispositivos
@@ -40,6 +46,11 @@ def _send_one(db: Session, subscription: models.PushSubscription, payload: str) 
             data=payload,
             vapid_private_key=settings.vapid_private_key,
             vapid_claims={"sub": settings.vapid_subject},
+            ttl=PUSH_TTL_SECONDS,
+            # Prioridad alta: Android entrega el aviso al momento aunque el móvil esté en reposo,
+            # en vez de esperar a que se despierte. La web promete que el conductor recibe el
+            # formulario al momento (ContactForm.tsx).
+            headers={"Urgency": "high"},
             # Este envío ocurre en medio de la petición del formulario público: un timeout corto
             # evita que un servicio push lento deje esperando al cliente que lo está rellenando.
             timeout=5,
