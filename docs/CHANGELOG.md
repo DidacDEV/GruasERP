@@ -22,17 +22,29 @@ tarifa no cambia (0,70 €/km sin cargar y 0,80 €/km cargado): solo cambia lo 
   que importarlas en un componente de cliente.
 - `docs/company_information.md` (Tarifas): la petición de Jorge.
 
-Solo cambia la web: sin cambios en el backend ni en la base de datos.
+Solo cambia la web: sin cambios en el backend ni en la base de datos. Publicado el mismo día.
 
 Verificado en local:
 - `npm run lint` y `npm run build` sin avisos (42 páginas).
-- En el JavaScript que descarga el navegador (`.next/static`) ya no están las tarifas
-  (`pricing`), las coordenadas de la sede ni los textos de los tramos.
+- En el JavaScript que descarga el navegador (`.next/static`) ya no están las tarifas (`pricing`)
+  ni los textos de los tramos. Las coordenadas de la sede (`company.baseLocation`) sí llegan, como
+  antes de este cambio, porque van dentro de `company`: son las de la calle de la dirección que la
+  web ya publica, no un dato de precios.
 - La API, con `next start`, da los mismos km y el mismo precio que con el desglose: Mollerussa →
   Tàrrega, 65,5 km y 48,30 €; Mollerussa → Lleida, 68,6 km y 50,54 €.
 - En el navegador (Playwright), `/presupuestos` a 390 px y `/ca/pressupostos` a 1280 px enseñan la
   distancia total con su nota y el precio. No queda ningún "€/km" ni ningún tramo en la página, no
   hay desbordes ni errores de consola, y el mensaje de WhatsApp lleva la distancia total y el precio.
+
+En producción, tras el push (Render publicó la web en menos de 2 minutos):
+- la calculadora publicada devuelve solo la distancia total y el precio (Mollerussa → Tàrrega,
+  65,5 km y 48,30 €);
+- `/presupuestos` y `/ca/pressupostos` llevan el paso 3 y la respuesta sobre el precio nuevos, sin
+  ningún "€/km" ni desglose;
+- ninguno de los 14 archivos de JavaScript de `/presupuestos` lleva las tarifas ni los textos de los
+  tramos;
+- en el navegador (Playwright, 390 px), el resultado y el mensaje de WhatsApp salen como en local,
+  sin errores de consola.
 
 ## Formulario que avisa al momento, avisos push que no se pierden y precio con ida y vuelta (2026-10-09)
 

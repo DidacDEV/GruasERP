@@ -22,9 +22,9 @@ Por este orden:
 - [X] 🤖 Publicar los cambios del 2026-10-09 (`docs/CHANGELOG.md`): el formulario que dice que avisa
       al conductor al momento, los avisos push que no se pierden y el precio nuevo de la calculadora.
       Sin cambios en la base de datos. Publicado el 2026-10-09.
-- [ ] 👤 Publicar los cambios del 2026-10-12 (`docs/CHANGELOG.md`): la calculadora ya no enseña las
+- [X] 🤖 Publicar los cambios del 2026-10-12 (`docs/CHANGELOG.md`): la calculadora ya no enseña las
       tarifas por km ni el desglose por tramos. Solo cambia la web (`frontend/`), sin cambios en el
-      backend ni en la base de datos.
+      backend ni en la base de datos. Publicado el 2026-10-12.
 - [ ] 👤 Después de publicar, probar los avisos en el móvil de Jorge, enviando formularios desde otro
       móvil:
   - con su pantalla apagada desde hace un buen rato (el móvil en reposo): el aviso debe llegar al

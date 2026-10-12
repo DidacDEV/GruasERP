@@ -1016,7 +1016,7 @@ Linyola) y el precio estimado, sin las tarifas por km ni los tramos. La tarifa n
   navegador.
 - La pregunta "¿Cómo se calcula el precio?" de `/presupuestos` explica el recorrido de la grúa sin
   cifras.
-- Pendiente de publicar (`docs/backlog.md`, sección 1).
+- Publicado el mismo día y comprobado en producción.
 
 ---
 
