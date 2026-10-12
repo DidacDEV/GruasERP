@@ -11,7 +11,7 @@ listas que había repartidas por varios documentos. **Lo pendiente solo se apunt
   `docs/current_state.md` si es importante). Así este archivo solo tiene lo que falta.
 - Una tarea nueva se añade en su sección, con la fecha en que se vio.
 
-_Actualizado: 2026-10-09._
+_Actualizado: 2026-10-12._
 
 ---
 
@@ -22,6 +22,9 @@ Por este orden:
 - [X] 🤖 Publicar los cambios del 2026-10-09 (`docs/CHANGELOG.md`): el formulario que dice que avisa
       al conductor al momento, los avisos push que no se pierden y el precio nuevo de la calculadora.
       Sin cambios en la base de datos. Publicado el 2026-10-09.
+- [ ] 👤 Publicar los cambios del 2026-10-12 (`docs/CHANGELOG.md`): la calculadora ya no enseña las
+      tarifas por km ni el desglose por tramos. Solo cambia la web (`frontend/`), sin cambios en el
+      backend ni en la base de datos.
 - [ ] 👤 Después de publicar, probar los avisos en el móvil de Jorge, enviando formularios desde otro
       móvil:
   - con su pantalla apagada desde hace un buen rato (el móvil en reposo): el aviso debe llegar al

@@ -1006,6 +1006,18 @@ Ver `docs/CHANGELOG.md` (misma fecha). Publicado el mismo día, sin cambios en l
 - la calculadora cobra el recorrido completo de la grúa: Linyola → recogida y entrega → Linyola a
   0,70 €/km (sin cargar), y recogida → entrega a 0,80 €/km (cargado), con el desglose de cada tramo.
 
+## Calculadora sin tarifas por km ni desglose (2026-10-12)
+
+Ver `docs/CHANGELOG.md` (misma fecha). Sustituye al desglose de cada tramo de la entrada anterior. A
+petición de Jorge, la calculadora solo enseña la distancia total (con la salida y la vuelta a
+Linyola) y el precio estimado, sin las tarifas por km ni los tramos. La tarifa no cambia.
+
+- El precio se calcula en el servidor (`/api/route-distance`), así que las tarifas no llegan al
+  navegador.
+- La pregunta "¿Cómo se calcula el precio?" de `/presupuestos` explica el recorrido de la grúa sin
+  cifras.
+- Pendiente de publicar (`docs/backlog.md`, sección 1).
+
 ---
 
-*Last updated: 2026-10-09*
+*Last updated: 2026-10-12*

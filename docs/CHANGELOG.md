@@ -1,5 +1,39 @@
 # Changelog
 
+## Calculadora: sin tarifas por km ni desglose por tramos (2026-10-12)
+
+Petición de Jorge sobre el cambio del 2026-10-09: está bien cobrar la salida desde Linyola y la
+vuelta, pero no quiere que la web enseñe las tarifas por km ni el precio desglosado por tramos. La
+tarifa no cambia (0,70 €/km sin cargar y 0,80 €/km cargado): solo cambia lo que se ve.
+
+- `TransportQuoteForm.tsx`: el resultado ya no tiene el "Recorrido de la grúa" (los 3 tramos con sus
+  km y su tarifa). Enseña la distancia total, con la nota "Con la salida y la vuelta a Linyola" para
+  que no extrañe que sea mayor que el viaje del vehículo, y el precio estimado. El mensaje de
+  "Confirmar por WhatsApp" no cambia: lleva esa distancia total y el precio.
+- `/api/route-distance`: calcula el precio en el servidor y devuelve solo la distancia total y el
+  precio, en vez de los km de cada tramo. Así las tarifas y los tramos no llegan al navegador; antes
+  se podían ver en el código de la página y en la respuesta de la API.
+- `/presupuestos` (`BudgetView.tsx`), en los dos idiomas:
+  - paso 3: "Te mostramos al momento un precio orientativo" (antes hablaba de cada tramo, sin cargar
+    y cargado);
+  - "¿Cómo se calcula el precio?" se queda, sin los €/km: "Por los kilómetros que hace la grúa: sale
+    de Linyola, va a recoger tu vehículo, lo lleva a la entrega y vuelve a Linyola".
+- `lib/company.ts`: un comentario en `pricing` avisa de que las tarifas no se enseñan y de que no hay
+  que importarlas en un componente de cliente.
+- `docs/company_information.md` (Tarifas): la petición de Jorge.
+
+Solo cambia la web: sin cambios en el backend ni en la base de datos.
+
+Verificado en local:
+- `npm run lint` y `npm run build` sin avisos (42 páginas).
+- En el JavaScript que descarga el navegador (`.next/static`) ya no están las tarifas
+  (`pricing`), las coordenadas de la sede ni los textos de los tramos.
+- La API, con `next start`, da los mismos km y el mismo precio que con el desglose: Mollerussa →
+  Tàrrega, 65,5 km y 48,30 €; Mollerussa → Lleida, 68,6 km y 50,54 €.
+- En el navegador (Playwright), `/presupuestos` a 390 px y `/ca/pressupostos` a 1280 px enseñan la
+  distancia total con su nota y el precio. No queda ningún "€/km" ni ningún tramo en la página, no
+  hay desbordes ni errores de consola, y el mensaje de WhatsApp lleva la distancia total y el precio.
+
 ## Formulario que avisa al momento, avisos push que no se pierden y precio con ida y vuelta (2026-10-09)
 
 Dos peticiones del propietario, más una mejora que aprobó el mismo día al revisarlas. Probado en

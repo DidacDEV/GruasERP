@@ -225,6 +225,12 @@ El precio cuenta el recorrido completo de la grúa:
 La calculadora de `/presupuestos` da un precio orientativo con esta tarifa. El precio final se
 confirma siempre con el cliente.
 
+> **Cambio del 2026-10-12**
+>
+> Jorge no quiere que la web enseñe las tarifas por km ni el desglose por tramos. La calculadora
+> solo enseña la distancia total (con la salida y la vuelta a Linyola) y el precio estimado, y la
+> web explica sin cifras que el precio cuenta la salida desde Linyola y la vuelta.
+
 ---
 
 # Formas de pago
