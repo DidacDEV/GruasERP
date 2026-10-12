@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { company } from "../../lib/company";
+import { company, transportPrice } from "../../lib/company";
 import { fetchWithRetry } from "../../lib/httpRetry";
 import { geocodeOne, GeoSuggestion } from "../../lib/nominatim";
 import { buildLabel, PhotonFeature, searchPhoton } from "../../lib/photon";
@@ -110,10 +110,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: ROUTE_ERROR }, { status: 502 });
   }
 
-  return NextResponse.json({
+  const price = transportPrice({
     toPickupKm: toKm(toPickupMeters),
     loadedKm: toKm(loadedMeters),
     returnKm: toKm(returnMeters),
+  });
+
+  // Solo la distancia total y el precio: Jorge no quiere que la web enseñe las tarifas por km ni
+  // los km de cada tramo (2026-10-12), así que el precio se calcula aquí, en el servidor, y esos
+  // datos no llegan al navegador.
+  return NextResponse.json({
+    totalKm: toKm(toPickupMeters + loadedMeters + returnMeters),
+    price,
     originLabel: originPoint.label,
     destinationLabel: destinationPoint.label,
   });

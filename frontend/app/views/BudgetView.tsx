@@ -14,8 +14,8 @@ import {
 import TransportQuoteForm from '../components/TransportQuoteForm';
 import { AnimatedFeatureSection } from '../components/AnimatedFeatureSection';
 import FaqList from '../components/FaqList';
-import { company, companyTexts, getServices, pricing, type Faq } from '../lib/company';
-import { formatNumber, type Locale } from '../lib/i18n';
+import { company, companyTexts, getServices, type Faq } from '../lib/company';
+import type { Locale } from '../lib/i18n';
 
 // Página "Presupuestos" (/presupuestos y /ca/pressupostos): la calculadora y cómo funciona.
 
@@ -36,7 +36,7 @@ const es = {
     },
     {
       title: '3. Ves el precio estimado',
-      description: 'Te mostramos el precio y cada tramo del recorrido: sin cargar y con tu vehículo cargado.',
+      description: 'Te mostramos al momento un precio orientativo.',
     },
     {
       title: '4. Confirmamos contigo',
@@ -51,9 +51,9 @@ const es = {
   noSurprisesText:
     'El precio que ves aquí es orientativo: confirmamos el importe final contigo antes de empezar.',
   faqsHeading: 'Preguntas frecuentes',
+  // Sin las tarifas por km, que Jorge no quiere enseñar (2026-10-12).
   howPriceQuestion: '¿Cómo se calcula el precio?',
-  howPriceAnswer: (emptyPrice: string, loadedPrice: string) =>
-    `La grúa sale de ${company.address.city}, va a recoger tu vehículo, lo lleva a la entrega y vuelve a ${company.address.city}. Los kilómetros sin cargar (hasta la recogida y la vuelta desde la entrega) cuestan ${emptyPrice} €/km, y los kilómetros con tu vehículo cargado, ${loadedPrice} €/km.`,
+  howPriceAnswer: `Por los kilómetros que hace la grúa: sale de ${company.address.city}, va a recoger tu vehículo, lo lleva a la entrega y vuelve a ${company.address.city}.`,
   finalPriceQuestion: '¿El precio calculado es el precio final?',
   finalPriceAnswer:
     'No, es una estimación orientativa. El importe final siempre se confirma contigo antes de iniciar el servicio.',
@@ -87,7 +87,7 @@ const texts: Record<Locale, typeof es> = {
       },
       {
         title: '3. Veus el preu estimat',
-        description: 'Et mostrem el preu i cada tram del recorregut: sense carregar i amb el teu vehicle carregat.',
+        description: 'Et mostrem al moment un preu orientatiu.',
       },
       {
         title: '4. Ho confirmem amb tu',
@@ -103,8 +103,7 @@ const texts: Record<Locale, typeof es> = {
       "El preu que veus aquí és orientatiu: confirmem l'import final amb tu abans de començar.",
     faqsHeading: 'Preguntes freqüents',
     howPriceQuestion: 'Com es calcula el preu?',
-    howPriceAnswer: (emptyPrice: string, loadedPrice: string) =>
-      `La grua surt de ${company.address.city}, va a recollir el teu vehicle, el porta a l'entrega i torna a ${company.address.city}. Els quilòmetres sense carregar (fins a la recollida i la tornada des de l'entrega) costen ${emptyPrice} €/km, i els quilòmetres amb el teu vehicle carregat, ${loadedPrice} €/km.`,
+    howPriceAnswer: `Pels quilòmetres que fa la grua: surt de ${company.address.city}, va a recollir el teu vehicle, el porta a l'entrega i torna a ${company.address.city}.`,
     finalPriceQuestion: 'El preu calculat és el preu final?',
     finalPriceAnswer:
       "No, és una estimació orientativa. L'import final sempre es confirma amb tu abans de començar el servei.",
@@ -128,13 +127,7 @@ export default function BudgetView({ locale }: { locale: Locale }) {
   const transportService = getServices(locale).find((s) => s.id === 'transporte-de-vehiculos');
 
   const faqs: Faq[] = [
-    {
-      question: t.howPriceQuestion,
-      answer: t.howPriceAnswer(
-        formatNumber(pricing.emptyPricePerKm, locale, 2),
-        formatNumber(pricing.loadedPricePerKm, locale, 2)
-      ),
-    },
+    { question: t.howPriceQuestion, answer: t.howPriceAnswer },
     { question: t.finalPriceQuestion, answer: t.finalPriceAnswer },
     { question: t.vehiclesQuestion, answer: transportService ? `${transportService.includes.join('. ')}.` : '' },
     { question: t.distanceQuestion, answer: t.distanceAnswer(coverageAreas.join(', '), coverageNote.toLowerCase()) },

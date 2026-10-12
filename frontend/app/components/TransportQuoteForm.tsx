@@ -2,11 +2,14 @@
 
 import { useState } from 'react';
 import { FaRoute, FaWhatsapp } from 'react-icons/fa';
-import { company, pricing, transportPrice, type TransportLegs } from '../lib/company';
+import { company } from '../lib/company';
 import { formatNumber, type Locale } from '../lib/i18n';
 import AddressAutocomplete, { type SelectedAddress } from './AddressAutocomplete';
 
-type QuoteResult = TransportLegs & {
+// Lo que devuelve /api/route-distance: el precio ya viene calculado del servidor.
+type QuoteResult = {
+  totalKm: number;
+  price: number;
   originLabel: string;
   destinationLabel: string;
 };
@@ -36,13 +39,8 @@ const es = {
   delivery: 'Entrega',
   wrongAddressTip:
     '¿Alguna dirección no es la correcta? Elígela en la lista de sugerencias al escribirla y vuelve a calcular.',
-  routeHeading: 'Recorrido de la grúa',
-  legToPickup: `${BASE} → recogida`,
-  legLoaded: 'Recogida → entrega',
-  legReturn: `Entrega → ${BASE}`,
-  empty: 'Sin cargar',
-  loaded: 'Con tu vehículo cargado',
   totalDistance: 'Distancia total',
+  totalDistanceNote: `Con la salida y la vuelta a ${BASE}`,
   estimatedPrice: 'Precio estimado',
   disclaimer: `Precio orientativo. No incluye posibles recargos y está sujeto a confirmación final por parte de ${company.name}.`,
   // El precio va marcado como estimado y el mensaje pide confirmación: es una consulta, no un
@@ -80,13 +78,8 @@ const texts: Record<Locale, typeof es> = {
     delivery: 'Entrega',
     wrongAddressTip:
       'Alguna adreça no és correcta? Tria-la a la llista de suggeriments en escriure-la i torna a calcular.',
-    routeHeading: 'Recorregut de la grua',
-    legToPickup: `${BASE} → recollida`,
-    legLoaded: 'Recollida → entrega',
-    legReturn: `Entrega → ${BASE}`,
-    empty: 'Sense carregar',
-    loaded: 'Amb el teu vehicle carregat',
     totalDistance: 'Distància total',
+    totalDistanceNote: `Amb la sortida i la tornada a ${BASE}`,
     estimatedPrice: 'Preu estimat',
     disclaimer: `Preu orientatiu. No inclou possibles recàrrecs i està subjecte a la confirmació final de ${company.name}.`,
     confirmMessage: (origin: string, destination: string, km: string, price: string) =>
@@ -140,9 +133,8 @@ export default function TransportQuoteForm({ locale }: { locale: Locale }) {
       }
 
       setResult({
-        toPickupKm: data.toPickupKm,
-        loadedKm: data.loadedKm,
-        returnKm: data.returnKm,
+        totalKm: data.totalKm,
+        price: data.price,
         originLabel: data.originLabel,
         destinationLabel: data.destinationLabel,
       });
@@ -153,18 +145,8 @@ export default function TransportQuoteForm({ locale }: { locale: Locale }) {
     }
   };
 
-  const totalKm = result ? result.toPickupKm + result.loadedKm + result.returnKm : 0;
-  const distance = formatNumber(totalKm, locale, 1);
-  const price = result ? formatNumber(transportPrice(result), locale, 2) : '';
-  const emptyRate = `${t.empty} · ${formatNumber(pricing.emptyPricePerKm, locale, 2)} €/km`;
-  const loadedRate = `${t.loaded} · ${formatNumber(pricing.loadedPricePerKm, locale, 2)} €/km`;
-  const legs = result
-    ? [
-        { label: t.legToPickup, rate: emptyRate, km: result.toPickupKm },
-        { label: t.legLoaded, rate: loadedRate, km: result.loadedKm },
-        { label: t.legReturn, rate: emptyRate, km: result.returnKm },
-      ]
-    : [];
+  const distance = result ? formatNumber(result.totalKm, locale, 1) : '';
+  const price = result ? formatNumber(result.price, locale, 2) : '';
 
   return (
     <div className="space-y-6">
@@ -237,28 +219,13 @@ export default function TransportQuoteForm({ locale }: { locale: Locale }) {
             </dl>
             <p className="text-xs text-gray-500 dark:text-gray-400">{t.wrongAddressTip}</p>
           </div>
-          {/* El precio cuenta todo el recorrido de la grúa, no solo de la recogida a la entrega:
-              enseñar cada tramo con su tarifa evita que el total sorprenda. */}
-          <div>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">{t.routeHeading}</p>
-            <ul className="divide-y divide-gray-200 dark:divide-gray-700 rounded-lg border border-gray-200 dark:border-gray-700">
-              {legs.map((leg) => (
-                <li key={leg.label} className="flex items-center justify-between gap-4 px-4 py-2">
-                  <div>
-                    <p className="font-medium text-gray-900 dark:text-white">{leg.label}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">{leg.rate}</p>
-                  </div>
-                  <p className="font-medium text-gray-900 dark:text-white whitespace-nowrap">
-                    {formatNumber(leg.km, locale, 1)} km
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Sin tarifas por km ni km de cada tramo, que Jorge no quiere enseñar (2026-10-12). La
+              nota explica por qué la distancia total es mayor que el viaje del vehículo. */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <p className="text-sm text-gray-500 dark:text-gray-400">{t.totalDistance}</p>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">{distance} km</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t.totalDistanceNote}</p>
             </div>
             <div>
               <p className="text-sm text-gray-500 dark:text-gray-400">{t.estimatedPrice}</p>

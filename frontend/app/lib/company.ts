@@ -65,6 +65,8 @@ export const companyTexts: Record<
 // Tarifas de la calculadora de presupuestos (confirmadas el 2026-10-09). La grúa sale de la sede,
 // va a la recogida, lleva el vehículo a la entrega y vuelve a la sede: los kilómetros sin cargar y
 // los kilómetros con el vehículo cargado tienen precios distintos.
+// La web no enseña estas tarifas (petición de Jorge, 2026-10-12): solo las usa /api/route-distance,
+// en el servidor. Si se importan en un componente de cliente, llegarían al navegador.
 export const pricing = {
   emptyPricePerKm: 0.7, // €/km sin cargar: de la sede a la recogida y de la entrega a la sede
   loadedPricePerKm: 0.8, // €/km con el vehículo cargado: de la recogida a la entrega
